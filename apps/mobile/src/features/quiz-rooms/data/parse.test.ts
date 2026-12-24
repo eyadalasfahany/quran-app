@@ -91,7 +91,7 @@ describe('parseChallengeAttemptView', () => {
       token: null,
       server_time_ms: START_MS,
       challenge: { id: 'ch-1', code: '123456', invite_key: 'b'.repeat(32), host: { icon: 'star', name: null }, player_count: 2, player_limit: 10, question_count: 10, seconds: 10, expires_at_ms: START_MS + 1000 },
-      attempt: { status: 'question', score: 0, answer_ms: 0, question_index: 0, starts_at_ms: START_MS, closes_at_ms: START_MS + 10_000, question: questionWire(0), reveal: null },
+      attempt: { seat: 1, status: 'question', score: 0, answer_ms: 0, question_index: 0, starts_at_ms: START_MS, closes_at_ms: START_MS + 10_000, question: questionWire(0), reveal: null },
       ranking: null,
     });
     expect(view?.attempt).toMatchObject({ status: 'question', questionIndex: 0, closesAtMs: START_MS + 10_000 });

@@ -18,6 +18,7 @@ function attemptWire(status: string, extra: Record<string, unknown> = {}, attemp
     server_time_ms: START_MS,
     challenge: { id: 'ch-1', code: '123456', invite_key: 'b'.repeat(32), host: { icon: 'star', name: null }, player_count: 2, player_limit: 10, question_count: 10, seconds: 10, expires_at_ms: START_MS + 7 * 86_400_000 },
     attempt: {
+      seat: 1,
       status,
       score: 0,
       answer_ms: 0,

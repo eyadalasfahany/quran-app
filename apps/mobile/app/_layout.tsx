@@ -191,6 +191,11 @@ export default function RootLayout() {
         <Stack.Screen name="quiz/index" options={pushOptions} />
         <Stack.Screen name="quiz/play" options={pushOptions} />
         <Stack.Screen name="quiz/answers" options={pushOptions} />
+        <Stack.Screen name="quiz/rooms/create" options={pushOptions} />
+        <Stack.Screen name="quiz/rooms/find" options={pushOptions} />
+        <Stack.Screen name="quiz/rooms/join" options={pushOptions} />
+        <Stack.Screen name="quiz/rooms/room" options={pushOptions} />
+        <Stack.Screen name="quiz/rooms/challenge" options={pushOptions} />
         <Stack.Screen name="prayer-guide/index" options={pushOptions} />
         <Stack.Screen name="worship-guide/[guide]" options={pushOptions} />
         <Stack.Screen name="reminders" options={pushOptions} />

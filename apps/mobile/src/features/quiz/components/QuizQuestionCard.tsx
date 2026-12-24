@@ -21,6 +21,7 @@ export function QuizQuestionCard({
   eyebrow,
   text,
   large = false,
+  surface = 'gold',
   testID,
 }: {
   category: string;
@@ -30,6 +31,8 @@ export function QuizQuestionCard({
   text: string;
   /** An iPad: larger and centred on a taller card (frame QuizQuestionExpanded). */
   large?: boolean;
+  /** The solo quiz's gold card (default); the rooms draw the question on a white card (frames QuizRoomQuestion). */
+  surface?: 'gold' | 'plain';
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -40,7 +43,7 @@ export function QuizQuestionCard({
   const line = eyebrow ?? t('quiz.play.eyebrow', { category, difficulty: difficultyLabel });
 
   return (
-    <V2Card style={{ gap: 12, padding: large ? 32 : theme.space[5], paddingVertical: large ? 64 : theme.space[5] }} testID={testID} variant="gold">
+    <V2Card style={{ gap: 12, padding: large ? 32 : theme.space[5], paddingVertical: large ? 64 : theme.space[5] }} testID={testID} variant={surface}>
       <UiText tone="goldInk" variant="label" weight={500}>
         {line}
       </UiText>

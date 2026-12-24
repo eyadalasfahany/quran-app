@@ -14,6 +14,7 @@ use Spatie\LaravelData\Data;
 final class ChallengeAttempt extends Data
 {
     public function __construct(
+        public int $seat,
         public AttemptStatus $status,
         public int $score,
         public int $answerMs,

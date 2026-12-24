@@ -1,5 +1,3 @@
-import type { paths } from '@quran/api-contract';
-
 import { apiDelete, apiError, apiGet, apiPatch, apiPost } from '@/core/api/client';
 
 import { RoomError, toRoomError } from './room-error';
@@ -19,15 +17,6 @@ import type {
   RoomPreviewResult,
   RoomView,
 } from './types';
-
-/**
- * The contract (`packages/api-contract`) does not know the quiz room routes until the server agent regenerates it.
- * This is the one cast for them: when the regenerated `paths` has `/quiz/rooms`, delete this function and pass the
- * literal path with `satisfies keyof paths`.
- */
-function contractPath(path: string): keyof paths {
-  return path as unknown as keyof paths;
-}
 
 /** The header that carries the member's secret. It never travels in a URL. */
 const TOKEN_HEADER = 'Quiz-Member-Token';
@@ -94,7 +83,7 @@ function keyBody(key: RoomKey): Record<string, string> {
 
 /** The public rooms that can be joined now (`GET /quiz/rooms`). */
 export async function listPublicRooms(signal?: AbortSignal): Promise<RoomPreview[]> {
-  return readJson(apiGet(contractPath('/quiz/rooms'), { signal }), (body) => {
+  return readJson(apiGet('/quiz/rooms', { signal }), (body) => {
     const data = typeof body === 'object' && body !== null && 'data' in body ? (body as { data: unknown }).data : null;
     if (!Array.isArray(data)) {
       return null;
@@ -114,7 +103,7 @@ export async function listPublicRooms(signal?: AbortSignal): Promise<RoomPreview
 /** Opens a room with a code, a room id or an invite key, or a challenge with a code or key. */
 export async function previewRoom(key: RoomKey, phoneId?: string): Promise<RoomPreviewResult> {
   return readJson(
-    apiPost(contractPath('/quiz/rooms/preview'), { ...keyBody(key), phone_id: phoneId }),
+    apiPost('/quiz/rooms/preview', { ...keyBody(key), phone_id: phoneId }),
     parsePreviewResult,
   );
 }
@@ -127,7 +116,7 @@ export async function createRoom(input: {
   phoneId: string;
 }): Promise<JoinedRoom> {
   return readJson(
-    apiPost(contractPath('/quiz/rooms'), {
+    apiPost('/quiz/rooms', {
       visibility: input.visibility,
       options: toWireOptions(input.options),
       icon: input.icon,
@@ -140,21 +129,21 @@ export async function createRoom(input: {
 
 export async function joinRoom(key: RoomKey, identity: Identity): Promise<JoinedRoom> {
   return readJson(
-    apiPost(contractPath('/quiz/rooms/join'), { ...keyBody(key), ...identityBody(identity) }),
+    apiPost('/quiz/rooms/join', { ...keyBody(key), ...identityBody(identity) }),
     parseJoinedRoom,
   );
 }
 
 export async function getRoom(roomId: string, token: string, signal?: AbortSignal): Promise<RoomView> {
   return readJson(
-    apiGet(contractPath('/quiz/rooms/{id}'), { pathParams: { id: roomId }, headers: memberHeaders(token), signal, timeoutMs: ROOM_TIMEOUT_MS }),
+    apiGet('/quiz/rooms/{id}', { pathParams: { id: roomId }, headers: memberHeaders(token), signal, timeoutMs: ROOM_TIMEOUT_MS }),
     parseRoomView,
   );
 }
 
 export async function updateOptions(roomId: string, token: string, options: RoomOptions): Promise<RoomView> {
   return readJson(
-    apiPatch(contractPath('/quiz/rooms/{id}'), { options: toWireOptions(options) }, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
+    apiPatch('/quiz/rooms/{id}', { options: toWireOptions(options) }, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
     parseRoomView,
   );
 }
@@ -168,21 +157,21 @@ export type MemberPatch = {
 
 export async function updateMe(roomId: string, token: string, patch: MemberPatch): Promise<RoomView> {
   return readJson(
-    apiPatch(contractPath('/quiz/rooms/{id}/me'), patch, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
+    apiPatch('/quiz/rooms/{id}/me', patch, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
     parseRoomView,
   );
 }
 
 export async function startGame(roomId: string, token: string): Promise<RoomView> {
   return readJson(
-    apiPost(contractPath('/quiz/rooms/{id}/start'), undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
+    apiPost('/quiz/rooms/{id}/start', undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
     parseRoomView,
   );
 }
 
 export async function rematch(roomId: string, token: string): Promise<RoomView> {
   return readJson(
-    apiPost(contractPath('/quiz/rooms/{id}/rematch'), undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
+    apiPost('/quiz/rooms/{id}/rematch', undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }),
     parseRoomView,
   );
 }
@@ -196,7 +185,7 @@ export async function answerRoom(
 ): Promise<AnswerResult> {
   return readJson(
     apiPost(
-      contractPath('/quiz/rooms/{id}/answers'),
+      '/quiz/rooms/{id}/answers',
       { game_number: answer.gameNumber, question_index: answer.questionIndex, position: answer.position },
       { pathParams: { id: roomId }, headers: memberHeaders(token), timeoutMs: ANSWER_TIMEOUT_MS },
     ),
@@ -214,12 +203,12 @@ export async function answerRoom(
 }
 
 export async function leaveRoom(roomId: string, token: string): Promise<void> {
-  return expectNoContent(apiPost(contractPath('/quiz/rooms/{id}/leave'), undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }));
+  return expectNoContent(apiPost('/quiz/rooms/{id}/leave', undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }));
 }
 
 export async function removeMember(roomId: string, token: string, seat: number): Promise<RoomView> {
   return readJson(
-    apiDelete(contractPath('/quiz/rooms/{id}/members/{seat}'), undefined, {
+    apiDelete('/quiz/rooms/{id}/members/{seat}', undefined, {
       pathParams: { id: roomId, seat: String(seat) },
       headers: memberHeaders(token),
     }),
@@ -228,7 +217,7 @@ export async function removeMember(roomId: string, token: string, seat: number):
 }
 
 export async function closeRoom(roomId: string, token: string): Promise<void> {
-  return expectNoContent(apiDelete(contractPath('/quiz/rooms/{id}'), undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }));
+  return expectNoContent(apiDelete('/quiz/rooms/{id}', undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }));
 }
 
 /** Signs a private or presence channel for this socket (`POST /quiz/rooms/{id}/socket-auth`). */
@@ -239,7 +228,7 @@ export async function socketAuth(
 ): Promise<{ auth: string; channelData?: string }> {
   return readJson(
     apiPost(
-      contractPath('/quiz/rooms/{id}/socket-auth'),
+      '/quiz/rooms/{id}/socket-auth',
       { socket_id: input.socketId, channel_name: input.channelName },
       { pathParams: { id: roomId }, headers: memberHeaders(token) },
     ),
@@ -259,26 +248,26 @@ export async function socketAuth(
 // ——— «تحدَّ صديقك» (challenges) ———
 
 export async function createChallenge(identity: Identity): Promise<ChallengeAttemptView> {
-  return readJson(apiPost(contractPath('/quiz/challenges'), identityBody(identity)), parseChallengeAttemptView);
+  return readJson(apiPost('/quiz/challenges', identityBody(identity)), parseChallengeAttemptView);
 }
 
 export async function joinChallenge(key: { code: string } | { inviteKey: string }, identity: Identity): Promise<ChallengeAttemptView> {
   return readJson(
-    apiPost(contractPath('/quiz/challenges/join'), { ...(('code' in key) ? { code: key.code } : { invite_key: key.inviteKey }), ...identityBody(identity) }),
+    apiPost('/quiz/challenges/join', { ...(('code' in key) ? { code: key.code } : { invite_key: key.inviteKey }), ...identityBody(identity) }),
     parseChallengeAttemptView,
   );
 }
 
 export async function getChallenge(challengeId: string, token: string, signal?: AbortSignal): Promise<ChallengeAttemptView> {
   return readJson(
-    apiGet(contractPath('/quiz/challenges/{id}'), { pathParams: { id: challengeId }, headers: memberHeaders(token), signal }),
+    apiGet('/quiz/challenges/{id}', { pathParams: { id: challengeId }, headers: memberHeaders(token), signal }),
     parseChallengeAttemptView,
   );
 }
 
 export async function nextChallengeQuestion(challengeId: string, token: string): Promise<ChallengeAttemptView> {
   return readJson(
-    apiPost(contractPath('/quiz/challenges/{id}/next'), undefined, { pathParams: { id: challengeId }, headers: memberHeaders(token) }),
+    apiPost('/quiz/challenges/{id}/next', undefined, { pathParams: { id: challengeId }, headers: memberHeaders(token) }),
     parseChallengeAttemptView,
   );
 }
@@ -291,7 +280,7 @@ export async function answerChallenge(
 ): Promise<ChallengeAttemptView> {
   return readJson(
     apiPost(
-      contractPath('/quiz/challenges/{id}/answers'),
+      '/quiz/challenges/{id}/answers',
       { question_index: answer.questionIndex, position: answer.position },
       { pathParams: { id: challengeId }, headers: memberHeaders(token), timeoutMs: ANSWER_TIMEOUT_MS },
     ),

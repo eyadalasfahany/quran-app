@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { flatStyle, renderUi } from '../../../jest/render-ui';
@@ -110,5 +110,13 @@ describe('IndexHero', () => {
   it('widens the top row to the column under it', async () => {
     const view = await renderUi(<IndexHero rowMaxWidth={960} title="الفهرس" />);
     expect(view.getByTestId('index-hero-top-row')).toHaveStyle({ maxWidth: 960 });
+  });
+});
+
+describe('IndexHero leading control', () => {
+  it('draws a page control at the start of the top row, in place of the back button', async () => {
+    await renderUi(<IndexHero leading={<Text testID="room-close">close</Text>} onBack={jest.fn()} />);
+    expect(screen.getByTestId('room-close')).toBeTruthy();
+    expect(screen.queryByTestId('index-hero-back')).toBeNull();
   });
 });

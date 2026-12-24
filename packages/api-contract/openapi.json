@@ -5883,6 +5883,9 @@
                     "attempt": {
                         "type": "object",
                         "properties": {
+                            "seat": {
+                                "type": "integer"
+                            },
                             "status": {
                                 "type": "string",
                                 "enum": [
@@ -5944,6 +5947,7 @@
                             }
                         },
                         "required": [
+                            "seat",
                             "status",
                             "score",
                             "answer_ms",

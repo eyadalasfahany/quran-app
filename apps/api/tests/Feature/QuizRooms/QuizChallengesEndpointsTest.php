@@ -97,6 +97,7 @@ it('creates a challenge: a six-digit code, the creator on question one at once, 
         ->and($response->json('challenge.host.name'))->toBeNull()
         ->and($response->json('token'))->toMatch('/\A[0-9a-f]{64}\z/')
         ->and($response->json('server_time_ms'))->toBe(F::NOW)
+        ->and($response->json('attempt.seat'))->toBe(1)
         ->and($response->json('attempt.status'))->toBe('question')
         ->and($response->json('attempt.question_index'))->toBe(0)
         ->and($response->json('attempt.starts_at_ms'))->toBe(F::NOW + 700)
@@ -136,6 +137,7 @@ it('joins by code and by invite key, and the joiner is ready, not started', func
     $byKey = chfJoin($this, (string) $created->json('challenge.invite_key'), 3, 'invite_key')->assertOk();
 
     expect($byCode->json('token'))->toMatch('/\A[0-9a-f]{64}\z/')
+        ->and($byCode->json('attempt.seat'))->toBe(2)
         ->and($byCode->json('attempt.status'))->toBe('ready')
         ->and($byCode->json('attempt.starts_at_ms'))->toBe(0)
         ->and($byCode->json('attempt.closes_at_ms'))->toBe(0)

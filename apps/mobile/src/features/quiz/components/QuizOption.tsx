@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -23,6 +24,10 @@ export function QuizOption({
   chosen = false,
   onPress,
   large = false,
+  subtitle,
+  marks,
+  wrongTone = 'danger',
+  dimmed = false,
   testID,
 }: {
   text: string;
@@ -32,6 +37,14 @@ export function QuizOption({
   onPress?: () => void;
   /** A larger text size for the wide layouts. */
   large?: boolean;
+  /** A line under the text in the option's tone («الإجابة الصحيحة»), in place of the end label (the rooms' reveal). */
+  subtitle?: string;
+  /** Marks at the end of the row, after the text (the members who were right in a room's reveal). */
+  marks?: ReactNode;
+  /** `rose` draws the wrong choice in the rooms' rose (the tokens' tile rose); `danger` is the solo quiz's. */
+  wrongTone?: 'danger' | 'rose';
+  /** Fades an option nobody chose in a revealed or locked question (the rooms). */
+  dimmed?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -41,8 +54,9 @@ export function QuizOption({
   const comma = spokenComma(locale);
   const checked = state === 'selected' || chosen;
   const revealed = state === 'right' || state === 'wrong';
-  const tone = state === 'wrong' ? colors.danger : state === 'idle' ? colors.goldBright : colors.brand;
-  const frame = state === 'idle' ? colors.cardStroke : state === 'wrong' ? colors.danger : colors.brand;
+  const wrongInk = wrongTone === 'rose' ? colors.tileRoseInk : colors.danger;
+  const tone = state === 'wrong' ? wrongInk : state === 'idle' ? colors.goldBright : colors.brand;
+  const frame = state === 'idle' ? colors.cardStroke : state === 'wrong' ? wrongInk : colors.brand;
 
   let label: string | null = null;
   if (state === 'right') label = chosen ? t('quiz.option.rightChosen') : t('quiz.option.right');
@@ -67,14 +81,21 @@ export function QuizOption({
         gap: 12,
         minHeight: large ? 80 : 60,
         overflow: 'hidden',
-        opacity: pressed ? theme.opacity.pressed : 1,
+        opacity: dimmed ? theme.opacity.disabled : pressed ? theme.opacity.pressed : 1,
         paddingHorizontal: large ? 24 : 16,
         paddingVertical: 12,
       })}
       testID={testID}
     >
       {revealed ? (
-        <View pointerEvents="none" style={{ backgroundColor: tone, bottom: 0, left: 0, opacity: 0.08, position: 'absolute', right: 0, top: 0 }} />
+        <View
+          pointerEvents="none"
+          style={
+            wrongTone === 'rose' && state === 'wrong'
+              ? { backgroundColor: colors.tileRose, bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 }
+              : { backgroundColor: tone, bottom: 0, left: 0, opacity: 0.08, position: 'absolute', right: 0, top: 0 }
+          }
+        />
       ) : null}
       <View
         style={{
@@ -92,10 +113,18 @@ export function QuizOption({
           <Icon color={colors.onBrand} name={state === 'wrong' ? CROSS : CHECK} size={14} />
         ) : null}
       </View>
-      <UiText style={{ flex: 1, ...arabicTextDirection, ...(large ? { fontSize: 22, lineHeight: 35 } : { lineHeight: 27 }) }} variant="headline" weight={500}>
-        {text}
-      </UiText>
-      {label === null ? null : (
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <UiText style={{ ...arabicTextDirection, ...(large ? { fontSize: 22, lineHeight: 35 } : { lineHeight: 27 }) }} variant="headline" weight={500}>
+          {text}
+        </UiText>
+        {subtitle === undefined ? null : (
+          <UiText style={{ color: tone, ...arabicTextDirection }} testID={testID ? `${testID}-subtitle` : undefined} variant="caption" weight={600}>
+            {subtitle}
+          </UiText>
+        )}
+      </View>
+      {marks === undefined || marks === null ? null : marks}
+      {subtitle !== undefined || label === null ? null : (
         <UiText style={{ color: tone }} testID={testID ? `${testID}-label` : undefined} variant="label" weight={600}>
           {label}
         </UiText>

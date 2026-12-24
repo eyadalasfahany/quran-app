@@ -200,6 +200,8 @@ export const storageKeys = {
     phoneId: 'quizRooms.phoneId',
     lastIcon: 'quizRooms.lastIcon',
     lastName: 'quizRooms.lastName',
+    /** «كيف نلعب؟» opens by itself once, the first time a room is made or joined (docs/plans/quiz-rooms.md §1.17). */
+    howToSeen: 'quizRooms.howToSeen',
   },
 
   // Notifications shared by prayer and Azkar (ADR 0083).

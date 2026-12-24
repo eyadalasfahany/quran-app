@@ -1,4 +1,4 @@
-import { useRef, type ComponentRef } from 'react';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   findNodeHandle,
@@ -48,6 +48,7 @@ export function TabIntroSheet({
   icon,
   title,
   line,
+  slot,
   rows,
   okLabel,
   onDismiss,
@@ -57,7 +58,9 @@ export function TabIntroSheet({
   visible: boolean;
   icon: IconName;
   title: string;
-  line: string;
+  line?: string;
+  /** Between the line and the rows: a control of the sheet's own (the room's how-to parts). */
+  slot?: ReactNode;
   rows: readonly { icon: IconName; tone: V2Tone; title: string; line: string }[];
   okLabel: string;
   onDismiss(): void;
@@ -102,9 +105,12 @@ export function TabIntroSheet({
   );
   const body = (
     <>
-      <UiText testID={`${testID}-line`} tone="muted" variant="subhead">
-        {line}
-      </UiText>
+      {line ? (
+        <UiText testID={`${testID}-line`} tone="muted" variant="subhead">
+          {line}
+        </UiText>
+      ) : null}
+      {slot}
       <View role="list" testID={`${testID}-rows`}>
         <V2ListGroup>
           {rows.map((row, index) => (

@@ -69,6 +69,7 @@ export function IndexHero({
   caption,
   trailing,
   onBack,
+  leading,
   archTop = 67,
   contentHalfHeight = ARCH_CONTENT_HALF,
   contentInsetStart = 0,
@@ -83,6 +84,8 @@ export function IndexHero({
   trailing?: ReactNode;
   /** Draws the back button at the start of the top row, for pushed screens. */
   onBack?: () => void;
+  /** A control of the page's own at the start of the top row, in place of the back button (the room's close). */
+  leading?: ReactNode;
   /** Gap from the top row to the arch content, on the phone frame. */
   archTop?: number;
   /** Half the height of the arch content; a taller block than the frame's passes its own. */
@@ -100,7 +103,8 @@ export function IndexHero({
   const scene = theme.name === 'dark' ? darkScene : lightScene;
   const art = { end: 0, position: 'absolute', start: 0, top: 0 } as const;
   const beside = Boolean(title && trailing);
-  const titleStyle = beside ? { flex: 1, marginStart: onBack ? theme.space[2] : 0, minWidth: 0 } : null;
+  const hasLeading = Boolean(onBack || leading);
+  const titleStyle = beside ? { flex: 1, marginStart: hasLeading ? theme.space[2] : 0, minWidth: 0 } : null;
 
   return (
     <View style={{ height: sceneHeight - INDEX_HERO_OVERLAP }} testID={testID}>
@@ -122,7 +126,7 @@ export function IndexHero({
           }}
           testID={`${testID}-top-row`}
         >
-          {onBack ? <BackButton onPress={onBack} testID={`${testID}-back`} /> : null}
+          {leading ?? (onBack ? <BackButton onPress={onBack} testID={`${testID}-back`} /> : null)}
           {title ? (
             <UiText
               accessibilityRole="header"

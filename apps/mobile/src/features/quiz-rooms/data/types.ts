@@ -190,6 +190,8 @@ export type ChallengeReveal = {
 export type ChallengeAttemptStatus = 'ready' | 'question' | 'reveal' | 'finished';
 
 export type ChallengeAttempt = {
+  /** My seat, as the ranking has it. */
+  seat: number;
   status: ChallengeAttemptStatus;
   score: number;
   answerMs: number;

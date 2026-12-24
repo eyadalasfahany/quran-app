@@ -13,7 +13,7 @@ import { EMPTY_QUIZ_TOTALS } from '../data/types';
 import { QuizHomeScreen } from './QuizHomeScreen';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: mockPush }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: mockPush }), useFocusEffect: () => undefined }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) }));
 jest.mock('../data/hooks/useClimb', () => ({ useClimb: jest.fn() }));
 jest.mock('../data/hooks/useQuizDownload', () => ({ useQuizDownload: jest.fn() }));

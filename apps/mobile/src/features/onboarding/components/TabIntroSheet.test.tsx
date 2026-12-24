@@ -1,5 +1,5 @@
 import { act, fireEvent, waitFor, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Platform } from 'react-native';
+import { Dimensions, I18nManager, Platform, Text } from 'react-native';
 import { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 
 import { useWidthClass } from '@/core/layout/useWindowClass';
@@ -313,5 +313,23 @@ describe('TabIntroSheet', () => {
 
   it('uses theme colours only', () => {
     expect(featureComponentLiterals('features/onboarding/components/TabIntroSheet.tsx')).toEqual([]);
+  });
+});
+
+describe('TabIntroSheet slot and optional line', () => {
+  it('draws the slot between the line and the rows, and no line when none is given', async () => {
+    await renderUi(
+      <TabIntroSheet
+        icon={{ ios: 'questionmark.circle', android: 'help' }}
+        okLabel="حسنًا"
+        onDismiss={jest.fn()}
+        rows={[]}
+        slot={<Text testID="intro-slot">slot</Text>}
+        title="كيف نلعب؟"
+        visible
+      />,
+    );
+    expect(screen.getByTestId('intro-slot')).toBeTruthy();
+    expect(screen.queryByTestId('tab-intro-sheet-line')).toBeNull();
   });
 });

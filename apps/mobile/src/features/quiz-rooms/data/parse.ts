@@ -442,6 +442,7 @@ export function parseRoomEvent(eventName: string, data: unknown): RoomEvent | nu
 
 function parseChallengeAttempt(value: unknown): ChallengeAttempt | null {
   return strictRecord(value, (json) => {
+    const seat = integer(json.seat);
     const parsedStatus = oneOf<ChallengeAttemptStatus>(json.status, ['ready', 'question', 'reveal', 'finished'] as const);
     const score = integer(json.score);
     const answerMs = integer(json.answer_ms);
@@ -457,10 +458,10 @@ function parseChallengeAttempt(value: unknown): ChallengeAttempt | null {
         return rightPosition === null || position === undefined || correct === null ? null : { rightPosition, position, correct };
       }),
     );
-    if (parsedStatus === null || score === null || answerMs === null || questionIndex === null || startsAt === null || closesAt === null || question === undefined || reveal === undefined) {
+    if (seat === null || parsedStatus === null || score === null || answerMs === null || questionIndex === null || startsAt === null || closesAt === null || question === undefined || reveal === undefined) {
       return null;
     }
-    return { status: parsedStatus, score, answerMs, questionIndex, startsAtMs: startsAt, closesAtMs: closesAt, question, reveal };
+    return { seat, status: parsedStatus, score, answerMs, questionIndex, startsAtMs: startsAt, closesAtMs: closesAt, question, reveal };
   });
 }
 

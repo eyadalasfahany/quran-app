@@ -1116,6 +1116,7 @@ export interface components {
                 expires_at_ms: number;
             };
             attempt: {
+                seat: number;
                 /** @enum {string} */
                 status: "ready" | "question" | "reveal" | "finished";
                 score: number;

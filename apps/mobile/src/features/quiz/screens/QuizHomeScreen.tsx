@@ -19,6 +19,10 @@ import { V2GroupTitle } from '@/shared/ui/V2GroupTitle';
 import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 import { V2ListRow } from '@/shared/ui/V2ListRow';
 
+import { PlayTogetherSection } from '@/features/quiz-rooms/components/PlayTogetherSection';
+import { ReturnToRoomSection } from '@/features/quiz-rooms/components/ReturnToRoomSection';
+import { useSavedRoom } from '@/features/quiz-rooms/hooks/useSavedRoom';
+
 import { CurrentRunCard } from '../components/CurrentRunCard';
 import { KnowledgeLevelCard } from '../components/KnowledgeLevelCard';
 import { QuizDownloadState } from '../components/QuizDownloadState';
@@ -44,6 +48,7 @@ export function QuizHomeScreen() {
   const download = useQuizDownload();
   const climb = useClimb();
   const totals = useQuizTotals();
+  const saved = useSavedRoom();
   const rewards = useRewards();
   const nearest = useMemo(() => nearestQuizBadges(rewards?.badges ?? []), [rewards]);
 
@@ -101,12 +106,18 @@ export function QuizHomeScreen() {
   );
 
   const ready = download.status === 'ready';
+  // Rooms need no pack: the server sends each question, so the card shows before the download too.
+  const together = saved.room === null ? <PlayTogetherSection testID="quiz-together" /> : null;
   const body = !ready ? (
-    <QuizDownloadState download={download} testID="quiz-download" />
+    <View style={{ gap: theme.space[4] }}>
+      <QuizDownloadState download={download} testID="quiz-download" />
+      {together}
+    </View>
   ) : short ? (
     <View style={{ flexDirection: 'row', gap: theme.space[4] }}>
       <View style={{ flex: 1, gap: theme.space[4] }}>
         {run}
+        {together}
       </View>
       <View style={{ flex: 1, gap: theme.space[4] }}>
         {level}
@@ -117,6 +128,7 @@ export function QuizHomeScreen() {
     <View style={{ gap: theme.space[4] }}>
       {level}
       {run}
+      {together}
       {lists}
     </View>
   );
@@ -127,6 +139,7 @@ export function QuizHomeScreen() {
         <ContentColumn gutter={theme.space[5]} maxWidth={WIDE_COLUMN_MAX_WIDTH} testID="quiz-home-column">
           <View style={{ gap: theme.space[4], paddingTop: theme.space[4] }}>
             <ScreenHeader leading={<BackButton onPress={() => router.back()} />} title={t('quiz.title')} />
+            {saved.room === null ? null : <ReturnToRoomSection onLeft={saved.forget} room={saved.room} testID="quiz-return" />}
             {body}
           </View>
         </ContentColumn>

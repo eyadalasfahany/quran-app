@@ -20,6 +20,7 @@ const TITLE_SIZE = 20;
 export function SceneHeader({
   title,
   titleLines = 2,
+  titleSize = TITLE_SIZE,
   subtitle,
   leading = 'back',
   leadingLabel,
@@ -34,6 +35,8 @@ export function SceneHeader({
   title?: string;
   /** The most lines the title takes; 0 is no limit (a long chapter title that scrolls with its list). */
   titleLines?: number;
+  /** The title's size: 20, or 24 on the quiz room frames. */
+  titleSize?: number;
   subtitle?: string;
   leading?: 'back' | 'close';
   /** What the leading button says to a screen reader. */
@@ -67,7 +70,7 @@ export function SceneHeader({
               align={align}
               fullMarks
               numberOfLines={titleLines === 0 ? undefined : titleLines}
-              style={{ fontSize: TITLE_SIZE, lineHeight: TITLE_SIZE * 1.5 }}
+              style={{ fontSize: titleSize, lineHeight: titleSize * 1.5 }}
               testID={`${testID}-title`}
               variant="displaySm"
             >

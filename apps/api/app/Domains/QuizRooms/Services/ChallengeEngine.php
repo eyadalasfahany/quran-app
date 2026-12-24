@@ -176,7 +176,7 @@ final class ChallengeEngine
         $total = count($state->questions);
 
         if ($player->started === 0) {
-            return new ChallengeAttempt(AttemptStatus::Ready, 0, 0, 0, 0, 0, null, null);
+            return new ChallengeAttempt($player->seat, AttemptStatus::Ready, 0, 0, 0, 0, 0, null, null);
         }
 
         $index = $player->started - 1;
@@ -184,13 +184,14 @@ final class ChallengeEngine
         $closed = count($player->answers) >= $player->started;
 
         if (! $closed) {
-            return new ChallengeAttempt(AttemptStatus::Question, $player->score(), $player->answerMs(), $index, $player->startsAtMs, $player->closesAtMs, $question, null);
+            return new ChallengeAttempt($player->seat, AttemptStatus::Question, $player->score(), $player->answerMs(), $index, $player->startsAtMs, $player->closesAtMs, $question, null);
         }
 
         $answer = $player->answers[$index] ?? throw new \LogicException('A closed question always has its answer.');
         $reveal = new ChallengeReveal($question->rightPosition(), $answer->position, $answer->correct);
 
         return new ChallengeAttempt(
+            seat: $player->seat,
             status: $player->started === $total ? AttemptStatus::Finished : AttemptStatus::Reveal,
             score: $player->score(),
             answerMs: $player->answerMs(),

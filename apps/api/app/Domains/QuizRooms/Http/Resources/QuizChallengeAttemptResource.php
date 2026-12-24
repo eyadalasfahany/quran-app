@@ -42,6 +42,7 @@ final class QuizChallengeAttemptResource extends JsonResource
                 'expires_at_ms' => $challenge->expiresAtMs,
             ],
             'attempt' => [
+                'seat' => $attempt->seat,
                 'status' => $attempt->status->value,
                 'score' => $attempt->score,
                 'answer_ms' => $attempt->answerMs,

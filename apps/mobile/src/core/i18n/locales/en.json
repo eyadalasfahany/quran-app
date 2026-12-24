@@ -4556,5 +4556,384 @@
         "subtitle": "The questions and answers of “Test your knowledge”"
       }
     }
+  },
+  "quizRooms": {
+    "home": {
+      "title": "Play with others",
+      "line": "Up to 10 people, each on their own phone",
+      "create": "Create a room",
+      "join": "Join a room",
+      "challenge": "Challenge a friend",
+      "challengeLine": "Plays your same questions any time",
+      "howToLine": "Creating, joining and how to play",
+      "headline": "A room for you and the people you love"
+    },
+    "create": {
+      "action": "Create a room",
+      "title": "New room",
+      "creating": "Creating the room…"
+    },
+    "find": {
+      "empty": "No public rooms right now",
+      "emptyBody": "Create a public room, and people who open this page will see it.",
+      "title": "Join a room",
+      "codeLabel": "Room code, 6 digits",
+      "codeHelp": "Type the code you were sent.",
+      "listTitle": "Public rooms now",
+      "refresh": "Refresh the list",
+      "createPublic": "Create a public room",
+      "joining": "Joining…",
+      "privateTitle": "Private room",
+      "listFailed": "The list could not be updated."
+    },
+    "of": "of",
+    "separator": " · ",
+    "gone": {
+      "closed": {
+        "title": "The room has ended",
+        "body": "Its creator closed it, or no players were left, and everything in it was deleted. You can create a new room and invite who you like."
+      },
+      "removed": {
+        "title": "You are no longer in this room",
+        "body": "You cannot return to it from this phone."
+      },
+      "playing": {
+        "title": "A game has started in this room",
+        "body": "Nobody can join during a game. You can join when this round ends."
+      },
+      "full": {
+        "title": "The room is full",
+        "body": "There is no free place right now."
+      },
+      "notFound": {
+        "title": "No room has this code",
+        "body": "Check the code, or ask for a new one."
+      },
+      "tooManyTries": {
+        "title": "Too many tries",
+        "body": "Wait a few minutes and try again."
+      },
+      "offline": {
+        "title": "No connection",
+        "body": "The room comes back when the connection does."
+      },
+      "otherCode": "Enter another code",
+      "challengeEnded": {
+        "title": "This challenge no longer exists",
+        "body": "Every challenge ends after 7 days. You can create a new one."
+      }
+    },
+    "howTo": {
+      "title": "How to play",
+      "ok": "OK",
+      "part": {
+        "create": "Create",
+        "join": "Join",
+        "play": "Play"
+      },
+      "create": {
+        "options": {
+          "title": "Choose how to play",
+          "line": "Public or private, solo or teams, and the number of questions and seconds"
+        },
+        "share": {
+          "title": "Share the link or the code",
+          "line": "Whoever opens the link joins your room straight away"
+        },
+        "wait": {
+          "title": "Wait until everyone is ready",
+          "line": "Each player taps “I’m ready”, and you can remove anyone"
+        },
+        "start": {
+          "title": "Tap “Start”",
+          "line": "The countdown starts for everyone together"
+        }
+      },
+      "join": {
+        "link": {
+          "title": "With a link",
+          "line": "Open the link you got, then tap “Open Taybah and join”"
+        },
+        "code": {
+          "title": "With a code",
+          "line": "Type the six digits in “Join a room”"
+        },
+        "public": {
+          "title": "A public room",
+          "line": "Pick it from the list, and join without a code"
+        },
+        "icon": {
+          "title": "Pick your icon, then “I’m ready”",
+          "line": "The name is optional, and nobody can join during a game"
+        }
+      },
+      "play": {
+        "timed": "Each right answer scores a point before the time runs out",
+        "fastest": "The first right answer scores the point",
+        "teams": "The team’s answers are added up, and the team with the higher score wins",
+        "kept": {
+          "title": "Your place is kept",
+          "line": "If you close the app, go back to your room from “Test your knowledge”"
+        }
+      }
+    },
+    "mode": {
+      "timed": "Against the clock",
+      "fastest": "Fastest",
+      "timedLine": "Each right answer scores a point before the time runs out",
+      "fastestLine": "The first right answer scores the point"
+    },
+    "teams": {
+      "solo": "Solo",
+      "two": "Two teams",
+      "soloLine": "Each player for themselves",
+      "twoLine": "Each player picks a team"
+    },
+    "visibility": {
+      "private": "Private",
+      "public": "Public",
+      "privateLine": "Only people with the code can join",
+      "publicLine": "Shown to everyone, joined without a code"
+    },
+    "options": {
+      "visibility": {
+        "title": "Who can join"
+      },
+      "players": {
+        "title": "Who plays against whom"
+      },
+      "mode": {
+        "title": "How to play"
+      },
+      "seconds": {
+        "title": "Seconds per question"
+      },
+      "questions": {
+        "title": "Questions"
+      },
+      "members": {
+        "title": "Most players",
+        "less": "Fewer",
+        "more": "More"
+      },
+      "categories": {
+        "title": "Categories"
+      },
+      "difficulty": {
+        "title": "Difficulty"
+      }
+    },
+    "categoriesAll": "All",
+    "difficulty": {
+      "mixed": "Mixed",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "summary": {
+      "questions_one": "{{number}} question",
+      "questions_other": "{{number}} questions",
+      "seconds_one": "{{number}} second",
+      "seconds_other": "{{number}} seconds"
+    },
+    "waiting": {
+      "one": "Waiting for {{name}}",
+      "two": "Waiting for {{first}} and {{second}}",
+      "count_one": "Waiting for {{number}} player",
+      "count_other": "Waiting for {{number}} players"
+    },
+    "member": {
+      "ready": "Ready",
+      "notReady": "Not ready",
+      "host": "Host",
+      "offline": "Offline",
+      "removeHint": "Remove from the room"
+    },
+    "results": {
+      "ranking": "Ranking",
+      "left": "(left)",
+      "me": "(you)",
+      "first": "First place",
+      "title": "Result",
+      "teamWon": "{{team}} wins",
+      "teamTie": "The teams tied",
+      "margin": "Ahead by {{percent}}",
+      "nobody": "No right answers this time",
+      "tie": "Tied for first place",
+      "two": "{{first}} and {{second}}",
+      "nameFirst": "{{name}} · First place",
+      "trophy": "First place trophy",
+      "right_one": "{{number}} right answer of {{total}}",
+      "right_other": "{{number}} right answers of {{total}}"
+    },
+    "team": {
+      "green": "Green team",
+      "gold": "Gold team",
+      "join": "Join",
+      "mine": "Your team"
+    },
+    "icon": {
+      "crescent": "Crescent",
+      "star": "Star",
+      "lantern": "Lantern",
+      "palm": "Palm",
+      "compass": "Compass",
+      "sun": "Sun",
+      "minaret": "Minaret",
+      "pen": "Pen",
+      "mountain": "Mountain",
+      "wave": "Wave"
+    },
+    "join": {
+      "title": "Join a room",
+      "joining": "Joining the room…",
+      "retry": "Try again",
+      "back": "Back",
+      "codeTitle": "Room code",
+      "pickIcon": "Choose your icon",
+      "enter": "Join",
+      "found": "{{room}} · {{n}} of {{limit}}",
+      "publicName": "You will appear as “{{name}}”",
+      "publicLine": "Public rooms show icon names only, so others do not see your name.",
+      "count": "{{n}} of {{limit}}"
+    },
+    "room": {
+      "title": "Room {{name}}",
+      "joined": "You are in the room",
+      "countdown": "Get ready",
+      "question": "Question {{number}} of {{total}}",
+      "score": "Your score {{score}}",
+      "answered": "{{n}} of {{total}} answered",
+      "nextIn": "The next question is coming soon",
+      "closed": "The room was closed",
+      "reconnecting": "Reconnecting",
+      "waitingNext": "{{name}} may start another round",
+      "resultsTitle": "Results",
+      "lockedOut": "Wait for the next question",
+      "lockedLine": "The point goes to the first right answer, and each player has one try.",
+      "codeEyebrow": "Room code",
+      "codeNote": "Anyone with the code can join",
+      "publicEyebrow": "Public room",
+      "publicNote": "Anyone can join",
+      "askReady": "Are you ready?",
+      "waitingStart": "Waiting to start",
+      "hostStarts": "{{name}} starts the game when everyone is ready",
+      "members": "{{n}} of {{limit}} joined · {{ready}}",
+      "membersAlone": "{{n}} of {{limit}} joined",
+      "ready_one": "{{number}} ready",
+      "ready_other": "{{number}} ready",
+      "allReady": "Everyone is ready",
+      "removeTip": "Tap a player to remove them from the room",
+      "waitPlayers": "Waiting for another player",
+      "waitTeams": "Each team needs a player",
+      "optionsTitle": "Game options",
+      "lobbyTitle": "Your room",
+      "lastNext": "Results in a moment",
+      "fastestScore": "Fastest · your score {{score}}"
+    },
+    "reveal": {
+      "right": "Well done",
+      "wrong": "Not this time",
+      "line": "{{n}} of {{total}} got it right",
+      "none": "You didn't answer",
+      "lineNone": "Nobody got it right"
+    },
+    "share": {
+      "label": "Share the link",
+      "text": "Play with me on Taybah: {{url}}",
+      "lead": "Join my room on Taybah"
+    },
+    "identity": {
+      "title": "Your name and icon",
+      "iconLabel": "Your icon",
+      "nameLabel": "Your name (optional)",
+      "namePlaceholder": "{{icon}}",
+      "nameHelper": "Only people in the room see it, and it is deleted with the room. Leave it empty to appear as your icon: “{{name}}”.",
+      "done": "Done",
+      "change": "Your name and icon",
+      "shownAs": "You appear as “{{name}}”",
+      "taken": "taken"
+    },
+    "actions": {
+      "leave": "Leave",
+      "closeRoom": "Close the room",
+      "rematch": "Play again",
+      "start": "Start",
+      "ready": "I'm ready",
+      "notReady": "Not ready yet",
+      "help": "How to play"
+    },
+    "confirm": {
+      "leaveTitle": "Leave the room?",
+      "leaveMessage": "Your place and your score in it are deleted.",
+      "leaveConfirm": "Leave",
+      "stay": "Stay",
+      "closeTitle": "Close the room?",
+      "closeMessage": "The room and everything in it is deleted, and everyone leaves it.",
+      "closeConfirm": "Close the room",
+      "removeTitle": "Remove {{name}} from the room?",
+      "removeMessage": "They cannot come back to this room.",
+      "removeConfirm": "Remove",
+      "switchTitle": "Leave your current room?",
+      "switchMessage": "You cannot be in two rooms. You will leave your current room.",
+      "switchConfirm": "Leave and join",
+      "cancel": "Cancel"
+    },
+    "winner": {
+      "congratulations": "Congratulations!",
+      "duaTitle": "Dua",
+      "reference": "Ta-Ha · 114"
+    },
+    "error": {
+      "offline": "No internet connection. Try again when it is back.",
+      "busy": "The service is busy right now. Try again shortly.",
+      "unknown": "Something went wrong. Try again.",
+      "alreadyInRoom": "You are in another room now.",
+      "hostOnly": "Only the host can do that.",
+      "notReady": "Not everyone is ready yet.",
+      "retry": "Try again",
+      "code": "No room has this code.",
+      "challengeOpened": "This is a challenge code, so we opened it for you."
+    },
+    "help": {
+      "playLabel": "How to play"
+    },
+    "timer": {
+      "left_one": "1 second left",
+      "left_other": "{{count}} seconds left"
+    },
+    "challenge": {
+      "title": "Challenge a friend",
+      "ready": "Get ready",
+      "start": "Start",
+      "score": "Your score {{score}}",
+      "ranking": "Show the result",
+      "next": "Next question",
+      "finished": "The challenge is over",
+      "back": "Back",
+      "create": "Create a challenge",
+      "code": "Challenge code",
+      "share": "Share the challenge",
+      "shareText": "I challenge you on Taybah: {{url}}",
+      "newLine": "You answer {{questions}}, then your friend plays the same ones at any time.",
+      "newTitle": "New challenge",
+      "readyLine": "{{questions}}, {{seconds}} for each. They cannot be replayed.",
+      "from": "A challenge from {{name}}",
+      "result": "{{right}} in {{time}}",
+      "once": "Your friend plays the same questions once. The challenge ends after 7 days.",
+      "played": "Who has played",
+      "newAction": "New challenge",
+      "failed": "The challenge could not be opened",
+      "leaveTitle": "Leave the challenge?",
+      "leaveLine": "Your place is saved, but the time of the current question keeps running."
+    },
+    "return": {
+      "heading": "Your place is saved",
+      "lobby": "Waiting to start",
+      "playing": "Playing now · question {{number}} of {{total}}",
+      "finished": "The round has ended",
+      "return": "Back to the room",
+      "leave": "Leave the room"
+    }
   }
 }
