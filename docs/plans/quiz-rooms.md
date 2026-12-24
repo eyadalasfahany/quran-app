@@ -19,6 +19,7 @@ Builds on: `docs/plans/quiz.md`
 12. A member without a name has a default one.
 13. The winner sees a congratulations, a dua and the full ranking.
 14. Nobody can join a room while a game is being played.
+15. The creator chooses single players or teams, as an option of the room.
 
 ## 2. The game
 
@@ -33,9 +34,16 @@ Builds on: `docs/plans/quiz.md`
 | Questions | 5, 10, 20 | 10 |
 | Categories | All, or any of the ten | All |
 | Difficulty | Mixed (easy to hard), easy, medium, hard | Mixed |
-| Teams | Off, two teams | Off |
+| Who plays against whom | فردي (each player alone), فريقان (two teams) | فردي |
 
 The creator can change them in the lobby until the start. Everyone sees the change at once.
+
+### Single players or teams
+
+- «فردي»: everyone plays alone. «فريقان»: two teams, green and gold. It works with both modes and in private and public rooms.
+- A new member goes to the smaller team and can change it until pressing ready. A team holds half of the room's limit, rounded up.
+- With teams the game starts only if each team has at least one player who is ready; the button says «في كل فريق لاعب على الأقل» until then.
+- The creator can change the choice in the lobby. As with every option, that clears everyone's ready.
 
 ### Private and public
 
@@ -215,7 +223,7 @@ redrawn here.
 - [ ] **R0b.** Spec §2, §9, §12 and §13 updated.
 - [ ] **R1. Proof of the socket:** Reverb, Caddy route, supervisord, the app's client. One test message from the server to a phone, on the live address.
 - [ ] **R2. Rooms:** create, join, options, icons, names, leave, remove, new creator, deletion. Pest tests.
-- [ ] **R3. The game:** clock process, both modes, teams, scores, rematch. Tests for two answers at the same instant, late answers, a restart in the middle. Load test.
+- [ ] **R3. The game:** clock process, both modes, teams, scores, rematch. Tests for two answers at the same instant, late answers, a restart in the middle. Load test: memory and CPU of Reverb and the clock beside normal API traffic; it sets the cap on open rooms.
 - [ ] **R4. Challenge** endpoints and tests.
 - [ ] **R5. App data:** API, reducer, reconnect, clock difference. Tests with recorded events.
 - [ ] **R6. Screens,** compared with the frames on the iPhone 17 simulator, iPad and landscape.

@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 578,
+  "frameCount": 580,
   "assetCount": 74,
-  "bytesSavedVsInline": 47770626,
+  "bytesSavedVsInline": 47807700,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -623,6 +623,8 @@
       "QuizRoomLobbyReady",
       "QuizRoomLobbyPublic",
       "QuizRoomRemove",
+      "QuizRoomLobbyTeams",
+      "QuizRoomLobbyMemberSolo",
       "QuizRoomLobbyMember",
       "QuizRoomLobbyMemberReady",
       "QuizRoomCountdown",
@@ -6142,7 +6144,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomCreate.html",
-      "bytes": 7060
+      "bytes": 7583
     },
     {
       "id": "QuizRoomFind",
@@ -6152,7 +6154,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomFind.html",
-      "bytes": 6386
+      "bytes": 6422
     },
     {
       "id": "QuizRoomFindEmpty",
@@ -6192,7 +6194,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobby.html",
-      "bytes": 10085
+      "bytes": 10097
     },
     {
       "id": "QuizRoomLobbyDark",
@@ -6202,7 +6204,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyDark.html",
-      "bytes": 9981
+      "bytes": 9993
     },
     {
       "id": "QuizRoomLobbyEnglish",
@@ -6212,7 +6214,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyEnglish.html",
-      "bytes": 9858
+      "bytes": 9872
     },
     {
       "id": "QuizRoomLobbyReady",
@@ -6222,7 +6224,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyReady.html",
-      "bytes": 10214
+      "bytes": 10226
     },
     {
       "id": "QuizRoomLobbyPublic",
@@ -6232,7 +6234,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyPublic.html",
-      "bytes": 9460
+      "bytes": 9472
     },
     {
       "id": "QuizRoomRemove",
@@ -6242,7 +6244,27 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomRemove.html",
-      "bytes": 11621
+      "bytes": 11633
+    },
+    {
+      "id": "QuizRoomLobbyTeams",
+      "stack": "quiz",
+      "caption": "غرفة الفريقين عند المنشئ · لا يبدأ اللعب إلا وفي كل فريق لاعب (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyTeams.html",
+      "bytes": 11615
+    },
+    {
+      "id": "QuizRoomLobbyMemberSolo",
+      "stack": "quiz",
+      "caption": "الغرفة عند اللاعب · فردي (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyMemberSolo.html",
+      "bytes": 8100
     },
     {
       "id": "QuizRoomLobbyMember",
@@ -6252,7 +6274,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyMember.html",
-      "bytes": 9458
+      "bytes": 9474
     },
     {
       "id": "QuizRoomLobbyMemberReady",
@@ -6262,7 +6284,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyMemberReady.html",
-      "bytes": 10015
+      "bytes": 10031
     },
     {
       "id": "QuizRoomCountdown",
@@ -6392,7 +6414,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyExpanded.html",
-      "bytes": 13304
+      "bytes": 13316
     },
     {
       "id": "QuizRoomQuestionExpanded",
@@ -6422,7 +6444,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyLandscape.html",
-      "bytes": 10692
+      "bytes": 10704
     }
   ]
 }

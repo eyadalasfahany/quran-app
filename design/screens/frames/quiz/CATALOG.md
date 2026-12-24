@@ -2,7 +2,7 @@
 
 
 
-54 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
+56 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -42,6 +42,8 @@
 | `QuizRoomLobbyReady` | watch | ar-light | source | الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء |
 | `QuizRoomLobbyPublic` | watch | ar-light | source | غرفة عامة عند المنشئ · بلا رمز، وبأسماء الأيقونات فقط |
 | `QuizRoomRemove` | watch | ar-light | source | إخراج لاعب · تأكيد قبل الإخراج |
+| `QuizRoomLobbyTeams` | watch | ar-light | awaiting-approval | غرفة الفريقين عند المنشئ · لا يبدأ اللعب إلا وفي كل فريق لاعب (بانتظار الموافقة) |
+| `QuizRoomLobbyMemberSolo` | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · فردي (بانتظار الموافقة) |
 | `QuizRoomLobbyMember` | watch | ar-light | source | الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» |
 | `QuizRoomLobbyMemberReady` | watch | ar-light | source | الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع |
 | `QuizRoomCountdown` | watch | ar-light | source | العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع |

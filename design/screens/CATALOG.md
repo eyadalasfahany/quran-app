@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **578** frames · **30** stacks
+Total: **580** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -566,6 +566,8 @@ Total: **578** frames · **30** stacks
 | `QuizRoomLobbyReady` | quiz | watch | ar-light | source | الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء |
 | `QuizRoomLobbyPublic` | quiz | watch | ar-light | source | غرفة عامة عند المنشئ · بلا رمز، وبأسماء الأيقونات فقط |
 | `QuizRoomRemove` | quiz | watch | ar-light | source | إخراج لاعب · تأكيد قبل الإخراج |
+| `QuizRoomLobbyTeams` | quiz | watch | ar-light | awaiting-approval | غرفة الفريقين عند المنشئ · لا يبدأ اللعب إلا وفي كل فريق لاعب (بانتظار الموافقة) |
+| `QuizRoomLobbyMemberSolo` | quiz | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · فردي (بانتظار الموافقة) |
 | `QuizRoomLobbyMember` | quiz | watch | ar-light | source | الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» |
 | `QuizRoomLobbyMemberReady` | quiz | watch | ar-light | source | الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع |
 | `QuizRoomCountdown` | quiz | watch | ar-light | source | العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع |
