@@ -185,6 +185,7 @@ export function FiqhAskScreen() {
                   }}
                   ref={scrollRef}
                   scrollEventThrottle={16}
+                  scrollsToTop={false}
                   showsVerticalScrollIndicator={false}
                   style={{ flex: 1 }}
                 >

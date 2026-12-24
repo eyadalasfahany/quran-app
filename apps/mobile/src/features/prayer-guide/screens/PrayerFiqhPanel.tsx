@@ -46,6 +46,7 @@ export function PrayerFiqhPanel({ testID = 'prayer-fiqh-panel' }: { testID?: str
   return (
     <ScrollView
       contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[4], paddingTop: theme.space[4] }}
+      scrollsToTop={false}
       showsVerticalScrollIndicator={false}
       testID={testID}
     >

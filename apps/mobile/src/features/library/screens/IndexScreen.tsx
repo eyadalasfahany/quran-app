@@ -187,6 +187,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
+        scrollsToTop={false}
         showsVerticalScrollIndicator={false}
         keyExtractor={keyExtractor}
         ListEmptyComponent={

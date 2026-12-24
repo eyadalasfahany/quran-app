@@ -45,4 +45,18 @@ describe('hide-scroll-indicators', () => {
     });
     expect(missing).toEqual([]);
   });
+
+  // On an iPad the back button lies in the strip where iOS reads a tap as «scroll to top», so back lost the reader's place.
+  it('switches off the scroll to the top on every vertical ScrollView and FlashList', () => {
+    expect(HIDDEN_SCROLL_INDICATORS.scrollsToTop).toBe(false);
+    const mobile = join(__dirname, '../../..');
+    const missing = [...componentFiles(join(mobile, 'src')), ...componentFiles(join(mobile, 'app'))].flatMap((file) => {
+      const source = readFileSync(file, 'utf8');
+      return [...source.matchAll(/<(?:Animated\.)?(?:ScrollView|FlashList)(?=[\s>])/g)]
+        .map((match) => openingTag(source, match.index))
+        .filter((tag) => !/\shorizontal\b/.test(tag) && !/HIDDEN_SCROLL_INDICATORS|scrollsToTop=\{false\}|MushafScrollView/.test(tag))
+        .map(() => file);
+    });
+    expect(missing).toEqual([]);
+  });
 });

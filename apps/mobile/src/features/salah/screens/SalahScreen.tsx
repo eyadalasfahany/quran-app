@@ -138,7 +138,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
               />
             </View>
           ) : (
-            <ScrollView contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: listBottomPad }} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} style={{ flex: 1 }} testID="screen-salah-scroll">
+            <ScrollView contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: listBottomPad }} showsHorizontalScrollIndicator={false} scrollsToTop={false} showsVerticalScrollIndicator={false} style={{ flex: 1 }} testID="screen-salah-scroll">
               <NextPrayerCountdown
                 city={source === 'manual' ? cityName?.[locale] : undefined}
                 night={sun?.phase === 'night'}

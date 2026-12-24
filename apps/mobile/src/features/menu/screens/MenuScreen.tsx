@@ -72,6 +72,7 @@ export function MenuScreen() {
             gap: theme.space[6],
             paddingBottom: bottom + theme.space[4],
           }}
+          scrollsToTop={false}
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
           testID="menu-scroll"

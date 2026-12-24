@@ -173,6 +173,7 @@ export function RewardsScreen() {
               <BadgeGridRow cells={item.cells} columns={columns} onOpen={openBadge} position={item.position} />
             )
           }
+          scrollsToTop={false}
           showsVerticalScrollIndicator={false}
         />
       </View>

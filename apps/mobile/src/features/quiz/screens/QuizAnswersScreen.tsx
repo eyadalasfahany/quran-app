@@ -159,6 +159,7 @@ export function QuizAnswersScreen() {
                 />
               )
             }
+            scrollsToTop={false}
             showsVerticalScrollIndicator={false}
           />
       </View>
