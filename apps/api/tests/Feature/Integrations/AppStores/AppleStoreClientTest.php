@@ -30,7 +30,21 @@ it('returns the version of the matching app from the lookup', function (): void 
 
     expect(app(AppleStoreClient::class)->latestVersion(APPLE_TEST_ID, APPLE_TEST_BUNDLE))->toBe('1.0.1');
 
-    Http::assertSent(fn ($request): bool => $request->url() === 'https://itunes.apple.com/lookup?id='.APPLE_TEST_ID);
+    Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'https://itunes.apple.com/lookup?') && $request['id'] === APPLE_TEST_ID);
+});
+
+it('asks for a new URL on each lookup, so a cached answer from before a release is not reused', function (): void {
+    Http::fake([
+        'itunes.apple.com/lookup*' => Http::response(appleLookupBody(1, APPLE_TEST_BUNDLE, '1.0.1')),
+    ]);
+
+    app(AppleStoreClient::class)->latestVersion(APPLE_TEST_ID, APPLE_TEST_BUNDLE);
+    $this->travel(15)->minutes();
+    app(AppleStoreClient::class)->latestVersion(APPLE_TEST_ID, APPLE_TEST_BUNDLE);
+
+    $urls = Http::recorded()->map(fn (array $pair): string => $pair[0]->url());
+
+    expect($urls)->toHaveCount(2)->and($urls->unique())->toHaveCount(2);
 });
 
 it('returns null when the bundle id does not match', function (): void {
