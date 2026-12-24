@@ -47,7 +47,7 @@ the inside of a hadith, with the book cover we have inside the arch. The font in
 - **Chapter list and reader:** the short band. The reader gains a text-size button («Aa»), which it does not have today, and a
   wide «التالي». The source text, its order, and the «غير متوفر» notes do not change.
 - **Font:** the app draws hadith in IBM Plex Sans Arabic (developer, 8 Nov 2026), an interface face; the old frames show Amiri.
-  Proposed: Scheherazade New (SIL OFL), 27 over 50, compared in the review page. See D5.
+  It goes back to Amiri, already in the app, at 27 over 56 (preview 21 over 42), larger and more open than before 8 Nov. See D5.
 
 ### Inside pages
 - **Category (both):** short band with the name, count and, in Azkar, the gold progress bar. Item cards take the arch number
@@ -77,7 +77,7 @@ native change expected, so it ships over the air (confirm with the fingerprint c
 ## 5. Steps
 
 - [ ] **1. Index and Hadith frames** (drawn 24 Dec 2026, awaiting approval), in `screens/frames/redesign-v2/`: `AzkarHomeV2` (+ `Start`,
-  `Done`, `Dark`, `Landscape`), `DuasHomeV2`, `HadithHomeV2` (+ `New`), `HadithBooksV2`, `HadithChaptersV2`, `HadithReaderV2` (each
+  `Done`, `Dark`), `DuasHomeV2`, `HadithHomeV2` (+ `New`), `HadithBooksV2`, `HadithChaptersV2`, `HadithReaderV2` (each
   + `Dark`), `HadithListV2`. Expanded layouts are only the derived drafts in `design/`. ADR with the decisions in §6 on approval.
 - [ ] **2. Inside frames** (approval): `AzkarCategoryV2`, `AzkarReaderV2`, `AzkarReaderV2Long`, `AzkarReaderV2Done`,
   `DuasCategoryV2`, `DuaDetailV2` (Quran), `DuaDetailV2Sourced`, `MyDuasV2`, and dark for the category and both readers.
@@ -106,15 +106,14 @@ D1 to D4: **accepted as recommended** (developer, 24 Dec 2026).
 
 | # | Open | Recommendation |
 |---|---|---|
-| D5 | Hadith font | Scheherazade New. It replaces the 8 Nov 2026 choice of IBM Plex. A new font file: check the fingerprint, since bundled fonts go through the `expo-font` plugin and may need a store build. Amiri is already in the app |
-| D6 | Same font for dhikr and dua text | Decide after D5; today they use Amiri. Quran text keeps its own font |
+| D5 | Hadith font | **Decided (developer, 24 Dec 2026): no new font; use one the app has.** Amiri, replacing the 8 Nov 2026 choice of IBM Plex. It is bundled, so no store build |
+| D6 | Same font for dhikr and dua text | Already Amiri; no change. Quran text keeps its own font |
 
 ## 7. Risks
 
 - **Long text under a tall scene:** the full arch is for the two index pages only. `AzkarReaderV2Long` is drawn to prove it.
 - **The scene costs height (checked 24 Dec 2026, by `indexSceneHeight`'s maths, not on a device).** Content starts at 52% of the
   window on an iPhone 17, 67% on a 667 pt phone, 70% on a 640 pt phone, and 111 to 124% on a phone in landscape: off the
-  screen, so the reader sees only the scene. The Mushaf index and the 99 Names have this today. Fix in step 3, for all of them:
-  in a window under 600 pt tall the arch is dropped and its content becomes a card on the short band (`AzkarHomeV2Landscape`).
+  screen until the reader scrolls. **Accepted (developer, 24 Dec 2026): the arch stays on every window and may push the list down.**
 - **Scrolling:** the home lists stay light (about 20 to 30 tiles); long categories keep `FlashList`, and the Azkar category,
   a plain `ScrollView` today, is measured on a low-end Android phone.

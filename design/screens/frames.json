@@ -1,15 +1,14 @@
 {
   "source": "screens/",
-  "frameCount": 536,
+  "frameCount": 535,
   "assetCount": 73,
-  "bytesSavedVsInline": 46895935,
+  "bytesSavedVsInline": 46879834,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
       "AzkarHomeV2Dark",
       "AzkarHomeV2Start",
       "AzkarHomeV2Done",
-      "AzkarHomeV2Landscape",
       "DuasHomeV2",
       "DuasHomeV2Dark",
       "HadithHomeV2",
@@ -643,16 +642,6 @@
       "bytes": 8426
     },
     {
-      "id": "AzkarHomeV2Landscape",
-      "stack": "redesign-v2",
-      "caption": "Azkar home v2 · short window (landscape phone): no arch (بانتظار الموافقة)",
-      "size": "compact-short",
-      "theme": "ar-light",
-      "status": "awaiting-approval",
-      "path": "frames/redesign-v2/AzkarHomeV2Landscape.html",
-      "bytes": 7326
-    },
-    {
       "id": "DuasHomeV2",
       "stack": "redesign-v2",
       "caption": "Duas home v2 · three groups (بانتظار الموافقة)",
@@ -755,12 +744,12 @@
     {
       "id": "HadithReaderV2",
       "stack": "redesign-v2",
-      "caption": "Hadith reader v2 · Scheherazade New, text size, explanation (بانتظار الموافقة)",
+      "caption": "Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/HadithReaderV2.html",
-      "bytes": 4613
+      "bytes": 4602
     },
     {
       "id": "HadithReaderV2Dark",

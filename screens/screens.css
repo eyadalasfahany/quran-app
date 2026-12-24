@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 :root{--bg:#EDE8DC;--ink:#13231F;--muted:#5B6A64}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
@@ -246,7 +246,7 @@ html.gx-frame-page,.gx-frame-page body{overflow:hidden;background:transparent}
 .cs-num{position:relative;width:40px;height:50px;flex:none}.cs-num img{position:absolute;inset:0;width:40px;height:50px}.cs-num b{position:absolute;left:0;right:0;top:17px;text-align:center;font:600 13px/1.4 "IBM Plex Sans Arabic",sans-serif}
 .cs-pin{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:32px 20px 30px;background:linear-gradient(transparent,var(--page) 34%)}
 .cs-pin .cs-cta{flex:1;min-height:52px}
-.cs-hadith{margin:0;font-family:var(--hadith-font,"Scheherazade New"),serif;font-size:var(--hadith-size,27px);line-height:var(--hadith-line,50px);text-align:right}.cs-hadith q{quotes:none;color:var(--sc-gold)}
-.cs-hadith.p{font-size:22px;line-height:40px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cs-hadith{margin:0;font-family:var(--hadith-font,Amiri),serif;font-size:var(--hadith-size,27px);line-height:var(--hadith-line,56px);text-align:right}.cs-hadith q{quotes:none;color:var(--sc-gold)}
+.cs-hadith.p{font-size:21px;line-height:42px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cs-rail{display:flex;gap:14px;margin:0 -20px;padding:2px 20px 10px;overflow-x:auto;scrollbar-width:none}
 .cs-book{position:relative;flex:none;border-radius:4px 6px 6px 4px;overflow:hidden;box-shadow:3px 6px 12px rgba(19,35,31,.28),0 1px 2px rgba(19,35,31,.14)}

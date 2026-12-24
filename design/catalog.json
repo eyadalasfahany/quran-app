@@ -9,7 +9,6 @@
     "AsmaaListV2",
     "AzkarHomeV2",
     "AzkarHomeV2Done",
-    "AzkarHomeV2Landscape",
     "AzkarHomeV2Start",
     "DiscoverV2",
     "DiscoverV2Cards",
@@ -763,45 +762,6 @@
    ]
   },
   {
-   "id": "AzkarHomeV2Landscape",
-   "stack": "redesign-v2",
-   "caption": "Azkar home v2 · short window (landscape phone): no arch (بانتظار الموافقة)",
-   "status": "awaiting-approval",
-   "kind": "phone",
-   "fixed": true,
-   "drawnSize": "compact-short",
-   "window": [
-    844,
-    390
-   ],
-   "sizeFrames": {},
-   "variants": {
-    "light-rtl": {
-     "how": "drawn",
-     "from": "AzkarHomeV2Landscape",
-     "untranslated": 0
-    },
-    "dark-rtl": {
-     "how": "derived",
-     "from": "AzkarHomeV2Landscape",
-     "untranslated": 0
-    },
-    "light-ltr": {
-     "how": "derived",
-     "from": "AzkarHomeV2Landscape",
-     "untranslated": 2
-    },
-    "dark-ltr": {
-     "how": "derived",
-     "from": "AzkarHomeV2Landscape",
-     "untranslated": 2
-    }
-   },
-   "frames": [
-    "AzkarHomeV2Landscape"
-   ]
-  },
-  {
    "id": "AzkarHomeV2Start",
    "stack": "redesign-v2",
    "caption": "Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة)",
@@ -1385,7 +1345,7 @@
   {
    "id": "HadithReaderV2",
    "stack": "redesign-v2",
-   "caption": "Hadith reader v2 · Scheherazade New, text size, explanation (بانتظار الموافقة)",
+   "caption": "Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
