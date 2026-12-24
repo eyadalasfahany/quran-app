@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 535,
+  "frameCount": 545,
   "assetCount": 73,
-  "bytesSavedVsInline": 46939456,
+  "bytesSavedVsInline": 47125336,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -21,6 +21,16 @@
       "HadithListV2",
       "HadithReaderV2",
       "HadithReaderV2Dark",
+      "AzkarCategoryV2",
+      "AzkarReaderV2",
+      "AzkarReaderV2Dark",
+      "AzkarReaderV2Done",
+      "AzkarCompleteV2",
+      "DuasCategoryV2",
+      "DuaDetailV2",
+      "DuaDetailV2Dark",
+      "DuaQuranDetailV2",
+      "DuaHadithDetailV2",
       "AsmaaListV2",
       "AsmaaListV2Dark",
       "AsmaaDetailV2",
@@ -609,7 +619,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/AzkarHomeV2.html",
-      "bytes": 8717
+      "bytes": 8737
     },
     {
       "id": "AzkarHomeV2Dark",
@@ -619,7 +629,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/AzkarHomeV2Dark.html",
-      "bytes": 8707
+      "bytes": 8727
     },
     {
       "id": "AzkarHomeV2Start",
@@ -629,7 +639,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/AzkarHomeV2Start.html",
-      "bytes": 8484
+      "bytes": 8504
     },
     {
       "id": "AzkarHomeV2Done",
@@ -639,7 +649,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/AzkarHomeV2Done.html",
-      "bytes": 9583
+      "bytes": 9601
     },
     {
       "id": "DuasHomeV2",
@@ -649,7 +659,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/DuasHomeV2.html",
-      "bytes": 9858
+      "bytes": 9875
     },
     {
       "id": "DuasHomeV2Dark",
@@ -659,7 +669,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/DuasHomeV2Dark.html",
-      "bytes": 9857
+      "bytes": 9874
     },
     {
       "id": "HadithHomeV2",
@@ -760,6 +770,106 @@
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/HadithReaderV2Dark.html",
       "bytes": 4584
+    },
+    {
+      "id": "AzkarCategoryV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar session v2 · its list (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarCategoryV2.html",
+      "bytes": 4924
+    },
+    {
+      "id": "AzkarReaderV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · the gold ring counter (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarReaderV2.html",
+      "bytes": 4760
+    },
+    {
+      "id": "AzkarReaderV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarReaderV2Dark.html",
+      "bytes": 4750
+    },
+    {
+      "id": "AzkarReaderV2Done",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · this dhikr is done (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarReaderV2Done.html",
+      "bytes": 5098
+    },
+    {
+      "id": "AzkarCompleteV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · the session is complete (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarCompleteV2.html",
+      "bytes": 1902
+    },
+    {
+      "id": "DuasCategoryV2",
+      "stack": "redesign-v2",
+      "caption": "Dua topic v2 · its list (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DuasCategoryV2.html",
+      "bytes": 3692
+    },
+    {
+      "id": "DuaDetailV2",
+      "stack": "redesign-v2",
+      "caption": "Dua v2 (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DuaDetailV2.html",
+      "bytes": 3130
+    },
+    {
+      "id": "DuaDetailV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Dua v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DuaDetailV2Dark.html",
+      "bytes": 3145
+    },
+    {
+      "id": "DuaQuranDetailV2",
+      "stack": "redesign-v2",
+      "caption": "Quranic dua v2 (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DuaQuranDetailV2.html",
+      "bytes": 3335
+    },
+    {
+      "id": "DuaHadithDetailV2",
+      "stack": "redesign-v2",
+      "caption": "Dua from hadith v2 · meaning and benefits (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DuaHadithDetailV2.html",
+      "bytes": 3602
     },
     {
       "id": "AsmaaListV2",

@@ -57,6 +57,11 @@ to shared parts, not by copying them.
   It goes back to Amiri, already in the app, at 27 over 56 (preview 21 over 42), larger and more open than before 8 Nov. See D5.
 
 ### Inside pages
+Drawn 24 Dec 2026, awaiting approval: `AzkarCategoryV2`, `AzkarReaderV2` (+ `Done`, `Dark`), `AzkarCompleteV2`, `DuasCategoryV2`,
+`DuaDetailV2` (+ `Dark`), `DuaQuranDetailV2`, `DuaHadithDetailV2`. Dhikr and dua text stays Amiri, larger: 27 over 56 (today 24
+over 48). Finishing a session shows the arch. Today's actions all stay, inside the text card. «فتح في المصحف» moves from the bottom
+bar to under the ayah's reference. My duas use the `DuaDetailV2` layout.
+
 - **Category (both):** short band with the name, count and, in Azkar, the gold progress bar. Item cards take the arch number
   badge, 24 pt radius and v2 count chip. «ابدأ / تابع» stays pinned as a full-width `V2PillButton`.
 - **Azkar reader:** short band behind the title and progress; the dhikr on a clean surface; a gold counting ring; actions and
