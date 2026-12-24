@@ -71,6 +71,18 @@ final class QuizRoomException extends HttpException implements ProvidesProblemCo
         return new self(429, 'too_many_requests');
     }
 
+    /** A challenge that does not exist, is expired, or is named by the wrong kind of code (contract §6). */
+    public static function challengeNotFound(): self
+    {
+        return new self(404, 'quiz_challenge_not_found');
+    }
+
+    /** The challenge already has ten players (contract §6). */
+    public static function challengeFull(): self
+    {
+        return new self(409, 'quiz_challenge_full');
+    }
+
     public static function busy(): self
     {
         return new self(503, 'quiz_rooms_busy');

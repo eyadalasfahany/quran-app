@@ -6,23 +6,24 @@ namespace App\Domains\QuizRooms\Services;
 
 use App\Domains\QuizRooms\Contracts\RoomClock;
 use App\Domains\QuizRooms\Data\JoinInput;
+use App\Domains\QuizRooms\Data\QuizTarget;
 use App\Domains\QuizRooms\Data\RoomLookup;
 use App\Domains\QuizRooms\Data\RoomOptions;
 use App\Domains\QuizRooms\Data\RoomPreview;
 use App\Domains\QuizRooms\Data\RoomState;
 use App\Domains\QuizRooms\Data\RoomView;
 use App\Domains\QuizRooms\Enums\InsertOutcome;
+use App\Domains\QuizRooms\Enums\QuizTargetKind;
 use App\Domains\QuizRooms\Enums\RoomIcon;
 use App\Domains\QuizRooms\Enums\RoomVisibility;
 use App\Domains\QuizRooms\Exceptions\QuizRoomException;
 use App\Domains\QuizRooms\Repositories\Contracts\RoomRepository;
-use App\Domains\QuizRooms\Support\RoomCodeAttempts;
 use App\Domains\QuizRooms\Support\RoomTokens;
 use Illuminate\Support\Str;
 
 /**
  * Creating, finding, previewing and joining rooms (contract §3). A code, a public room id or an invite key names the room.
- * Wrong codes are counted (RoomCodeAttempts). Every change is written, then broadcast.
+ * Codes are looked up through QuizTargets (wrong codes are counted there). Every change is written, then broadcast.
  */
 final class QuizRoomService
 {
@@ -31,7 +32,7 @@ final class QuizRoomService
         private readonly RoomEngine $engine,
         private readonly RoomClock $clock,
         private readonly RoomBroadcaster $broadcaster,
-        private readonly RoomCodeAttempts $codeAttempts,
+        private readonly QuizTargets $targets,
         private readonly int $maxOpenRooms,
         private readonly int $codeAttemptLimit,
         private readonly int $publicListLimit,
@@ -71,8 +72,14 @@ final class QuizRoomService
      */
     public function preview(RoomLookup $lookup, ?string $phoneId): RoomPreview
     {
-        $room = $this->findRoom($lookup);
+        return $this->previewOf($this->findRoom($lookup), $phoneId);
+    }
 
+    /**
+     * The preview of a room already found (also used when a code names a room, see QuizPreviewService).
+     */
+    public function previewOf(RoomState $room, ?string $phoneId): RoomPreview
+    {
         if ($phoneId !== null && $room->isMemberRemoved(RoomTokens::hash('phone:'.$phoneId))) {
             throw QuizRoomException::removed();
         }
@@ -111,23 +118,12 @@ final class QuizRoomService
     }
 
     /**
-     * The room a lookup names. Wrong codes count against the address; a room that does not exist, or a private room named
-     * by its id, is not found.
+     * The room a lookup names. A code or invite key that names a challenge is not a room: it is not found here.
      */
     public function findRoom(RoomLookup $lookup): RoomState
     {
         if ($lookup->code !== null) {
-            $this->codeAttempts->assertAllowed($lookup->ip);
-
-            $id = $this->rooms->findIdByCode($lookup->code);
-
-            if ($id === null) {
-                $this->codeAttempts->recordWrong($lookup->ip);
-
-                throw QuizRoomException::notFound();
-            }
-
-            return $this->rooms->find($id) ?? throw QuizRoomException::notFound();
+            return $this->roomOf($this->targets->forCode($lookup->code, $lookup->ip));
         }
 
         if ($lookup->roomId !== null) {
@@ -140,9 +136,16 @@ final class QuizRoomService
             return $room;
         }
 
-        $id = $lookup->inviteKey !== null ? $this->rooms->findIdByInviteKey($lookup->inviteKey) : null;
+        return $this->roomOf($lookup->inviteKey !== null ? $this->targets->forInviteKey($lookup->inviteKey) : null);
+    }
 
-        return ($id === null ? null : $this->rooms->find($id)) ?? throw QuizRoomException::notFound();
+    private function roomOf(?QuizTarget $target): RoomState
+    {
+        if ($target === null || $target->kind !== QuizTargetKind::Room) {
+            throw QuizRoomException::notFound();
+        }
+
+        return $this->rooms->find($target->id) ?? throw QuizRoomException::notFound();
     }
 
     /**

@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/quiz/challenges/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.quiz.challenges.answers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quiz/rooms/{id}/answers": {
         parameters: {
             query?: never;
@@ -111,6 +127,22 @@ export interface paths {
         get: operations["v1.content.packs.show"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quiz/challenges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.quiz.challenges.store"];
         delete?: never;
         options?: never;
         head?: never;
@@ -278,6 +310,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/quiz/challenges/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.quiz.challenges.join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quiz/rooms/join": {
         parameters: {
             query?: never;
@@ -320,6 +368,22 @@ export interface paths {
         get: operations["v1.mosques.nearby"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quiz/challenges/{id}/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.quiz.challenges.next"];
         delete?: never;
         options?: never;
         head?: never;
@@ -414,6 +478,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["v1.seerah.books.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quiz/challenges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.quiz.challenges.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -603,6 +683,14 @@ export interface components {
             image_url: string | null;
             items: components["schemas"]["AnnouncementItemResource"][];
         };
+        /**
+         * AnswerChallengeRequest
+         * @description A challenge answer: the question index (0 to 9) and the position, null when time ran out (contract §6).
+         */
+        AnswerChallengeRequest: {
+            question_index: number;
+            position: number | null;
+        };
         /** AnswerQuizRoomRequest */
         AnswerQuizRoomRequest: {
             game_number: number;
@@ -641,6 +729,21 @@ export interface components {
                 ios: string;
                 android: string;
             };
+        };
+        /** ChallengePreviewResource */
+        ChallengePreviewResource: {
+            id: string;
+            host: {
+                /** @enum {string} */
+                icon: "crescent" | "star" | "lantern" | "palm" | "compass" | "sun" | "minaret" | "pen" | "mountain" | "wave";
+                name: string | null;
+            };
+            player_count: number;
+            player_limit: number;
+            question_count: number;
+            seconds: number;
+            /** @enum {string} */
+            state: "open" | "full" | "playing";
         };
         /** ContentChangesResource */
         ContentChangesResource: {
@@ -685,6 +788,13 @@ export interface components {
                 is_default: boolean;
                 has_word_boxes: boolean;
             }[];
+        };
+        /** CreateChallengeRequest */
+        CreateChallengeRequest: {
+            icon?: components["schemas"]["RoomIcon"] | null;
+            name?: string | null;
+            /** Format: uuid */
+            phone_id: string;
         };
         /** CreateQuizRoomRequest */
         CreateQuizRoomRequest: {
@@ -930,6 +1040,18 @@ export interface components {
          * @enum {string}
          */
         HealthStatus: "ok" | "unavailable";
+        /**
+         * JoinChallengeRequest
+         * @description Exactly one of code and invite key names the challenge (contract §6).
+         */
+        JoinChallengeRequest: {
+            code?: string;
+            invite_key?: string;
+            icon?: components["schemas"]["RoomIcon"] | null;
+            name?: string | null;
+            /** Format: uuid */
+            phone_id: string;
+        };
         /** JoinQuizRoomRequest */
         JoinQuizRoomRequest: {
             code?: string;
@@ -974,6 +1096,42 @@ export interface components {
          * @enum {string}
          */
         PushPlatform: "ios" | "android";
+        /** QuizChallengeAttemptResource */
+        QuizChallengeAttemptResource: {
+            token: string | null;
+            server_time_ms: number;
+            challenge: {
+                id: string;
+                code: string;
+                invite_key: string;
+                host: {
+                    /** @enum {string} */
+                    icon: "crescent" | "star" | "lantern" | "palm" | "compass" | "sun" | "minaret" | "pen" | "mountain" | "wave";
+                    name: string | null;
+                };
+                player_count: number;
+                player_limit: number;
+                question_count: number;
+                seconds: number;
+                expires_at_ms: number;
+            };
+            attempt: {
+                /** @enum {string} */
+                status: "ready" | "question" | "reveal" | "finished";
+                score: number;
+                answer_ms: number;
+                question_index: number;
+                starts_at_ms: number;
+                closes_at_ms: number;
+                question: components["schemas"]["QuizRoomQuestionResource"] | null;
+                reveal: {
+                    right_position: number;
+                    position: number | null;
+                    correct: boolean;
+                } | null;
+            };
+            ranking: components["schemas"]["QuizRoomRankResource"][] | null;
+        };
         /** QuizRoomAnswerResource */
         QuizRoomAnswerResource: {
             accepted: boolean;
@@ -1052,10 +1210,10 @@ export interface components {
         };
         /** QuizRoomPreviewResponseResource */
         QuizRoomPreviewResponseResource: {
-            /** @constant */
-            kind: "room";
-            room: components["schemas"]["QuizRoomPreviewResource"];
-            challenge: null;
+            /** @enum {string} */
+            kind: "room" | "challenge";
+            room: components["schemas"]["QuizRoomPreviewResource"] | null;
+            challenge: components["schemas"]["ChallengePreviewResource"] | null;
         };
         /** QuizRoomQuestionResource */
         QuizRoomQuestionResource: {
@@ -1325,6 +1483,45 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "v1.quiz.challenges.answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerChallengeRequest"];
+            };
+        };
+        responses: {
+            /** @description `QuizChallengeAttemptResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizChallengeAttemptResource"];
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.quiz.rooms.answers": {
         parameters: {
             query?: never;
@@ -1691,6 +1888,43 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.quiz.challenges.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChallengeRequest"];
+            };
+        };
+        responses: {
+            /** @description `QuizChallengeAttemptResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizChallengeAttemptResource"];
+                };
+            };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -2325,6 +2559,43 @@ export interface operations {
             };
         };
     };
+    "v1.quiz.challenges.join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinChallengeRequest"];
+            };
+        };
+        responses: {
+            /** @description `QuizChallengeAttemptResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizChallengeAttemptResource"];
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.quiz.rooms.join": {
         parameters: {
             query?: never;
@@ -2437,6 +2708,40 @@ export interface operations {
                         code: string;
                         detail?: string | null;
                     };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.quiz.challenges.next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `QuizChallengeAttemptResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizChallengeAttemptResource"];
                 };
             };
             /** @description Too many requests */
@@ -2717,6 +3022,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": null;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.quiz.challenges.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `QuizChallengeAttemptResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizChallengeAttemptResource"];
                 };
             };
             /** @description Too many requests */

@@ -2,16 +2,21 @@
 
 declare(strict_types=1);
 
+use App\Domains\QuizRooms\Http\Controllers\AnswerChallengeController;
 use App\Domains\QuizRooms\Http\Controllers\AnswerQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\CloseQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\CreateChallengeController;
 use App\Domains\QuizRooms\Http\Controllers\CreateQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\JoinChallengeController;
 use App\Domains\QuizRooms\Http\Controllers\JoinQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\LeaveQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\ListQuizRoomsController;
+use App\Domains\QuizRooms\Http\Controllers\NextChallengeController;
 use App\Domains\QuizRooms\Http\Controllers\PreviewQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\QuizRoomSocketAuthController;
 use App\Domains\QuizRooms\Http\Controllers\RematchQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\RemoveQuizRoomMemberController;
+use App\Domains\QuizRooms\Http\Controllers\ShowChallengeController;
 use App\Domains\QuizRooms\Http\Controllers\ShowQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\StartQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\UpdateQuizRoomMemberController;
@@ -53,5 +58,27 @@ Route::prefix('quiz/rooms')
                 Route::delete('{id}/members/{seat}', RemoveQuizRoomMemberController::class)->whereNumber('seat')->name('members.remove');
                 Route::delete('{id}', CloseQuizRoomController::class)->name('close');
                 Route::post('{id}/socket-auth', QuizRoomSocketAuthController::class)->name('socket-auth');
+            });
+    });
+
+// «تحدَّ صديقك» (contract §6): the same no-store and limits as rooms; create has its own limit.
+Route::prefix('quiz/challenges')
+    ->middleware('no-store')
+    ->name('quiz.challenges.')
+    ->group(function (): void {
+        Route::post('/', CreateChallengeController::class)
+            ->middleware('throttle:quiz-challenges-create')
+            ->name('store');
+
+        Route::post('join', JoinChallengeController::class)
+            ->middleware('throttle:quiz-rooms-lookup')
+            ->name('join');
+
+        Route::middleware('throttle:quiz-room-member')
+            ->where(['id' => '[0-9a-z]{26}'])
+            ->group(function (): void {
+                Route::get('{id}', ShowChallengeController::class)->name('show');
+                Route::post('{id}/next', NextChallengeController::class)->name('next');
+                Route::post('{id}/answers', AnswerChallengeController::class)->name('answers');
             });
     });

@@ -9,12 +9,18 @@ use App\Domains\QuizRooms\Console\RunRoomsClockCommand;
 use App\Domains\QuizRooms\Contracts\RoomClock;
 use App\Domains\QuizRooms\Contracts\RoomSocket;
 use App\Domains\QuizRooms\Data\RoomTimings;
+use App\Domains\QuizRooms\Repositories\Contracts\ChallengeRepository;
 use App\Domains\QuizRooms\Repositories\Contracts\QuestionPoolRepository;
 use App\Domains\QuizRooms\Repositories\Contracts\RoomRepository;
 use App\Domains\QuizRooms\Repositories\Eloquent\EloquentQuestionPoolRepository;
+use App\Domains\QuizRooms\Repositories\Redis\RedisChallengeRepository;
 use App\Domains\QuizRooms\Repositories\Redis\RedisRoomRepository;
+use App\Domains\QuizRooms\Services\ChallengeEngine;
+use App\Domains\QuizRooms\Services\ChallengeService;
+use App\Domains\QuizRooms\Services\QuizPreviewService;
 use App\Domains\QuizRooms\Services\QuizRoomClock;
 use App\Domains\QuizRooms\Services\QuizRoomService;
+use App\Domains\QuizRooms\Services\QuizTargets;
 use App\Domains\QuizRooms\Services\RoomBroadcaster;
 use App\Domains\QuizRooms\Services\RoomEngine;
 use App\Domains\QuizRooms\Services\RoomQuestionSelector;
@@ -56,6 +62,16 @@ final class QuizRoomsServiceProvider extends ServiceProvider
             publicScan: (int) config('quiz_rooms.public_list_scan'),
         ));
 
+        $this->app->bind(ChallengeRepository::class, fn (Application $app): ChallengeRepository => new RedisChallengeRepository(
+            redis: $app->make(RedisFactory::class),
+            connection: (string) config('quiz_rooms.redis_connection', 'default'),
+            clock: $app->make(RoomClock::class),
+            ttlMs: (int) config('quiz_rooms.challenges.ttl_ms'),
+            conflictAttempts: (int) config('quiz_rooms.conflict.attempts'),
+            conflictSleepMinUs: (int) config('quiz_rooms.conflict.sleep_min_us'),
+            conflictSleepMaxUs: (int) config('quiz_rooms.conflict.sleep_max_us'),
+        ));
+
         $this->app->bind(QuestionPoolRepository::class, EloquentQuestionPoolRepository::class);
         $this->app->bind(RoomClock::class, SystemRoomClock::class);
         $this->app->bind(RoomSocket::class, PusherRoomSocket::class);
@@ -63,6 +79,14 @@ final class QuizRoomsServiceProvider extends ServiceProvider
         $this->app->bind(RoomEngine::class, fn (): RoomEngine => new RoomEngine(
             timings: $this->timings(),
             selector: new RoomQuestionSelector,
+        ));
+
+        $this->app->bind(ChallengeEngine::class, fn (): ChallengeEngine => new ChallengeEngine($this->timings()));
+
+        $this->app->bind(QuizTargets::class, fn (Application $app): QuizTargets => new QuizTargets(
+            rooms: $app->make(RoomRepository::class),
+            challenges: $app->make(ChallengeRepository::class),
+            codeAttempts: $app->make(RoomCodeAttempts::class),
         ));
 
         $this->app->bind(RoomCodeAttempts::class, fn (): RoomCodeAttempts => new RoomCodeAttempts(
@@ -76,10 +100,33 @@ final class QuizRoomsServiceProvider extends ServiceProvider
             engine: $app->make(RoomEngine::class),
             clock: $app->make(RoomClock::class),
             broadcaster: $app->make(RoomBroadcaster::class),
-            codeAttempts: $app->make(RoomCodeAttempts::class),
+            targets: $app->make(QuizTargets::class),
             maxOpenRooms: (int) config('quiz_rooms.max_open_rooms'),
             codeAttemptLimit: (int) config('quiz_rooms.code_attempts'),
             publicListLimit: (int) config('quiz_rooms.public_list_limit'),
+        ));
+
+        $this->app->bind(ChallengeService::class, fn (Application $app): ChallengeService => new ChallengeService(
+            challenges: $app->make(ChallengeRepository::class),
+            engine: $app->make(ChallengeEngine::class),
+            clock: $app->make(RoomClock::class),
+            pool: $app->make(QuestionPoolRepository::class),
+            selector: new RoomQuestionSelector,
+            targets: $app->make(QuizTargets::class),
+            maxOpen: (int) config('quiz_rooms.challenges.max_open'),
+            ttlMs: (int) config('quiz_rooms.challenges.ttl_ms'),
+            questionCount: (int) config('quiz_rooms.challenges.question_count'),
+            seconds: (int) config('quiz_rooms.challenges.seconds'),
+            playerLimit: (int) config('quiz_rooms.challenges.player_limit'),
+            codeAttempts: (int) config('quiz_rooms.code_attempts'),
+        ));
+
+        $this->app->bind(QuizPreviewService::class, fn (Application $app): QuizPreviewService => new QuizPreviewService(
+            rooms: $app->make(QuizRoomService::class),
+            roomRepository: $app->make(RoomRepository::class),
+            challenges: $app->make(ChallengeRepository::class),
+            engine: $app->make(ChallengeEngine::class),
+            targets: $app->make(QuizTargets::class),
         ));
 
         $this->app->bind(QuizRoomClock::class, fn (Application $app): QuizRoomClock => new QuizRoomClock(
@@ -156,6 +203,11 @@ final class QuizRoomsServiceProvider extends ServiceProvider
 
         RateLimiter::for('quiz-rooms-lookup', fn (Request $request): Limit => Limit::perMinute(
             (int) config('quiz_rooms.limits.lookup_per_minute'),
+        )->by('ip:'.($request->ip() ?? 'unknown')));
+
+        RateLimiter::for('quiz-challenges-create', fn (Request $request): Limit => Limit::perMinutes(
+            (int) config('quiz_rooms.limits.create_decay_minutes'),
+            (int) config('quiz_rooms.limits.challenge_create_per_address'),
         )->by('ip:'.($request->ip() ?? 'unknown')));
 
         RateLimiter::for('quiz-rooms-list', fn (Request $request): Limit => Limit::perMinute(

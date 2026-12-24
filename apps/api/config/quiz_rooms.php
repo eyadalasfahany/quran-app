@@ -15,6 +15,17 @@ return [
     // Open rooms at once; the server refuses a new room past this (quiz_rooms_busy, 503).
     'max_open_rooms' => (int) env('QUIZ_ROOMS_MAX_OPEN', 80),
 
+    // «تحدَّ صديقك» (contract §6): challenges have their own cap, kept apart from the rooms above.
+    'challenges' => [
+        // Open challenges at once; the server refuses a new one past this (quiz_rooms_busy, 503).
+        'max_open' => (int) env('QUIZ_CHALLENGES_MAX_OPEN', 5000),
+        // A challenge is kept this long from its creation; its document never outlives it (plan §2: 7 days).
+        'ttl_ms' => 604800000,
+        'question_count' => 10,
+        'seconds' => 10,
+        'player_limit' => 10,
+    ],
+
     // The Redis connection the rooms live in. Tests point it at a dedicated database.
     'redis_connection' => env('QUIZ_ROOMS_REDIS_CONNECTION', 'default'),
 
@@ -65,6 +76,8 @@ return [
         // Creating a room: per address, decays in `create_decay_minutes`.
         'create_per_address' => 20,
         'create_decay_minutes' => 10,
+        // Creating a challenge: per address, decays in the same minutes.
+        'challenge_create_per_address' => 20,
         // Preview and join: per address, per minute.
         'lookup_per_minute' => 60,
         // The public list: per address, per minute.

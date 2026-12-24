@@ -11,12 +11,12 @@ use App\Domains\QuizRooms\Enums\RoomStatus;
 use App\Domains\QuizRooms\Enums\RoomVisibility;
 use App\Domains\QuizRooms\Exceptions\QuizRoomException;
 use App\Domains\QuizRooms\Repositories\Contracts\RoomRepository;
+use App\Domains\QuizRooms\Support\CodeIndex;
 use Closure;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\Connections\PredisConnection;
-use JsonException;
 
 /**
  * Redis storage for rooms (plan §3). The document lives at quiz:room:{id}, its revision at quiz:room:{id}:rev. Writes and
@@ -38,8 +38,6 @@ final class RedisRoomRepository implements RoomRepository
     private const string INVITE_PREFIX = 'quiz:invite:';
 
     private const string NO_CODE_KEY = 'quiz:code:none';
-
-    private const string KIND_ROOM = 'room';
 
     private const string INSERT_LUA = <<<'LUA'
         if ARGV[7] == '1' and redis.call('EXISTS', KEYS[6]) == 1 then return 'code' end
@@ -288,7 +286,8 @@ final class RedisRoomRepository implements RoomRepository
     }
 
     /**
-     * The room id an index key points to. A room that no longer exists takes its index with it.
+     * The room id an index key points to. A room that no longer exists takes its index with it. An index of a challenge
+     * (the same code box) is not ours: it is left alone and answers null.
      */
     private function resolveIndex(string $key): ?string
     {
@@ -298,17 +297,21 @@ final class RedisRoomRepository implements RoomRepository
             return null;
         }
 
-        try {
-            $index = json_decode($raw, true, 4, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
+        $index = CodeIndex::decode($raw);
+
+        if ($index === null) {
             $this->connection()->del($key);
 
             return null;
         }
 
-        $id = is_array($index) && ($index['kind'] ?? null) === self::KIND_ROOM ? (string) ($index['id'] ?? '') : '';
+        if ($index['kind'] !== CodeIndex::KIND_ROOM) {
+            return null;
+        }
 
-        if ($id === '' || $this->connection()->exists($this->docKey($id)) === 0) {
+        $id = $index['id'];
+
+        if ($this->connection()->exists($this->docKey($id)) === 0) {
             $this->connection()->del($key);
 
             return null;
@@ -319,7 +322,7 @@ final class RedisRoomRepository implements RoomRepository
 
     private function indexValue(string $id): string
     {
-        return json_encode(['kind' => self::KIND_ROOM, 'id' => $id], JSON_THROW_ON_ERROR);
+        return CodeIndex::encode(CodeIndex::KIND_ROOM, $id);
     }
 
     private function encode(RoomState $room): string

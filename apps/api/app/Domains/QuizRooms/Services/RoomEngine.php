@@ -32,6 +32,8 @@ use App\Domains\QuizRooms\Enums\RoomStatus;
 use App\Domains\QuizRooms\Enums\RoomTeam;
 use App\Domains\QuizRooms\Enums\RoomVisibility;
 use App\Domains\QuizRooms\Exceptions\QuizRoomException;
+use App\Domains\QuizRooms\Support\FreeIcon;
+use App\Domains\QuizRooms\Support\PlayerName;
 use Closure;
 
 /**
@@ -1061,11 +1063,7 @@ final class RoomEngine
 
     private function pickIcon(RoomState $room, ?RoomIcon $requested): RoomIcon
     {
-        if ($requested !== null && ! $this->isIconTaken($room, $requested, null)) {
-            return $requested;
-        }
-
-        return $this->firstFreeIcon($room, null);
+        return FreeIcon::pick(array_map(static fn (RoomMember $member): RoomIcon => $member->icon, $room->members), $requested);
     }
 
     private function firstFreeIcon(RoomState $room, ?int $exceptSeat): RoomIcon
@@ -1132,18 +1130,6 @@ final class RoomEngine
      */
     private function normalizeName(?string $name): ?string
     {
-        if ($name === null) {
-            return null;
-        }
-
-        $collapsed = preg_replace('/\s+/u', ' ', $name) ?? '';
-        $printable = preg_replace('/\p{Cc}/u', '', $collapsed) ?? '';
-        $trimmed = trim($printable);
-
-        if ($trimmed === '') {
-            return null;
-        }
-
-        return trim(mb_substr($trimmed, 0, $this->timings->nameMaxLength));
+        return PlayerName::normalize($name, $this->timings->nameMaxLength);
     }
 }

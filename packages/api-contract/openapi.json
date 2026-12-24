@@ -11,6 +11,68 @@
         }
     ],
     "paths": {
+        "/quiz/challenges/{id}/answers": {
+            "post": {
+                "operationId": "v1.quiz.challenges.answers",
+                "tags": [
+                    "AnswerChallenge"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnswerChallengeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizChallengeAttemptResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizChallengeAttemptResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/quiz/rooms/{id}/answers": {
             "post": {
                 "operationId": "v1.quiz.rooms.answers",
@@ -642,6 +704,58 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/quiz/challenges": {
+            "post": {
+                "operationId": "v1.quiz.challenges.store",
+                "tags": [
+                    "CreateChallenge"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateChallengeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`QuizChallengeAttemptResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizChallengeAttemptResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -1745,6 +1859,58 @@
                 }
             }
         },
+        "/quiz/challenges/join": {
+            "post": {
+                "operationId": "v1.quiz.challenges.join",
+                "tags": [
+                    "JoinChallenge"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JoinChallengeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizChallengeAttemptResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizChallengeAttemptResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/quiz/rooms/join": {
             "post": {
                 "operationId": "v1.quiz.rooms.join",
@@ -1962,6 +2128,55 @@
                                         "title",
                                         "status",
                                         "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/quiz/challenges/{id}/next": {
+            "post": {
+                "operationId": "v1.quiz.challenges.next",
+                "tags": [
+                    "NextChallenge"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuizChallengeAttemptResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizChallengeAttemptResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -2437,6 +2652,55 @@
                             "application/json": {
                                 "schema": {
                                     "type": "null"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/quiz/challenges/{id}": {
+            "get": {
+                "operationId": "v1.quiz.challenges.show",
+                "tags": [
+                    "ShowChallenge"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuizChallengeAttemptResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizChallengeAttemptResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
                                 }
                             }
                         }
@@ -3612,6 +3876,30 @@
                 ],
                 "title": "AnnouncementResource"
             },
+            "AnswerChallengeRequest": {
+                "type": "object",
+                "description": "A challenge answer: the question index (0 to 9) and the position, null when time ran out (contract \u00a76).",
+                "properties": {
+                    "question_index": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9
+                    },
+                    "position": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 2
+                    }
+                },
+                "required": [
+                    "question_index",
+                    "position"
+                ],
+                "title": "AnswerChallengeRequest"
+            },
             "AnswerQuizRoomRequest": {
                 "type": "object",
                 "properties": {
@@ -3783,6 +4071,74 @@
                     "store_url"
                 ],
                 "title": "BootstrapResource"
+            },
+            "ChallengePreviewResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "host": {
+                        "type": "object",
+                        "properties": {
+                            "icon": {
+                                "type": "string",
+                                "enum": [
+                                    "crescent",
+                                    "star",
+                                    "lantern",
+                                    "palm",
+                                    "compass",
+                                    "sun",
+                                    "minaret",
+                                    "pen",
+                                    "mountain",
+                                    "wave"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "icon",
+                            "name"
+                        ]
+                    },
+                    "player_count": {
+                        "type": "integer"
+                    },
+                    "player_limit": {
+                        "type": "integer"
+                    },
+                    "question_count": {
+                        "type": "integer"
+                    },
+                    "seconds": {
+                        "type": "integer"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "open",
+                            "full",
+                            "playing"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "host",
+                    "player_count",
+                    "player_limit",
+                    "question_count",
+                    "seconds",
+                    "state"
+                ],
+                "title": "ChallengePreviewResource"
             },
             "ContentChangesResource": {
                 "type": "object",
@@ -3978,6 +4334,36 @@
                     "resources"
                 ],
                 "title": "ContentManifestResource"
+            },
+            "CreateChallengeRequest": {
+                "type": "object",
+                "properties": {
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RoomIcon"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "phone_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "phone_id"
+                ],
+                "title": "CreateChallengeRequest"
             },
             "CreateQuizRoomRequest": {
                 "type": "object",
@@ -5234,6 +5620,45 @@
                 ],
                 "title": "HealthStatus"
             },
+            "JoinChallengeRequest": {
+                "type": "object",
+                "description": "Exactly one of code and invite key names the challenge (contract \u00a76).",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                    },
+                    "invite_key": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{32}$"
+                    },
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RoomIcon"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "phone_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "phone_id"
+                ],
+                "title": "JoinChallengeRequest"
+            },
             "JoinQuizRoomRequest": {
                 "type": "object",
                 "properties": {
@@ -5372,6 +5797,181 @@
                     "android"
                 ],
                 "title": "PushPlatform"
+            },
+            "QuizChallengeAttemptResource": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "server_time_ms": {
+                        "type": "integer"
+                    },
+                    "challenge": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "invite_key": {
+                                "type": "string"
+                            },
+                            "host": {
+                                "type": "object",
+                                "properties": {
+                                    "icon": {
+                                        "type": "string",
+                                        "enum": [
+                                            "crescent",
+                                            "star",
+                                            "lantern",
+                                            "palm",
+                                            "compass",
+                                            "sun",
+                                            "minaret",
+                                            "pen",
+                                            "mountain",
+                                            "wave"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "icon",
+                                    "name"
+                                ]
+                            },
+                            "player_count": {
+                                "type": "integer"
+                            },
+                            "player_limit": {
+                                "type": "integer"
+                            },
+                            "question_count": {
+                                "type": "integer"
+                            },
+                            "seconds": {
+                                "type": "integer"
+                            },
+                            "expires_at_ms": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "invite_key",
+                            "host",
+                            "player_count",
+                            "player_limit",
+                            "question_count",
+                            "seconds",
+                            "expires_at_ms"
+                        ]
+                    },
+                    "attempt": {
+                        "type": "object",
+                        "properties": {
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "ready",
+                                    "question",
+                                    "reveal",
+                                    "finished"
+                                ]
+                            },
+                            "score": {
+                                "type": "integer"
+                            },
+                            "answer_ms": {
+                                "type": "integer"
+                            },
+                            "question_index": {
+                                "type": "integer"
+                            },
+                            "starts_at_ms": {
+                                "type": "integer"
+                            },
+                            "closes_at_ms": {
+                                "type": "integer"
+                            },
+                            "question": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/QuizRoomQuestionResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "reveal": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "right_position": {
+                                        "type": "integer"
+                                    },
+                                    "position": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "correct": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "right_position",
+                                    "position",
+                                    "correct"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "status",
+                            "score",
+                            "answer_ms",
+                            "question_index",
+                            "starts_at_ms",
+                            "closes_at_ms",
+                            "question",
+                            "reveal"
+                        ]
+                    },
+                    "ranking": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/QuizRoomRankResource"
+                        }
+                    }
+                },
+                "required": [
+                    "token",
+                    "server_time_ms",
+                    "challenge",
+                    "attempt",
+                    "ranking"
+                ],
+                "title": "QuizChallengeAttemptResource"
             },
             "QuizRoomAnswerResource": {
                 "type": "object",
@@ -5731,13 +6331,30 @@
                 "properties": {
                     "kind": {
                         "type": "string",
-                        "const": "room"
+                        "enum": [
+                            "room",
+                            "challenge"
+                        ]
                     },
                     "room": {
-                        "$ref": "#/components/schemas/QuizRoomPreviewResource"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/QuizRoomPreviewResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     },
                     "challenge": {
-                        "type": "null"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ChallengePreviewResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     }
                 },
                 "required": [

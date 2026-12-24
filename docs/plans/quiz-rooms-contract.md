@@ -129,7 +129,7 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 
 - 10 questions, mixed difficulty, 10 seconds each. The header token works as in rooms. A repeated `next` returns the question already started, with its first times.
 - **`ChallengeAttemptView`** = `{ "token": "…" | null, "server_time_ms", "challenge": { "id", "code", "invite_key", "host": {icon,name}, "player_count", "player_limit": 10, "question_count", "seconds", "expires_at_ms" }, "attempt": { "status": "ready" | "question" | "reveal" | "finished", "score", "answer_ms", "question_index", "starts_at_ms", "closes_at_ms", "question": Question | null, "reveal": { "right_position", "position", "correct" } | null }, "ranking": [ … ] | null }`.
-  `token` only from create and join. `ranking` (as in Results) only once this attempt is finished; it holds finished players.
+  `token` only from create and join. A `finished` attempt still carries its last `question` and `reveal`. `ranking` (as in Results) only once this attempt is finished; it holds finished players.
 - **`ChallengePreview`** = `{ "id", "host": {icon,name}, "player_count", "player_limit", "question_count", "seconds", "state": "open" | "full" }`.
 - A challenge code and a room code never clash: the same code box and the same `preview` serve both. Kept 7 days. While `ready`, `question_index`, `starts_at_ms` and `closes_at_ms` are 0. Errors: `quiz_challenge_not_found` 404, `quiz_challenge_full` 409,
   `quiz_room_member_required` 401, `quiz_answer_closed` 409.
