@@ -48,13 +48,15 @@ export async function apiGet(path: keyof paths, options: ApiGetOptions = {}): Pr
 
 type ApiPostOptions = {
   headers?: Record<string, string>;
+  /** Values for `{name}` placeholders in the contract path. Encoded once, as in apiGet. */
+  pathParams?: Record<string, string>;
   /** The caller's cancel. It combines with the request timeout: either one aborts the request. */
   signal?: AbortSignal;
   timeoutMs?: number;
 };
 
-/** A JSON POST to our API. It has the same headers, timeout and NetworkError handling as apiGet. */
-export async function apiPost(path: keyof paths, body: unknown, options: ApiPostOptions = {}): Promise<Response> {
+/** A JSON POST to our API. It has the same headers, timeout and NetworkError handling as apiGet. A missing body sends none. */
+export async function apiPost(path: keyof paths, body?: unknown, options: ApiPostOptions = {}): Promise<Response> {
   return sendJson('POST', path, body, options);
 }
 
@@ -63,24 +65,32 @@ export async function apiPut(path: keyof paths, body: unknown, options: ApiPostO
   return sendJson('PUT', path, body, options);
 }
 
-/** A JSON DELETE with a body (the token travels in the body, never in the URL). Same headers as apiPost. */
-export async function apiDelete(path: keyof paths, body: unknown, options: ApiPostOptions = {}): Promise<Response> {
+/** A JSON PATCH to our API. Same headers, timeout and errors as apiPost. */
+export async function apiPatch(path: keyof paths, body: unknown, options: ApiPostOptions = {}): Promise<Response> {
+  return sendJson('PATCH', path, body, options);
+}
+
+/** A JSON DELETE. With a body (the token travels in the body, never in the URL) or without one. Same headers as apiPost. */
+export async function apiDelete(path: keyof paths, body?: unknown, options: ApiPostOptions = {}): Promise<Response> {
   return sendJson('DELETE', path, body, options);
 }
 
 async function sendJson(
-  method: 'POST' | 'PUT' | 'DELETE',
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: keyof paths,
   body: unknown,
   options: ApiPostOptions,
 ): Promise<Response> {
-  const href = requestHref(path);
+  const href = requestHref(path, undefined, options.pathParams);
+  // No body means no JSON Content-Type either: an empty request states no type.
+  const json = body === undefined ? undefined : JSON.stringify(body);
+  const headers = json === undefined ? options.headers : { 'Content-Type': 'application/json', ...options.headers };
 
   const request = requestSignal(options.timeoutMs ?? REQUEST_TIMEOUT_MS, options.signal);
   try {
     return await fetch(href, {
-      body: JSON.stringify(body),
-      headers: requestHeaders({ 'Content-Type': 'application/json', ...options.headers }),
+      body: json,
+      headers: requestHeaders(headers),
       method,
       signal: request.signal,
     });

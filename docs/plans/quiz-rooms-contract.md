@@ -88,7 +88,7 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 | `DELETE /quiz/rooms/{id}` | — | 204 · host |
 | `POST /quiz/rooms/{id}/socket-auth` | `{ socket_id, channel_name }` | `{ "auth": "…", "channel_data": "{\"user_id\":\"1\"}" }` |
 
-- **`QuizRoomView`** = `{ "room": QuizRoom, "me": { "seat": 1, "answer_position": null, "answer_correct": null } }`. `answer_position` is my answer to the current question.
+- **`QuizRoomView`** = `{ "room": QuizRoom, "me": { "seat": 1, "answer_position": null, "answer_correct": null }, "socket_key": "…" }`. `socket_key` is the socket server's public key (never the secret), so the app holds none. `answer_position` is my answer to the current question.
 - **`correct` / `answer_correct`**: in `fastest`, true or false for my own final answer at once (a wrong one is out of this question). In `timed` always null until the reveal. Nobody else sees it before the reveal.
 - **`Joined`** = `QuizRoomView` and `"token": "…"`.
 - **`RoomPreview`** = `{ "id", "visibility", "host": { "icon", "name" }, "member_count", "member_limit", "taken_icons": [], "state": "open" | "full" | "playing", "options" }`.
@@ -112,7 +112,7 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 ## 5. The flow of a game
 
 1. `start`: status `question`, index 0, `starts_at_ms` = now + 3,500. The app shows ٣، ٢، ١ until then and has the question ready.
-2. An answer counts from `starts_at_ms` until `closes_at_ms` + 500.
+2. An answer counts from `starts_at_ms` − 300 (small clock differences; its time is then 0) until `closes_at_ms` + 500.
 3. The question closes at `closes_at_ms` + 500, or when every online player has answered; in `fastest` also at the first right answer. Status `reveal`, `next_at_ms` = now + 4,000.
 4. Next question: `starts_at_ms` = now + 700. After the last one: `finished`.
 5. **App's safety net:** with no `room` event 2 seconds after `closes_at_ms` + 500 or `next_at_ms`, or after any reconnect, ask `GET /quiz/rooms/{id}`.
@@ -131,7 +131,7 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 - **`ChallengeAttemptView`** = `{ "token": "…" | null, "server_time_ms", "challenge": { "id", "code", "invite_key", "host": {icon,name}, "player_count", "player_limit": 10, "question_count", "seconds", "expires_at_ms" }, "attempt": { "status": "ready" | "question" | "reveal" | "finished", "score", "answer_ms", "question_index", "starts_at_ms", "closes_at_ms", "question": Question | null, "reveal": { "right_position", "position", "correct" } | null }, "ranking": [ … ] | null }`.
   `token` only from create and join. `ranking` (as in Results) only once this attempt is finished; it holds finished players.
 - **`ChallengePreview`** = `{ "id", "host": {icon,name}, "player_count", "player_limit", "question_count", "seconds", "state": "open" | "full" }`.
-- A challenge code and a room code never clash: the same code box and the same `preview` serve both. Kept 7 days. Errors: `quiz_challenge_not_found` 404, `quiz_challenge_full` 409,
+- A challenge code and a room code never clash: the same code box and the same `preview` serve both. Kept 7 days. While `ready`, `question_index`, `starts_at_ms` and `closes_at_ms` are 0. Errors: `quiz_challenge_not_found` 404, `quiz_challenge_full` 409,
   `quiz_room_member_required` 401, `quiz_answer_closed` 409.
 
 ## 7. Links

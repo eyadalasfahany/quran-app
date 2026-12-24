@@ -191,6 +191,17 @@ export const storageKeys = {
     climb: 'quiz.climb',
   },
 
+  // Quiz rooms and «تحدَّ صديقك». Local only, cleared with the other personal data. `session` and `challenge`: the place
+  // the phone keeps (JSON, validated on read); `phoneId`: the random id made for rooms only; `lastIcon`, `lastName`: the
+  // identity remembered for next time.
+  quizRooms: {
+    session: 'quizRooms.session',
+    challenge: 'quizRooms.challenge',
+    phoneId: 'quizRooms.phoneId',
+    lastIcon: 'quizRooms.lastIcon',
+    lastName: 'quizRooms.lastName',
+  },
+
   // Notifications shared by prayer and Azkar (ADR 0083).
   notifications: {
     // JSON: each source's last scheduled fire in ms (`prayer`, `azkar`), or null, for the renew reminder.

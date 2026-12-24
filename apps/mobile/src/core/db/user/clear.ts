@@ -34,7 +34,7 @@ export const PERSONAL_TABLES = [
 /**
  * The MMKV keys of personal state, removed by «مسح البيانات» (ADR 0027). Each key is decided here:
  * - Personal, removed: recent searches, the last reading and listening place, the daily reading reminder (on, time and
- *   the notification id), the quiz climb in progress, the Azkar search history and recent scopes, the Hadith search history, misbaha, daily goals, the Hijri adjustment, the
+ *   the notification id), the quiz climb in progress, the quiz room and challenge place with its phone id and the remembered icon and name, the Azkar search history and recent scopes, the Hadith search history, misbaha, daily goals, the Hijri adjustment, the
  *   reminders hub (Friday, misbaha, the recommended-set offer), the five prayer bells, the widget snapshot (its
  *   numbers; the widgets show the open-the-app state after this), the rewards pauses, intro, backfill and evening
  *   reminder flags, and the daily usage report's first day, last settled day and pass (ADR 0137).
@@ -87,6 +87,11 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.usage.lastReported,
   storageKeys.usage.pass,
   storageKeys.quiz.climb,
+  storageKeys.quizRooms.session,
+  storageKeys.quizRooms.challenge,
+  storageKeys.quizRooms.phoneId,
+  storageKeys.quizRooms.lastIcon,
+  storageKeys.quizRooms.lastName,
 ];
 
 /**

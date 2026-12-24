@@ -12,6 +12,7 @@ import { resyncPrayerNotifications } from '@/features/salah/data/notifications';
 import { syncZakatReminder } from '@/features/zakat/reminders/zakat-reminder-service';
 import { dropPendingActivity } from '@/features/rewards/recording/buffer';
 import { resetQuizStore } from '@/features/quiz/data/quiz-store';
+import { setChallengeSession, setRoomSession } from '@/features/quiz-rooms/data/instance';
 import { resetRewardsStore } from '@/features/rewards/state/rewards-store';
 import { requestAndroidWidgetUpdates } from '@/features/widgets/android/update';
 import { gatherWidgetSnapshot } from '@/features/widgets/snapshot/gather';
@@ -81,6 +82,8 @@ export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
   }
   resetRewardsStore();
   resetQuizStore();
+  setRoomSession(null);
+  setChallengeSession(null);
 
   const failed: ClearStep[] = [];
   const step = async (name: ClearStep, task: () => Promise<unknown>): Promise<void> => {
