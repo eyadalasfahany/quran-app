@@ -66,6 +66,7 @@ export function IndexCard({
       <ArchNumberBadge label={label} number={number} testID={testID ? `${testID}-number` : undefined} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <UiText
+          fullMarks
           numberOfLines={titleLines === 0 ? undefined : titleLines}
           style={{ fontSize: titleSize, lineHeight: Math.round(titleSize * 1.74) }}
           variant="displaySm"

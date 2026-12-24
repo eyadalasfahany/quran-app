@@ -41,7 +41,7 @@ export function NameCard({
           variant="plain"
         />
       </View>
-      <UiText align="center" style={{ fontSize: 28, lineHeight: 44 }} variant="displaySm">
+      <UiText align="center" fullMarks style={{ fontSize: 28, lineHeight: 44 }} variant="displaySm">
         {item.nameAr}
       </UiText>
     </V2Card>
