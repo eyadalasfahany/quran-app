@@ -719,6 +719,7 @@ export function MushafSvgList({
       return horizontalPaging ? (
         <ScrollView
           contentContainerStyle={{ alignItems: 'center' }}
+          scrollsToTop={false}
           showsVerticalScrollIndicator={false}
           style={{ height: viewport ?? undefined, width: listViewportWidth }}
           testID={testID ? `${testID}-pagescroll-${page}` : undefined}

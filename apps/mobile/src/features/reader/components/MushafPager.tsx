@@ -136,6 +136,7 @@ export const MushafPager = forwardRef<MushafPagerRef, MushafPagerProps>(function
         return <Scroll {...props} />;
       }}
       scrollEventThrottle={16}
+      scrollsToTop={false}
       showsHorizontalScrollIndicator={false}
       style={{ backgroundColor: theme.colors.surfacePage }}
       windowSize={WINDOW_SIZE}

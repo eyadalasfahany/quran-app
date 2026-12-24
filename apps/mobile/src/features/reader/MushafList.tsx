@@ -147,6 +147,7 @@ export function MushafList({
         overrideItemLayout={overrideItemLayout}
         ref={listRef}
         renderItem={renderPage}
+        scrollsToTop={false}
         viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
       />
     </View>
