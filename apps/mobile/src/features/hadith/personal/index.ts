@@ -24,5 +24,10 @@ export {
 } from './position-repository';
 export { currentAliasVersion, applyHadithAliases } from './alias-applier';
 export { listSavedHadithItems } from './saved-items';
-export { liveHadithBookmarksQuery, liveHadithReadingPlaceQuery, liveIsHadithBookmarkedQuery } from './live-queries';
-export { useHadithBookmarks, useHadithReadingPlace, useIsHadithBookmarked, useSavedHadithItems } from './hooks';
+export {
+  liveHadithBookmarksQuery,
+  liveHadithReadingPlaceQuery,
+  liveHadithReadingPlacesQuery,
+  liveIsHadithBookmarkedQuery,
+} from './live-queries';
+export { useHadithBookmarks, useHadithReadingPlace, useIsHadithBookmarked, useLastHadithPlace, useSavedHadithItems } from './hooks';

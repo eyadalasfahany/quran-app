@@ -70,6 +70,7 @@ export function IndexCard({
         paddingBottom: 12,
         paddingEnd: 18,
         paddingStart: 14,
+        minHeight: theme.size.touchTarget,
         paddingTop: 10,
         ...(brand
           ? { backgroundImage: `linear-gradient(143deg, ${colors.iconTileStart} 0%, ${colors.iconTileEnd} 71%)`, borderColor: 'transparent' }

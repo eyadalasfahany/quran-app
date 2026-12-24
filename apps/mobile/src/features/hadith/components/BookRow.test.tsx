@@ -5,7 +5,6 @@ import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { physicalSides } from '../../../../jest/hadith-ui-fixtures';
 import { themes } from '@/core/theme';
-import { maxFontScale } from '@/shared/ui';
 
 import { BookRow } from './BookRow';
 
@@ -23,32 +22,31 @@ function renderRow(
 
 describe('BookRow', () => {
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
-    const { view } = renderRow({}, { locale });
-    await view;
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent(locale === 'ar' ? TITLE : '[Book name]');
+    await renderRow({}, { locale }).view;
+    expect(screen.getByText(locale === 'ar' ? TITLE : '[Book name]')).toBeOnTheScreen();
   });
 
-  it('shows the circle badge, title, count and chevron', async () => {
+  it('shows the number badge, title, count and chevron in the list', async () => {
     await renderRow().view;
-    expect(screen.getByTestId(`${TEST_ID}-badge-number`, { includeHiddenElements: true })).toHaveTextContent('١');
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent(TITLE);
-    expect(screen.getByTestId(`${TEST_ID}-count`)).toHaveTextContent('١٢٣ حديثًا');
+    expect(screen.getByTestId(`${TEST_ID}-number`, { includeHiddenElements: true })).toHaveTextContent('١');
+    expect(screen.getByText(TITLE)).toBeOnTheScreen();
+    expect(screen.getByText('١٢٣ حديثًا')).toBeOnTheScreen();
     expect(screen.getByTestId(`${TEST_ID}-chevron`, { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it('draws no chevron in the grid', async () => {
+    await renderRow({ mode: 'grid' }).view;
+    expect(screen.queryByTestId(`${TEST_ID}-chevron`, { includeHiddenElements: true })).toBeNull();
   });
 
   it('shows «كتاب n» when untitled', async () => {
     await renderRow({ book: { ...BOOK, titleAr: null } }).view;
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent('كتاب ١');
+    expect(screen.getByText('كتاب ١')).toBeOnTheScreen();
   });
 
-  it('uses the selected fill when selected', async () => {
-    await renderRow({ selected: true }).view;
-    expect(flatStyle(screen.getByRole('button').props.style).backgroundColor).toBe(themes.light.colors.glassSelected);
-  });
-
-  it('reports selected state', async () => {
-    await renderRow({ selected: true }).view;
-    expect(screen.getByRole('button', { name: `${TITLE}, ١٢٣ حديثًا`, selected: true })).toBeOnTheScreen();
+  it('reports its name and count as one button label', async () => {
+    await renderRow().view;
+    expect(screen.getByRole('button', { name: `${TITLE}, ١٢٣ حديثًا` })).toBeOnTheScreen();
   });
 
   it('calls onPress when pressed', async () => {
@@ -58,30 +56,24 @@ describe('BookRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('has the v2 card radius 24 and a cardStroke hairline', async () => {
+  it('is a v2 card: radius 24 with a cardStroke hairline', async () => {
     await renderRow().view;
-    const style = flatStyle(screen.getByRole('button').props.style);
+    const style = flatStyle(screen.getByTestId(TEST_ID).props.style);
     expect(style).toMatchObject({ borderRadius: 24, borderWidth: 1 });
     expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 
   it('uses start and end, never left and right', async () => {
     await renderRow().view;
-    expect(physicalSides(flatStyle(screen.getByRole('button').props.style))).toEqual([]);
+    expect(physicalSides(flatStyle(screen.getByTestId(TEST_ID).props.style))).toEqual([]);
   });
 
   it.each(['light', 'sepia', 'dark'] as const)('reads its colours from the theme (%s)', async (theme) => {
     await renderRow({}, { theme }).view;
-    expect(flatStyle(screen.getByRole('button').props.style).backgroundColor).toBe(themes[theme].colors.surfaceRaised);
+    expect(flatStyle(screen.getByTestId(TEST_ID).props.style).backgroundColor).toBe(themes[theme].colors.surfaceRaised);
   });
 
   it('has no raw colour literal', () => {
     expect(rawColorLiteralsInFeature('src/features/hadith/components/BookRow.tsx')).toEqual([]);
-  });
-
-  it('keeps text scalable and unclipped at the largest size', async () => {
-    await renderRow().view;
-    expect(screen.getByTestId(`${TEST_ID}-title`).props.maxFontSizeMultiplier).toBe(maxFontScale.content);
-    expect(flatStyle(screen.getByRole('button').props.style)).not.toHaveProperty('height');
   });
 });

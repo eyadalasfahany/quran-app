@@ -2575,6 +2575,9 @@
       "hadith_other": "{{n}} hadith",
       "books_one": "1 book",
       "books_other": "{{n}} books",
+      "chapters_one": "1 chapter",
+      "chapters_other": "{{n}} chapters",
+      "bookSummary": "{{hadith}} · {{chapters}}",
       "collectionSummary": "{{hadith}} · {{books}}",
       "collectionSummarySingle": "{{hadith}} · 1 book"
     },

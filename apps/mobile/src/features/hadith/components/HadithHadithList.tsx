@@ -8,6 +8,7 @@ import { isUnavailableHadith } from '../source-credit';
 import type { HadithListItem } from '../types';
 
 import { HadithCard } from './HadithCard';
+import { HadithColumnRow } from './HadithColumnRow';
 import { HadithUnavailableCard } from './HadithUnavailableCard';
 
 // Half a screen from the end, the next page loads.
@@ -22,6 +23,7 @@ export function HadithHadithList({
   savedNumbers,
   header,
   bottomInset = 0,
+  inColumn = false,
   testID = 'hadith-hadith-list',
 }: {
   items: HadithListItem[];
@@ -31,6 +33,8 @@ export function HadithHadithList({
   savedNumbers?: ReadonlySet<string>;
   header?: ReactElement;
   bottomInset?: number;
+  /** True under a full-bleed arch header: each card sits in the content column (the Collection and Book pages). */
+  inColumn?: boolean;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -44,8 +48,8 @@ export function HadithHadithList({
       ListHeaderComponent={header === undefined ? undefined : <View style={{ paddingBottom: theme.space[4] }}>{header}</View>}
       onEndReached={hasMore ? onLoadMore : undefined}
       onEndReachedThreshold={END_THRESHOLD}
-      renderItem={({ item }) =>
-        isUnavailableHadith(item.sourceCode) ? (
+      renderItem={({ item }) => {
+        const card = isUnavailableHadith(item.sourceCode) ? (
           <HadithUnavailableCard
             hadithNumber={hadithNumberText(item)}
             onPress={() => onOpen(item)}
@@ -58,8 +62,9 @@ export function HadithHadithList({
             saved={savedNumbers?.has(item.hadithNumber) ?? false}
             testID={`${testID}-item-${item.id}`}
           />
-        )
-      }
+        );
+        return inColumn ? <HadithColumnRow>{card}</HadithColumnRow> : card;
+      }}
       testID={testID}
     />
   );

@@ -4,29 +4,27 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useContentDb } from '@/core/db/content/open';
-import { useLocale } from '@/core/i18n/useLocale';
 import { ContentColumn } from '@/core/layout';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { IconButton, Screen } from '@/shared/ui';
 
+import { BookHeader } from '../components/BookHeader';
 import { HadithBrowseFallback } from '../components/HadithBrowseFallback';
 import { HadithChapterList } from '../components/HadithChapterList';
 import { HadithHadithList } from '../components/HadithHadithList';
-import { HadithListHeader } from '../components/HadithListHeader';
-import { countHadith } from '../counts';
+import { HadithIndexHero } from '../components/HadithIndexHero';
 import { useBookHadith, useBookOutline, useHadithBook, useHadithCollection } from '../hooks';
 import { useHadithBookmarks } from '../personal';
 import { hadithHref } from '../routes';
-import { bookTitle, collectionTitle } from '../titles';
 
 const SEARCH = { ios: 'magnifyingglass', android: 'search' } as const;
 // No book has this id: the hooks read nothing for it while the route id is unknown.
 const NO_BOOK = -1;
 
 /**
- * One book. A chaptered book lists its outline (chapters and runs of chapterless hadith, ADR 0076 option B); a flat book lists its hadith. The subtitle
- * of a chaptered book is the collection title only, as in frame HadithCollChapters.
+ * One book (frame HadithChaptersV2). A chaptered book lists its outline (chapters and runs of chapterless hadith, ADR 0076
+ * option B) under the book's hero; a flat book lists its hadith under the same hero.
  */
 export function HadithBookScreen({
   slug,
@@ -38,7 +36,6 @@ export function HadithBookScreen({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const locale = useLocale();
   const theme = useTheme();
   const { ready } = useContentDb();
   const id = bookId ?? NO_BOOK;
@@ -53,35 +50,49 @@ export function HadithBookScreen({
   );
 
   const back = () => goBackOr(hadithHref.collection(slug));
+
+  if (!ready || bookId === null || book === undefined || collection === undefined) {
+    return (
+      <Screen testID={testID}>
+        <ContentColumn gutter={theme.size.gutterList}>
+          <HadithBrowseFallback kind={ready ? 'notFound' : 'loading'} onBack={back} />
+        </ContentColumn>
+      </Screen>
+    );
+  }
+
   const search = (
     <IconButton icon={SEARCH} label={t('hadith.list.search')} onPress={() => router.push(hadithHref.search)} testID={`${testID}-search`} variant="raised" />
   );
+  const header = (
+    <HadithIndexHero
+      lastRead={<BookHeader
+          book={book}
+          chaptersCount={book.hasChapters ? outline.filter((item) => item.kind === 'chapter').length : 0}
+          collection={collection}
+        />}
+      onBack={back}
+      trailing={search}
+    />
+  );
 
   let body: ReactElement;
-  if (!ready) {
-    body = <HadithBrowseFallback kind="loading" onBack={back} />;
-  } else if (bookId === null || book === undefined || collection === undefined) {
-    body = <HadithBrowseFallback kind="notFound" onBack={back} />;
-  } else {
-    const collectionName = collectionTitle(collection, locale, t);
-    const subtitle = book.hasChapters ? collectionName : `${collectionName} · ${countHadith(book.hadithCount, locale, t)}`;
-    const header = (
-      <View style={{ gap: theme.space[4], paddingTop: theme.space[2] }}>
-        <HadithListHeader onBack={back} subtitle={subtitle} title={bookTitle(book, locale, t)} titleSize="md" trailing={search} />
-      </View>
-    );
-    body = book.hasChapters ? (
+  if (book.hasChapters) {
+    body = (
       <HadithChapterList
         header={header}
         items={outline}
         onOpenChapter={(chapter) => router.push(hadithHref.openChapter(slug, book.id, chapter))}
         onOpenRun={(run) => router.push(hadithHref.run(slug, book.id, run.firstPosition, run.lastPosition))}
       />
-    ) : (
+    );
+  } else {
+    body = (
       <HadithHadithList
         bottomInset={theme.space[8]}
         hasMore={hadith.hasMore}
         header={header}
+        inColumn
         items={hadith.items}
         onLoadMore={hadith.loadMore}
         onOpen={(item) => router.push(hadithHref.reader(slug, item.hadithNumber))}
@@ -91,10 +102,8 @@ export function HadithBookScreen({
   }
 
   return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterList}>
-        <View style={{ flex: 1, gap: theme.space[4] }}>{body}</View>
-      </ContentColumn>
+    <Screen railInset={false} testID={testID} topInset={false}>
+      <View style={{ flex: 1 }}>{body}</View>
     </Screen>
   );
 }

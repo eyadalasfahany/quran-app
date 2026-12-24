@@ -2661,6 +2661,13 @@
       "books_few": "{{n}} كتب",
       "books_many": "{{n}} كتابًا",
       "books_other": "{{n}} كتاب",
+      "chapters_zero": "لا أبواب",
+      "chapters_one": "باب واحد",
+      "chapters_two": "بابان",
+      "chapters_few": "{{n}} أبواب",
+      "chapters_many": "{{n}} بابًا",
+      "chapters_other": "{{n}} باب",
+      "bookSummary": "{{hadith}} · {{chapters}}",
       "collectionSummary": "{{hadith}} · {{books}}",
       "collectionSummarySingle": "{{hadith}} · كتاب واحد"
     },
