@@ -39,6 +39,13 @@ the inside of a hadith, with the book cover we have inside the arch. The font in
 - **Categories in three labelled groups** instead of one long grid: القرآن الكريم · كتب الحديث (the hadith books and the
   HadeethEnc groups) · المواضيع. Same tiles, order, names and counts as `duaHomeTiles`; only headings are added.
 
+### Lists like the 99 Names (developer, 24 Dec 2026)
+Every index list follows `AsmaaListV2`: a two-column grid of cards, each with its number in the small arch, under the same
+«شبكة / قائمة» switch. It covers the Azkar and Duas topics, the hadith collections (the cover stays, beside the number) and a
+collection's books. Chapters stay a list because their titles are long. The five daily Azkar are a list whose arch outline
+fills with gold as the session progresses. Build it by moving `NamesViewSwitch` and the card layout of `NamesGrid` / `NamesList`
+to shared parts, not by copying them.
+
 ### Hadith
 - **Index:** the arch holds the `CollectionCover` of the last book read, its hadith number and «أكمل القراءة»; with nothing read
   yet, three covers and the title. The place is already stored (`hadith_reading_position`) but no screen shows it today.
