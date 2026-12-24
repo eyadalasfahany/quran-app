@@ -4580,8 +4580,6 @@
       "codeLabel": "Room code, 6 digits",
       "codeHelp": "Type the code you were sent.",
       "listTitle": "Public rooms now",
-      "refresh": "Refresh the list",
-      "createPublic": "Create a public room",
       "joining": "Joining…",
       "privateTitle": "Private room",
       "listFailed": "The list could not be updated."
@@ -4786,7 +4784,6 @@
     },
     "join": {
       "title": "Join a room",
-      "joining": "Joining the room…",
       "retry": "Try again",
       "back": "Back",
       "codeTitle": "Room code",
@@ -4808,7 +4805,6 @@
       "closed": "The room was closed",
       "reconnecting": "Reconnecting",
       "waitingNext": "{{name}} may start another round",
-      "resultsTitle": "Results",
       "lockedOut": "Wait for the next question",
       "lockedLine": "The point goes to the first right answer, and each player has one try.",
       "codeEyebrow": "Room code",
@@ -4841,14 +4837,12 @@
     },
     "share": {
       "label": "Share the link",
-      "text": "Play with me on Taybah: {{url}}",
-      "lead": "Join my room on Taybah"
+      "text": "Play with me on Taybah: {{url}}"
     },
     "identity": {
       "title": "Your name and icon",
       "iconLabel": "Your icon",
       "nameLabel": "Your name (optional)",
-      "namePlaceholder": "{{icon}}",
       "nameHelper": "Only people in the room see it, and it is deleted with the room. Leave it empty to appear as your icon: “{{name}}”.",
       "done": "Done",
       "change": "Your name and icon",
@@ -4892,12 +4886,7 @@
       "alreadyInRoom": "You are in another room now.",
       "hostOnly": "Only the host can do that.",
       "notReady": "Not everyone is ready yet.",
-      "retry": "Try again",
-      "code": "No room has this code.",
-      "challengeOpened": "This is a challenge code, so we opened it for you."
-    },
-    "help": {
-      "playLabel": "How to play"
+      "code": "No room has this code."
     },
     "timer": {
       "left_one": "1 second left",
@@ -4907,13 +4896,9 @@
       "title": "Challenge a friend",
       "ready": "Get ready",
       "start": "Start",
-      "score": "Your score {{score}}",
       "ranking": "Show the result",
       "next": "Next question",
-      "finished": "The challenge is over",
-      "back": "Back",
       "create": "Create a challenge",
-      "code": "Challenge code",
       "share": "Share the challenge",
       "shareText": "I challenge you on Taybah: {{url}}",
       "newLine": "You answer {{questions}}, then your friend plays the same ones at any time.",
@@ -4924,7 +4909,6 @@
       "once": "Your friend plays the same questions once. The challenge ends after 7 days.",
       "played": "Who has played",
       "newAction": "New challenge",
-      "failed": "The challenge could not be opened",
       "leaveTitle": "Leave the challenge?",
       "leaveLine": "Your place is saved, but the time of the current question keeps running."
     },

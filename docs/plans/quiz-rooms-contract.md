@@ -116,6 +116,8 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 3. The question closes at `closes_at_ms` + 500, or when every online player has answered; in `fastest` also at the first right answer. Status `reveal`, `next_at_ms` = now + 4,000.
 4. Next question: `starts_at_ms` = now + 700. After the last one: `finished`.
 5. **App's safety net:** with no `room` event 2 seconds after `closes_at_ms` + 500 or `next_at_ms`, or after any reconnect, ask `GET /quiz/rooms/{id}`.
+   In the lobby and the results it asks every 5 seconds while its channel is not live, and subscribes again after a refused subscription.
+6. **An early tap** (after the question shows and before `starts_at_ms`) is kept by the app and sent at `starts_at_ms`.
 
 ## 6. The challenge («تحدَّ صديقك»)
 

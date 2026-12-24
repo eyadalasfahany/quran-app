@@ -312,7 +312,7 @@ and Google's «Data safety» help pages. The public policy is `website/privacy.h
 | Data type | What it is | Purpose | Linked to the user |
 | --- | --- | --- | --- |
 | Device ID | Notification token (news), coded device id (question limit), App Attest key | App Functionality; Developer's Advertising or Marketing (news about the app is a direct marketing message) | Yes (the safer answer: it identifies a device) |
-| Other User Content | Fiqh questions; their results are kept 30 days without the device id | App Functionality | No |
+| Other User Content | Fiqh questions; their results are kept 30 days without the device id. Quiz rooms: icon, optional name and answers, deleted with the room; a «تحدَّ صديقك» challenge after 7 days | App Functionality | No |
 | Customer Support | The text of a suggestion | App Functionality | Yes |
 | Name, Email Address | The suggestion form (name is optional) | App Functionality | Yes |
 
@@ -326,7 +326,7 @@ Not declared: location, and reading, khatma and prayer data. They stay on the ph
 | Data type | Purpose | Required or optional | Processed ephemerally |
 | --- | --- | --- | --- |
 | Device or other IDs | App functionality; Developer communications; Fraud prevention, security, and compliance | Optional | No |
-| Other user-generated content (fiqh questions, suggestions) | App functionality | Optional | No |
+| Other user-generated content (fiqh questions, suggestions, quiz rooms: icon, optional name and answers) | App functionality | Optional | No |
 | Name | App functionality | Optional | No |
 | Email address | App functionality | Optional | No |
 

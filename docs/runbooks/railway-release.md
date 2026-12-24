@@ -342,6 +342,8 @@ Reverb runs as the `reverb` program in the API container, on `127.0.0.1:8081`. C
 - **Run the test in the Railway shell** (`railway ssh`, as for the other commands): `php artisan quiz:socket-test --count=100 --interval=200`. It sends numbered `socket.test` messages on the public channel `quiz-socket-test`. Options: `--count` 1 to 1000, `--interval` 50 to 5000 ms. It exits 1 with a plain message when the keys are missing or Reverb cannot be reached.
 - **Check:** the container log has a `reverb` line from supervisord, and a WebSocket client connected to `wss://quranmobile-production.up.railway.app/app/<REVERB_APP_KEY>` that subscribes to `quiz-socket-test` receives the messages while the command runs. A failed `reverb` never stops the web server (only `web` stops the container).
 - **Not exposed:** `/apps/*` (Reverb's publishing path) is never passed on. Publishing happens only inside the container.
+- **The game clock:** `quiz_clock` runs `php artisan quiz:run-rooms`. It opens and closes every question and deletes idle rooms, so without it games stand still at the countdown. Check that the log shows it RUNNING after a deploy; supervisord starts it again if it stops.
+- **Memory:** the service limit is 3 GB (24 Dec 2026). Reverb and the clock use about 0.2 GB together.
 - **Deploys:** a deploy closes the sockets. Phones reconnect by themselves, and a room lives in Redis, so the game carries on.
 
 ## Checking a deploy
