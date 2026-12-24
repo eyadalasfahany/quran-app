@@ -18,10 +18,8 @@ final class UsageReportFixture
 {
     public const string INSTALL_ID = FiqhAttestationFixture::INSTALL_ID;
 
-    public const string DAY = '2026-12-21';
-
     /**
-     * A valid report body for the day before the test's «today» (22 Dec 2026), as an iPhone with a stub proof.
+     * A valid report body for yesterday, as an iPhone with a stub proof.
      *
      * @param  array<string, mixed>  $changes
      * @return array<string, mixed>
@@ -29,7 +27,7 @@ final class UsageReportFixture
     public static function body(array $changes = []): array
     {
         $body = [
-            'date' => self::DAY,
+            'date' => self::daysAgo(1),
             'platform' => 'ios',
             'pages' => 3,
             'ayahs' => 20,
@@ -47,6 +45,15 @@ final class UsageReportFixture
         ];
 
         return array_replace($body, $changes);
+    }
+
+    /**
+     * A report day counted back from the tests' «now» (UTC, like the rule); a negative number is a day ahead. Counted, not
+     * written out, because reports are accepted only for a moving 14-day window.
+     */
+    public static function daysAgo(int $days): string
+    {
+        return CarbonImmutable::now('UTC')->subDays($days)->format('Y-m-d');
     }
 
     /**

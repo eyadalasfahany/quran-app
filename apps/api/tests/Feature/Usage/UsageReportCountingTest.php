@@ -106,14 +106,16 @@ it('clamps numbers above their ceilings and never refuses them', function (): vo
         ->and(usageValue('badges_platinum'))->toBe(1);
 });
 
-it('accepts the last 14 days and tomorrow, and refuses the days outside that window', function (string $date, int $status): void {
+it('accepts the last 14 days and tomorrow, and refuses the days outside that window', function (int|string $day, int $status): void {
+    $date = is_int($day) ? UsageReportFixture::daysAgo($day) : $day;
+
     $this->postJson('/api/v1/usage/daily-reports', UsageReportFixture::body(['date' => $date]))
         ->assertStatus($status);
 })->with([
-    'fourteen days back' => ['2026-12-08', 200],
-    'fifteen days back' => ['2026-12-07', 422],
-    'tomorrow' => ['2026-12-23', 200],
-    'the day after tomorrow' => ['2026-12-24', 422],
+    'fourteen days back' => [14, 200],
+    'fifteen days back' => [15, 422],
+    'tomorrow' => [-1, 200],
+    'the day after tomorrow' => [-2, 422],
     'not a date' => ['21/12/2026', 422],
 ]);
 
@@ -138,7 +140,7 @@ it('adds the reports of two phones on one day', function (): void {
 
 it('keeps the same phone on two days as two receipts that cannot be linked', function (): void {
     $this->postJson('/api/v1/usage/daily-reports', UsageReportFixture::body())->assertOk();
-    $this->postJson('/api/v1/usage/daily-reports', UsageReportFixture::body(['date' => '2026-12-20']))->assertOk();
+    $this->postJson('/api/v1/usage/daily-reports', UsageReportFixture::body(['date' => UsageReportFixture::daysAgo(2)]))->assertOk();
 
     $receipts = UsageReportReceipt::query()->pluck('receipt')->all();
 
@@ -184,22 +186,22 @@ it('uses a valid pass with a stub proof as proven, and refuses an expired, tampe
     ], $changes));
 
     // A valid pass counts as proven, for a later day.
-    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => '2026-12-20']))->assertOk();
+    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => UsageReportFixture::daysAgo(2)]))->assertOk();
     expect(usageValue('readers', proven: true))->toBe(2);
 
     // A tampered expiry date, a changed mac and another phone's install id all count as unproven.
     $parts = explode('.', $pass);
     $tampered = 'v1.'.($parts[1] + 1).'.'.$parts[2];
-    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => '2026-12-19', 'pass' => $tampered]))->assertOk()->assertExactJson(['pass' => null]);
-    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => '2026-12-18', 'proof' => 'stub:v1:other-phone-000000001']))->assertOk();
-    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => '2026-12-17', 'pass' => null]))->assertOk();
+    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => UsageReportFixture::daysAgo(3), 'pass' => $tampered]))->assertOk()->assertExactJson(['pass' => null]);
+    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => UsageReportFixture::daysAgo(4), 'proof' => 'stub:v1:other-phone-000000001']))->assertOk();
+    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => UsageReportFixture::daysAgo(5), 'pass' => null]))->assertOk();
 
     expect(usageValue('readers', proven: true))->toBe(2)
         ->and(usageValue('readers'))->toBe(3);
 
     // An expired pass counts as unproven.
-    CarbonImmutable::setTestNow(CarbonImmutable::parse('2027-02-15 10:00:00', 'UTC'));
-    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => '2027-02-14']))->assertOk();
+    CarbonImmutable::setTestNow(CarbonImmutable::now('UTC')->addDays(55));
+    $this->postJson('/api/v1/usage/daily-reports', $stub(['date' => UsageReportFixture::daysAgo(1)]))->assertOk();
 
     expect(usageValue('readers', proven: true))->toBe(2)
         ->and(usageValue('readers'))->toBe(4);
@@ -245,7 +247,7 @@ it('counts an App Attest report unproven when the challenge is reused', function
     $this->postJson('/api/v1/usage/daily-reports', UsageReportFixture::body(['proof' => $proof['proof']]))->assertOk();
 
     $reused = UsageReportFixture::appAttestProof($proof['challenge']);
-    $this->postJson('/api/v1/usage/daily-reports', UsageReportFixture::body(['date' => '2026-12-20', 'proof' => $reused['proof']]))
+    $this->postJson('/api/v1/usage/daily-reports', UsageReportFixture::body(['date' => UsageReportFixture::daysAgo(2), 'proof' => $reused['proof']]))
         ->assertOk()
         ->assertExactJson(['pass' => null]);
 
@@ -365,7 +367,7 @@ it('prunes receipts once they expire and keeps the live ones', function (): void
 
     UsageReportReceipt::query()->create([
         'receipt' => str_repeat('c', 64),
-        'expires_at' => CarbonImmutable::parse('2026-12-01 00:00:00', 'UTC'),
+        'expires_at' => CarbonImmutable::now('UTC')->subDay(),
     ]);
 
     $this->artisan('model:prune', ['--model' => [UsageReportReceipt::class]])->assertSuccessful();
