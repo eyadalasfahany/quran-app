@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **572** frames · **30** stacks
+Total: **574** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -551,30 +551,32 @@ Total: **572** frames · **30** stacks
 | `QuizQuestionLandscape` | quiz | compact-short | ar-light | source | السؤال · هاتف أفقي |
 | `QuizAnswerWrongLandscape` | quiz | compact-short | ar-light | source | إجابة خاطئة · هاتف أفقي |
 | `MyQuranV2QuizLandscape` | quiz | compact-short | ar-light | source | مصحفي · هاتف أفقي |
-| `QuizHomeRooms` | quiz | watch | ar-light | awaiting-approval | اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية (بانتظار الموافقة) |
-| `QuizRoomCreate` | quiz | watch | ar-light | awaiting-approval | إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء (بانتظار الموافقة) |
-| `QuizRoomFind` | quiz | watch | ar-light | awaiting-approval | ادخل غرفة · الرمز للخاصة، والعامة في قائمة لا تعرض إلا ما يمكن دخوله (بانتظار الموافقة) |
-| `QuizRoomFindEmpty` | quiz | compact | ar-light | awaiting-approval | ادخل غرفة · لا توجد غرف عامة الآن (بانتظار الموافقة) |
-| `QuizRoomJoinPublic` | quiz | watch | ar-light | awaiting-approval | الدخول إلى غرفة عامة · أيقونة فقط، بلا اسم مكتوب (بانتظار الموافقة) |
-| `QuizRoomJoin` | quiz | watch | ar-light | awaiting-approval | الدخول برمز · بعد الرمز يختار أيقونته، والمحجوزة باهتة، والاسم اختياري (بانتظار الموافقة) |
-| `QuizRoomLobby` | quiz | watch | ar-light | awaiting-approval | الغرفة عند المنشئ · زر البدء معطّل حتى يجهز الجميع، والضغط على لاعب يُخرجه (بانتظار الموافقة) |
-| `QuizRoomLobbyDark` | quiz | watch | dark | awaiting-approval | الغرفة · داكن (بانتظار الموافقة) |
-| `QuizRoomLobbyEnglish` | quiz | watch | en | awaiting-approval | الغرفة · إنجليزي (بانتظار الموافقة) |
-| `QuizRoomLobbyReady` | quiz | watch | ar-light | awaiting-approval | الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء (بانتظار الموافقة) |
-| `QuizRoomLobbyPublic` | quiz | watch | ar-light | awaiting-approval | غرفة عامة عند المنشئ · بلا رمز، وبأسماء الأيقونات فقط (بانتظار الموافقة) |
-| `QuizRoomRemove` | quiz | watch | ar-light | awaiting-approval | إخراج لاعب · تأكيد قبل الإخراج (بانتظار الموافقة) |
-| `QuizRoomLobbyMember` | quiz | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» (بانتظار الموافقة) |
-| `QuizRoomLobbyMemberReady` | quiz | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع (بانتظار الموافقة) |
-| `QuizRoomCountdown` | quiz | watch | ar-light | awaiting-approval | العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع (بانتظار الموافقة) |
-| `QuizRoomQuestion` | quiz | watch | ar-light | awaiting-approval | سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد (بانتظار الموافقة) |
-| `QuizRoomQuestionDark` | quiz | watch | dark | awaiting-approval | سؤال في الغرفة · داكن (بانتظار الموافقة) |
-| `QuizRoomFastest` | quiz | watch | ar-light | awaiting-approval | سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده (بانتظار الموافقة) |
-| `QuizRoomReveal` | quiz | watch | ar-light | awaiting-approval | بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة) |
-| `QuizRoomResults` | quiz | watch | ar-light | awaiting-approval | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة) |
-| `QuizRoomResultsTeams` | quiz | watch | ar-light | awaiting-approval | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة) |
-| `QuizChallenge` | quiz | watch | ar-light | awaiting-approval | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب (بانتظار الموافقة) |
-| `QuizRoomClosed` | quiz | watch | ar-light | awaiting-approval | انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها (بانتظار الموافقة) |
-| `QuizRoomLobbyExpanded` | quiz | expanded | ar-light | awaiting-approval | الغرفة · آيباد، عمود واحد والمشهد بعرض النافذة (بانتظار الموافقة) |
-| `QuizRoomQuestionExpanded` | quiz | expanded | ar-light | awaiting-approval | سؤال في الغرفة · آيباد، عمود واحد (بانتظار الموافقة) |
-| `QuizRoomQuestionLandscape` | quiz | compact-short | ar-light | awaiting-approval | سؤال في الغرفة · هاتف أفقي (بانتظار الموافقة) |
-| `QuizRoomLobbyLandscape` | quiz | compact-short | ar-light | awaiting-approval | الغرفة · هاتف أفقي، والقوس مدمج إلى بطاقة (بانتظار الموافقة) |
+| `QuizHomeRooms` | quiz | watch | ar-light | source | اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية |
+| `QuizRoomCreate` | quiz | watch | ar-light | source | إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء |
+| `QuizRoomFind` | quiz | watch | ar-light | source | ادخل غرفة · الرمز للخاصة، والعامة في قائمة لا تعرض إلا ما يمكن دخوله |
+| `QuizRoomFindEmpty` | quiz | compact | ar-light | source | ادخل غرفة · لا توجد غرف عامة الآن |
+| `QuizRoomJoinPublic` | quiz | watch | ar-light | source | الدخول إلى غرفة عامة · أيقونة فقط، بلا اسم مكتوب |
+| `QuizRoomJoin` | quiz | watch | ar-light | source | الدخول برمز · بعد الرمز يختار أيقونته، والمحجوزة باهتة، والاسم اختياري |
+| `QuizRoomLobby` | quiz | watch | ar-light | source | الغرفة عند المنشئ · زر البدء معطّل حتى يجهز الجميع، والضغط على لاعب يُخرجه |
+| `QuizRoomLobbyDark` | quiz | watch | dark | source | الغرفة · داكن |
+| `QuizRoomLobbyEnglish` | quiz | watch | en | source | الغرفة · إنجليزي |
+| `QuizRoomLobbyReady` | quiz | watch | ar-light | source | الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء |
+| `QuizRoomLobbyPublic` | quiz | watch | ar-light | source | غرفة عامة عند المنشئ · بلا رمز، وبأسماء الأيقونات فقط |
+| `QuizRoomRemove` | quiz | watch | ar-light | source | إخراج لاعب · تأكيد قبل الإخراج |
+| `QuizRoomLobbyMember` | quiz | watch | ar-light | source | الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» |
+| `QuizRoomLobbyMemberReady` | quiz | watch | ar-light | source | الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع |
+| `QuizRoomCountdown` | quiz | watch | ar-light | source | العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع |
+| `QuizRoomQuestion` | quiz | watch | ar-light | source | سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد |
+| `QuizRoomQuestionDark` | quiz | watch | dark | source | سؤال في الغرفة · داكن |
+| `QuizRoomFastest` | quiz | watch | ar-light | source | سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده |
+| `QuizRoomReveal` | quiz | watch | ar-light | source | بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ |
+| `QuizRoomWinner` | quiz | watch | ar-light | awaiting-approval | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم النتيجة (بانتظار الموافقة) |
+| `QuizRoomWinnerDark` | quiz | watch | dark | awaiting-approval | شاشة الفائز · داكن (بانتظار الموافقة) |
+| `QuizRoomResults` | quiz | watch | ar-light | source | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها |
+| `QuizRoomResultsTeams` | quiz | watch | ar-light | source | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا |
+| `QuizChallenge` | quiz | watch | ar-light | source | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب |
+| `QuizRoomClosed` | quiz | watch | ar-light | source | انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها |
+| `QuizRoomLobbyExpanded` | quiz | expanded | ar-light | source | الغرفة · آيباد، عمود واحد والمشهد بعرض النافذة |
+| `QuizRoomQuestionExpanded` | quiz | expanded | ar-light | source | سؤال في الغرفة · آيباد، عمود واحد |
+| `QuizRoomQuestionLandscape` | quiz | compact-short | ar-light | source | سؤال في الغرفة · هاتف أفقي |
+| `QuizRoomLobbyLandscape` | quiz | compact-short | ar-light | source | الغرفة · هاتف أفقي، والقوس مدمج إلى بطاقة |

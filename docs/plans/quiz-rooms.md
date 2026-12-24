@@ -1,6 +1,6 @@
 # Quiz rooms («العب مع الآخرين»)
 
-Date: 24 Dec 2026 · Status: **R0 waiting for the developer's approval** (frames and §8) · ADR: `docs/adr/0150-quiz-rooms.md` (proposed)
+Date: 24 Dec 2026 · Status: **R0 approved (developer, 24 Dec 2026), R1 next**; the winner's dua waits for confirmation (§8) · ADR: `docs/adr/0150-quiz-rooms.md` (proposed)
 Builds on: `docs/plans/quiz.md`
 
 ## 1. What the developer decided (24 Dec 2026)
@@ -12,11 +12,12 @@ Builds on: `docs/plans/quiz.md`
 5. The creator presses start and a countdown shows.
 6. The later ideas (teams, rematch, beat my score) are built now.
 7. The right answer never shows in the app before the question closes.
-8. The room is deleted when it ends.
+8. A room stays open after a game so people can play again. It is deleted when only one person has been in it for more than 10 minutes.
 9. It ships over the air, with no native package.
 10. Everyone who joined presses «أنا جاهز» before the game can start, and the creator can remove anyone.
 11. A room is private (joined with the code) or public (joined without one), chosen when creating it.
 12. A member without a name has a default one.
+13. The winner sees a congratulations and a dua.
 
 ## 2. The game
 
@@ -48,7 +49,8 @@ The creator can change them in the lobby until the start. Everyone sees the chan
 - The list shows rooms that can be joined now: not full, not started. It refreshes every 5 seconds while it is open, newest first, 30 at most.
 - Icon names only, because strangers see each other. Nothing typed is shown to a stranger, so nothing needs moderation. The server ignores a name sent to a
   public room.
-- A public room whose creator does nothing for 5 minutes in the lobby is closed, so the list has no dead rooms.
+- A public room where others are waiting and the creator does nothing for 5 minutes in the lobby is closed, so the list has no dead rooms. A creator waiting
+  alone has the usual 10 minutes.
 - With few players online the list will often be empty. The empty state offers to create a public room.
 
 ### Ready and start
@@ -84,6 +86,15 @@ The creator can change them in the lobby until the start. Everyone sees the chan
 
 No prizes, and no global leaderboard. The result screen thanks everyone and never marks anyone as last.
 
+### The winner's screen (`QuizRoomWinner`)
+
+- Only the winner sees it, before the results: their icon in the badge celebration, «مبارك!», their name and score, a dua, then «عرض النتيجة». With teams, every
+  member of the winning team sees it. Everyone else goes straight to the results.
+- Nobody sees it when nobody got a point.
+- **The dua is Ta-Ha 114** («…وَقُل رَّبِّ زِدْنِى عِلْمًا»), the whole ayah, because it asks for more knowledge. The app reads it from its own Tanzil text and draws it
+  with the Quran text component, so it is never typed, cut or changed. It is not among the reviewed rows of `duas_quran_map.php`, so the developer confirms the choice.
+- Reduce Motion: no rays, sparkles or confetti movement, as with the badges. It reuses `CelebrationBurst` and the Quran dua text component.
+
 ### Members
 
 - **Ten icons:** الهلال، النجمة، الشمس، الفانوس، النخلة، المئذنة، القلم، البوصلة، الجبل، الموجة. No faces or people. An icon belongs to one member in the room.
@@ -96,8 +107,13 @@ No prizes, and no global leaderboard. The result screen thanks everyone and neve
 
 ### Rematch and end
 
-«جولة أخرى» returns everyone to the lobby with the same code and new questions. The room is deleted when the creator closes it, when everyone has left,
-2 minutes after the results with no rematch, or after 2 hours in any case. Each phone keeps showing its results until the member closes them.
+«جولة أخرى» returns everyone to the lobby with the same code and new questions, as many times as they like. The room stays open between games and is deleted:
+
+- when only one person has been in it for more than 10 minutes (someone coming back or joining stops the count),
+- when the creator closes it, or
+- when everyone has left. If everyone only lost the connection, it waits the same 10 minutes.
+
+There is no time limit while two or more people are in it. Each phone keeps showing its results until the member closes them.
 
 ### «تحدَّ صديقك» (beat my score)
 
@@ -189,7 +205,8 @@ redrawn here.
 
 ## 7. Steps
 
-- [ ] **R0. Approval** of the frames and §8. ADR 0150 accepted; spec §2, §9, §12 and §13 updated.
+- [x] (24 Dec 2026) **R0. Approval** of the frames and §8.
+- [ ] **R0b.** Spec §2, §9, §12 and §13 updated.
 - [ ] **R1. Proof of the socket:** Reverb, Caddy route, supervisord, the app's client. One test message from the server to a phone, on the live address.
 - [ ] **R2. Rooms:** create, join, options, icons, names, leave, remove, new creator, deletion. Pest tests.
 - [ ] **R3. The game:** clock process, both modes, teams, scores, rematch. Tests for two answers at the same instant, late answers, a restart in the middle. Load test.
@@ -199,10 +216,12 @@ redrawn here.
 - [ ] **R7. Invite page** on taybah-app.com, privacy page, store answers.
 - [ ] **R8. Review, play test with several real phones, API deploy, then `eas update`.**
 
-## 8. Open points for the developer
+## 8. Approved defaults (developer, 24 Dec 2026)
 
-1. One 6-digit code is both the room's number and its password. A password the creator types would be a second thing to share.
-2. The room is deleted 2 minutes after the results, not at once, so that a rematch is possible.
+1. One 6-digit code is both the room's number and its password.
+2. The room stays open and is deleted after one person has been alone in it for more than 10 minutes.
 3. A «تحدَّ صديقك» challenge is kept for 7 days.
 4. Room answers give no medals.
 5. Public rooms show icon names only.
+
+**Still open:** the winner's dua, Ta-Ha 114 shown as the whole ayah.
