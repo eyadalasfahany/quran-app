@@ -614,9 +614,12 @@
     "QuizRoomLobbyExpanded",
     "QuizRoomLobbyLandscape",
     "QuizRoomLobbyMember",
+    "QuizRoomLobbyMemberReady",
+    "QuizRoomLobbyReady",
     "QuizRoomQuestion",
     "QuizRoomQuestionExpanded",
     "QuizRoomQuestionLandscape",
+    "QuizRoomRemove",
     "QuizRoomResults",
     "QuizRoomResultsTeams",
     "QuizRoomReveal",
@@ -15587,12 +15590,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomJoin",
-     "untranslated": 15
+     "untranslated": 14
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomJoin",
-     "untranslated": 15
+     "untranslated": 14
     }
    },
    "frames": [
@@ -15602,7 +15605,7 @@
   {
    "id": "QuizRoomLobby",
    "stack": "quiz",
-   "caption": "الغرفة عند المنشئ · الرمز في القوس، ثم اللاعبون والخيارات. الضغط على لاعب يتيح إخراجه (بانتظار الموافقة)",
+   "caption": "الغرفة عند المنشئ · زر البدء معطّل حتى يجهز الجميع، والضغط على لاعب يُخرجه (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
@@ -15723,7 +15726,7 @@
   {
    "id": "QuizRoomLobbyMember",
    "stack": "quiz",
-   "caption": "الغرفة عند اللاعب · فريقان، وبانتظار أن يبدأ المنشئ (بانتظار الموافقة)",
+   "caption": "الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
@@ -15754,6 +15757,78 @@
    },
    "frames": [
     "QuizRoomLobbyMember"
+   ]
+  },
+  {
+   "id": "QuizRoomLobbyMemberReady",
+   "stack": "quiz",
+   "caption": "الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomLobbyMemberReady",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomLobbyMemberReady",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyMemberReady",
+     "untranslated": 8
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyMemberReady",
+     "untranslated": 8
+    }
+   },
+   "frames": [
+    "QuizRoomLobbyMemberReady"
+   ]
+  },
+  {
+   "id": "QuizRoomLobbyReady",
+   "stack": "quiz",
+   "caption": "الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomLobbyReady",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomLobbyReady",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyReady",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyReady",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "QuizRoomLobbyReady"
    ]
   },
   {
@@ -15874,6 +15949,42 @@
    },
    "frames": [
     "QuizRoomQuestionLandscape"
+   ]
+  },
+  {
+   "id": "QuizRoomRemove",
+   "stack": "quiz",
+   "caption": "إخراج لاعب · تأكيد قبل الإخراج (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomRemove",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomRemove",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomRemove",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomRemove",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizRoomRemove"
    ]
   },
   {

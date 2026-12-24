@@ -2,7 +2,7 @@
 
 
 
-44 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
+47 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -33,10 +33,13 @@
 | `QuizHomeRooms` | watch | ar-light | awaiting-approval | اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية (بانتظار الموافقة) |
 | `QuizRoomCreate` | watch | ar-light | awaiting-approval | إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء (بانتظار الموافقة) |
 | `QuizRoomJoin` | watch | ar-light | awaiting-approval | الدخول برمز · بعد الرمز يختار أيقونته، والمحجوزة باهتة، والاسم اختياري (بانتظار الموافقة) |
-| `QuizRoomLobby` | watch | ar-light | awaiting-approval | الغرفة عند المنشئ · الرمز في القوس، ثم اللاعبون والخيارات. الضغط على لاعب يتيح إخراجه (بانتظار الموافقة) |
+| `QuizRoomLobby` | watch | ar-light | awaiting-approval | الغرفة عند المنشئ · زر البدء معطّل حتى يجهز الجميع، والضغط على لاعب يُخرجه (بانتظار الموافقة) |
 | `QuizRoomLobbyDark` | watch | dark | awaiting-approval | الغرفة · داكن (بانتظار الموافقة) |
 | `QuizRoomLobbyEnglish` | watch | en | awaiting-approval | الغرفة · إنجليزي (بانتظار الموافقة) |
-| `QuizRoomLobbyMember` | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · فريقان، وبانتظار أن يبدأ المنشئ (بانتظار الموافقة) |
+| `QuizRoomLobbyReady` | watch | ar-light | awaiting-approval | الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء (بانتظار الموافقة) |
+| `QuizRoomRemove` | watch | ar-light | awaiting-approval | إخراج لاعب · تأكيد قبل الإخراج (بانتظار الموافقة) |
+| `QuizRoomLobbyMember` | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» (بانتظار الموافقة) |
+| `QuizRoomLobbyMemberReady` | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع (بانتظار الموافقة) |
 | `QuizRoomCountdown` | watch | ar-light | awaiting-approval | العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع (بانتظار الموافقة) |
 | `QuizRoomQuestion` | watch | ar-light | awaiting-approval | سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد (بانتظار الموافقة) |
 | `QuizRoomQuestionDark` | watch | dark | awaiting-approval | سؤال في الغرفة · داكن (بانتظار الموافقة) |

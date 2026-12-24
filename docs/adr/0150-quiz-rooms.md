@@ -16,7 +16,7 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
 3. **Two modes.** «الأسرع»: the first right answer takes the point and ends the question; a wrong answer locks that member out of it.
    «ضد الوقت»: everyone has the same seconds (10 unless changed) and each right answer is a point.
 4. **The creator chooses** the mode, member limit, seconds, number of questions, categories, difficulty and teams, presses «ابدأ», and everyone sees
-   the same countdown. The creator can remove a member.
+   the same countdown. It can start only when every other member has pressed «أنا جاهز». The creator can remove anyone (developer, 24 Dec 2026).
 5. **Teams, rematch and «تحدَّ صديقك» are in the first release** (developer, 24 Dec 2026).
 6. **WebSocket, with Laravel Reverb** (developer, 24 Dec 2026), as a program in the API container, on the API's own address. The server sends events
    over the socket; the app sends actions as normal API requests, so validation, limits and the OpenAPI contract stay as they are.

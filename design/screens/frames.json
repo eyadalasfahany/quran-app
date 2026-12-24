@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 565,
+  "frameCount": 568,
   "assetCount": 73,
-  "bytesSavedVsInline": 47476036,
+  "bytesSavedVsInline": 47531647,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -614,7 +614,10 @@
       "QuizRoomLobby",
       "QuizRoomLobbyDark",
       "QuizRoomLobbyEnglish",
+      "QuizRoomLobbyReady",
+      "QuizRoomRemove",
       "QuizRoomLobbyMember",
+      "QuizRoomLobbyMemberReady",
       "QuizRoomCountdown",
       "QuizRoomQuestion",
       "QuizRoomQuestionDark",
@@ -6109,17 +6112,17 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomJoin.html",
-      "bytes": 11652
+      "bytes": 11676
     },
     {
       "id": "QuizRoomLobby",
       "stack": "quiz",
-      "caption": "الغرفة عند المنشئ · الرمز في القوس، ثم اللاعبون والخيارات. الضغط على لاعب يتيح إخراجه (بانتظار الموافقة)",
+      "caption": "الغرفة عند المنشئ · زر البدء معطّل حتى يجهز الجميع، والضغط على لاعب يُخرجه (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobby.html",
-      "bytes": 8448
+      "bytes": 10119
     },
     {
       "id": "QuizRoomLobbyDark",
@@ -6129,7 +6132,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyDark.html",
-      "bytes": 8324
+      "bytes": 10015
     },
     {
       "id": "QuizRoomLobbyEnglish",
@@ -6139,17 +6142,47 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyEnglish.html",
-      "bytes": 8264
+      "bytes": 9892
+    },
+    {
+      "id": "QuizRoomLobbyReady",
+      "stack": "quiz",
+      "caption": "الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyReady.html",
+      "bytes": 10248
+    },
+    {
+      "id": "QuizRoomRemove",
+      "stack": "quiz",
+      "caption": "إخراج لاعب · تأكيد قبل الإخراج (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomRemove.html",
+      "bytes": 11655
     },
     {
       "id": "QuizRoomLobbyMember",
       "stack": "quiz",
-      "caption": "الغرفة عند اللاعب · فريقان، وبانتظار أن يبدأ المنشئ (بانتظار الموافقة)",
+      "caption": "الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyMember.html",
-      "bytes": 8353
+      "bytes": 9492
+    },
+    {
+      "id": "QuizRoomLobbyMemberReady",
+      "stack": "quiz",
+      "caption": "الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyMemberReady.html",
+      "bytes": 10049
     },
     {
       "id": "QuizRoomCountdown",
@@ -6209,7 +6242,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomResults.html",
-      "bytes": 6004
+      "bytes": 6008
     },
     {
       "id": "QuizRoomResultsTeams",
@@ -6219,7 +6252,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomResultsTeams.html",
-      "bytes": 6943
+      "bytes": 6947
     },
     {
       "id": "QuizChallenge",
@@ -6249,7 +6282,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyExpanded.html",
-      "bytes": 11769
+      "bytes": 13338
     },
     {
       "id": "QuizRoomQuestionExpanded",
@@ -6279,7 +6312,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyLandscape.html",
-      "bytes": 9157
+      "bytes": 10726
     }
   ]
 }
