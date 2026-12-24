@@ -45,6 +45,11 @@ export function tafsirDisplayName(
   return fallback;
 }
 
+/** The library a tafsir comes from, for its credit: the API keys QUL's tafsirs «qul-…» (ADR 0144), the rest are QF's. */
+export function tafsirLibrary(sourceKey: string | null | undefined): string {
+  return sourceKey?.startsWith('qul-') === true ? 'QUL' : 'Quran Foundation';
+}
+
 /**
  * The author in the interface language, with the same fallback as the name: Arabic author in
  * Arabic and English author in English, then the other one. Null when neither is set.

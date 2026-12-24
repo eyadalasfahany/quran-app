@@ -9,7 +9,7 @@ use Illuminate\Foundation\Console\Kernel as FoundationKernel;
 use Illuminate\Support\Facades\Artisan;
 
 /*
-| content:setup runs each feature's setup command in order (quran, recitations, azkar, duas, hadith, mushaf). A failing
+| content:setup runs each feature's setup command in order (quran, tafsirs, recitations, azkar, duas, hadith, mushaf). A failing
 | feature is recorded and the run continues. --skip and unknown --skip values are checked first.
 */
 
@@ -49,7 +49,7 @@ final class FakeContentSetupFeature extends Command
 }
 
 /**
- * Replaces the six feature setup commands with recording fakes. Returns the recorder.
+ * Replaces the seven feature setup commands with recording fakes. Returns the recorder.
  *
  * @param  array<string, int>  $exitCodesByStep
  * @return ArrayObject<int, string>
@@ -61,6 +61,7 @@ function fakeContentSetupFeatures(Application $app, array $exitCodesByStep = [])
     assert($kernel instanceof FoundationKernel);
 
     $kernel->registerCommand(new FakeContentSetupFeature('quran:setup', $recordedCalls, $exitCodesByStep));
+    $kernel->registerCommand(new FakeContentSetupFeature('tafsirs:import', $recordedCalls, $exitCodesByStep));
     $kernel->registerCommand(new FakeContentSetupFeature('recitations:setup', $recordedCalls, $exitCodesByStep));
     $kernel->registerCommand(new FakeContentSetupFeature('azkar:setup', $recordedCalls, $exitCodesByStep));
     $kernel->registerCommand(new FakeContentSetupFeature('duas:setup', $recordedCalls, $exitCodesByStep));
@@ -72,6 +73,7 @@ function fakeContentSetupFeatures(Application $app, array $exitCodesByStep = [])
 
 const CONTENT_SETUP_ALL_FEATURE_CALLS = [
     'quran:setup',
+    'tafsirs:import',
     'recitations:setup',
     'azkar:setup',
     'duas:setup',
@@ -119,6 +121,7 @@ it('skips the features named in --skip and reports them as skipped', function ()
 
     expect($calls->getArrayCopy())->toBe([
         'quran:setup',
+        'tafsirs:import',
         'recitations:setup',
         'hadith:setup',
         'mushaf:setup',
@@ -143,6 +146,7 @@ it('passes --skip-explanations to hadith:setup only', function (): void {
 
     expect($calls->getArrayCopy())->toBe([
         'quran:setup',
+        'tafsirs:import',
         'recitations:setup',
         'azkar:setup',
         'duas:setup',

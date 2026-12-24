@@ -163,6 +163,14 @@ else
   echo "WARNING: the riwayah text import did not finish (a committed file failed its manifest check; the lines above name it); the current riwayah text versions keep serving."
 fi
 
+# Tafsirs Quran Foundation does not have (ADR 0144): the committed QUL files only, no download. Unchanged files are a no-op;
+# content:ensure-packs below builds the packs.
+if php artisan tafsirs:import --defer-pack; then
+  echo "start: imported tafsirs up to date"
+else
+  echo "WARNING: the tafsirs import did not finish (a committed file was refused; the lines above name it); the current versions keep serving."
+fi
+
 if php artisan content:ensure-packs; then
   echo "start: content packs up to date"
 else

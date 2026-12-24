@@ -372,6 +372,10 @@
         "title": "Itqan · Fanar",
         "subtitle": "Verse fonts for Hafs, Shu'bah, Warsh and Qalun, and the Shu'bah, Warsh and Qalun texts, from the King Fahd Complex, and reciters' recordings in several riwayat. Open content under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
+      "qul": {
+        "title": "QUL · Tarteel",
+        "subtitle": "The tafsirs Nazm al-Durar by al-Biqa'i and Al-Tashil by Ibn Juzayy, from the QUL library (public domain)"
+      },
       "opendua": {
         "title": "OpenDua · Hisn al-Muslim",
         "subtitle": "OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text and dataset structure are licensed CC BY 4.0. Recitation by Muhammad Jumah for OpenDua. OpenDua makes no ownership claim over the underlying religious texts."
@@ -483,7 +487,7 @@
       "englishGroup": "English tafsir",
       "coverage": "This passage covers ayahs {{from}}–{{to}}",
       "coverageOne": "This passage covers ayah {{ayah}}",
-      "source": "Source: {{author}} · via Quran Foundation",
+      "source": "Source: {{author}} · via {{library}}",
       "previous": "Previous ayah",
       "next": "Next ayah",
       "emptyTitle": "No tafsir downloaded",

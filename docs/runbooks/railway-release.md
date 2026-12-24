@@ -329,6 +329,11 @@ The same steps by hand, one edition at a time, are `php -d memory_limit=-1 artis
 - **Check:** `GET /api/v1/content/manifest` lists `riwayah_text` entries `shubah`, `warsh` and `qalun`, each with a pack. Download one and compare its SHA-256 with the manifest.
 - Publish the app update after the packs are listed. Until then the app shows Hafs.
 
+## Imported tafsirs (ADR 0144)
+
+- `tafsirs:import` runs at every start, before `content:ensure-packs`. It reads committed files only, and writes nothing when they are unchanged. A failure is logged and does not stop the API.
+- **Check:** `GET /api/v1/content/manifest` lists `tafsirs` entries with the keys `qul-498` and `qul-491`, each with a pack.
+
 ## Checking a deploy
 
 - **Pre-deploy log:** `migrate` only.

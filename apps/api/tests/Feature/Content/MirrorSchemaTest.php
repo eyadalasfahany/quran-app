@@ -51,8 +51,8 @@ it('creates the content mirror tables and seeds two sources idempotently alongsi
     // The ADR 0105 step 8 migration adds the granted masnun-dua row (Duas v2).
     // The ADR 0123 migration adds the granted itqan-muyassar-gharib row (word meanings). The ADR 0124 migration adds the itqan row (recitations).
     // The ADR 0140 migration adds the pending dorar-maalama row (quiz). The ADR 0100 migration adds the granted itqan-riwayah-text row (riwayah text).
-    expect(ContentSource::query()->count())->toBe(21)
-        ->and(ContentSource::query()->orderBy('code')->pluck('code')->all())->toBe(['dorar-maalama', 'fawazahmed0', 'hadeethenc', 'hadithapicom', 'hadithjson', 'hisnmuslim', 'itqan', 'itqan-muyassar-gharib', 'itqan-riwayah-text', 'masnun-dua', 'meeatif', 'mp3quran', 'names-tirmidhi', 'opendua', 'openiti', 'prayer-fiqh', 'qf', 'quran_ws', 'sunnahcom', 'tanzil', 'way2quran']);
+    expect(ContentSource::query()->count())->toBe(22)
+        ->and(ContentSource::query()->orderBy('code')->pluck('code')->all())->toBe(['dorar-maalama', 'fawazahmed0', 'hadeethenc', 'hadithapicom', 'hadithjson', 'hisnmuslim', 'itqan', 'itqan-muyassar-gharib', 'itqan-riwayah-text', 'masnun-dua', 'meeatif', 'mp3quran', 'names-tirmidhi', 'opendua', 'openiti', 'prayer-fiqh', 'qf', 'qul', 'quran_ws', 'sunnahcom', 'tanzil', 'way2quran']);
 });
 
 it('stores quran text in the binary collation and no other text column', function (): void {

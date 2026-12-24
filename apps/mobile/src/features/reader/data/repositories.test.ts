@@ -271,6 +271,7 @@ describe('tafsir', () => {
         authorAr: null,
         languageCode: null,
         direction: null,
+        sourceKey: null,
       },
     ]);
   });
@@ -295,6 +296,7 @@ describe('tafsir', () => {
         authorAr: 'ابن كثير',
         languageCode: 'ar',
         direction: 'rtl',
+        sourceKey: null,
       }),
     ]);
     expect(listCatalogTafsirs(executor)).toEqual([
@@ -306,6 +308,7 @@ describe('tafsir', () => {
         authorAr: 'ابن كثير',
         languageCode: 'ar',
         direction: 'rtl',
+        sourceKey: null,
         version: 3,
         packSizeBytes: 4096,
         installed: true,
@@ -318,11 +321,22 @@ describe('tafsir', () => {
         authorAr: null,
         languageCode: 'ar',
         direction: 'rtl',
+        sourceKey: null,
         version: 1,
         packSizeBytes: 2048,
         installed: false,
       },
     ]);
+  });
+
+  it('reads the source key of a tafsir, listed or installed, from the catalogue (ADR 0144)', () => {
+    executor.run(`INSERT OR REPLACE INTO catalog_resources (resource_id, "group", name, version, pack_size_bytes, source_key) VALUES (?, 'tafsirs', 'Test', 1, 1, 'qul-498')`, [TAFSIR_ID]);
+    try {
+      expect(listCatalogTafsirs(executor).find((row) => row.resourceId === TAFSIR_ID)?.sourceKey).toBe('qul-498');
+      expect(listInstalledTafsirs(executor).find((row) => row.resourceId === TAFSIR_ID)?.sourceKey).toBe('qul-498');
+    } finally {
+      executor.run('DELETE FROM catalog_resources WHERE resource_id = ?', [TAFSIR_ID]);
+    }
   });
 
   it('lists Arabic tafsirs first, then English, each by resource id, and drops other languages', () => {

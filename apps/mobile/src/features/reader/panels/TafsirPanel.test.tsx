@@ -223,6 +223,15 @@ describe('TafsirPanel', () => {
     expect(english.getByTestId('tafsir-panel-source')).toHaveTextContent('Source: Hafiz Ibn Kathir · via Quran Foundation');
   });
 
+  it.each([
+    ['ar', 'المصدر: برهان الدين البقاعي · عبر QUL'],
+    ['en', "Source: Burhan al-Din al-Biqa'i · via QUL"],
+  ] as const)('names QUL for its tafsirs in %s (ADR 0144)', async (locale, credit) => {
+    const biqai = { authorAr: 'برهان الدين البقاعي', authorName: "Burhan al-Din al-Biqa'i", name: 'Nazm al-Durar', nameAr: 'نظم الدرر للبقاعي', resourceId: 70, sourceKey: 'qul-498' };
+    const screen = await renderPanel({ selectedId: 70, tafsirs: [biqai] }, locale).view;
+    expect(screen.getByTestId('tafsir-panel-source')).toHaveTextContent(credit);
+  });
+
   it('credits the other author when the interface language has none', async () => {
     const arabic = await renderPanel(
       { tafsirs: [{ authorAr: null, authorName: 'Hafiz Ibn Kathir', name: 'Ibn Kathir', nameAr: 'ابن كثير', resourceId: 14 }], selectedId: 14 },

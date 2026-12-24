@@ -12,7 +12,7 @@ import { TafsirTextSkeleton } from './TafsirTextSkeleton';
 import { AyahStepper } from './AyahStepper';
 import { TafsirDownloadList, type TafsirDownloadItem } from './TafsirDownloadList';
 import { TafsirGroupLabel } from './TafsirGroupLabel';
-import { tafsirAuthorName, tafsirDisplayName, textDirection, type TextDirection } from './panel-text';
+import { tafsirAuthorName, tafsirDisplayName, tafsirLibrary, textDirection, type TextDirection } from './panel-text';
 import { RiwayahTafsirLine } from '../components/RiwayahTafsirLine';
 import { QURAN_QUOTE_CLASS, wrapQuranQuotes } from './tafsir-quotes';
 import { passageMetrics } from './passage-metrics';
@@ -34,6 +34,8 @@ export type TafsirOption = {
   direction?: TextDirection | null;
   /** 'ar' or 'en'; English tafsirs follow the English name and author in both interfaces. */
   languageCode?: string | null;
+  /** The key in the source's library; it says which library the credit names (ADR 0144). */
+  sourceKey?: string | null;
 };
 
 // 'sheet' is the phone sheet: a horizontal row of tafsirs and a floating previous and next bar.
@@ -315,7 +317,10 @@ export function TafsirPanel({
             </View>
             {selected === null ? null : (
               <UiText testID={`${testID}-source`} tone="muted" {...credit}>
-                {t('reader.tafsir.source', { author: tafsirAuthorName(selected, locale) ?? displayName(selected) })}
+                {t('reader.tafsir.source', {
+                  author: tafsirAuthorName(selected, locale) ?? displayName(selected),
+                  library: tafsirLibrary(selected.sourceKey),
+                })}
               </UiText>
             )}
           </View>

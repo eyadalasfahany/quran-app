@@ -10,7 +10,7 @@ import { maxFontScale, UiText } from '@/shared/ui';
 
 import type { VerseRecord } from '../data/verses';
 import { loadTafsirOptions, loadTafsirPassage } from '../panels/panel-data';
-import { tafsirAuthorName, tafsirDisplayName, textDirection } from '../panels/panel-text';
+import { tafsirAuthorName, tafsirDisplayName, tafsirLibrary, textDirection } from '../panels/panel-text';
 import { QURAN_QUOTE_CLASS, wrapQuranQuotes } from '../panels/tafsir-quotes';
 import { PASSAGE_LINE_HEIGHT_RATIO } from '../panels/passage-metrics';
 
@@ -145,7 +145,10 @@ export function InlineTafsirPassage({
       </ScrollView>
       {tafsirOption === null ? null : (
         <UiText testID={`${testID}-source`} tone="muted" variant="label">
-          {t('reader.tafsir.source', { author: tafsirAuthorName(tafsirOption, locale) ?? displayName })}
+          {t('reader.tafsir.source', {
+            author: tafsirAuthorName(tafsirOption, locale) ?? displayName,
+            library: tafsirLibrary(tafsirOption.sourceKey),
+          })}
         </UiText>
       )}
     </View>

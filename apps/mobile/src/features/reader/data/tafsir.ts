@@ -16,6 +16,8 @@ export type ResourceNames = {
   authorAr: string | null;
   languageCode: string | null;
   direction: 'rtl' | 'ltr' | null;
+  /** The key in the source's own library, from the device catalogue; null when the catalogue doesn't list it. */
+  sourceKey: string | null;
 };
 
 export type InstalledContentResource = ResourceNames & {
@@ -74,7 +76,8 @@ export function listInstalledTafsirs(db: SqlExecutor): InstalledContentResource[
          author_name AS authorName,
          author_ar AS authorAr,
          language_code AS languageCode,
-         direction
+         direction,
+         (SELECT source_key FROM catalog_resources WHERE catalog_resources.resource_id = installed_resources.resource_id) AS sourceKey
        FROM installed_resources
        WHERE "group" = ? AND COALESCE(language_code, 'ar') IN ('ar', 'en')
        ORDER BY COALESCE(language_code, 'ar') = 'en', resource_id`,
@@ -93,6 +96,7 @@ export function listInstalledTafsirs(db: SqlExecutor): InstalledContentResource[
       authorAr: row.authorAr,
       languageCode: row.languageCode,
       direction: toDirection(row.direction),
+      sourceKey: row.sourceKey,
     }));
 }
 
@@ -108,6 +112,7 @@ export function listCatalogTafsirs(db: SqlExecutor): CatalogTafsir[] {
          author_ar AS authorAr,
          language_code AS languageCode,
          direction,
+         source_key AS sourceKey,
          version,
          pack_size_bytes AS packSizeBytes,
          EXISTS (SELECT 1 FROM installed_resources WHERE installed_resources.resource_id = catalog_resources.resource_id) AS installed
@@ -124,6 +129,7 @@ export function listCatalogTafsirs(db: SqlExecutor): CatalogTafsir[] {
       authorAr: row.authorAr,
       languageCode: row.languageCode,
       direction: toDirection(row.direction),
+      sourceKey: row.sourceKey,
       version: row.version,
       packSizeBytes: row.packSizeBytes,
       installed: row.installed === 1,
