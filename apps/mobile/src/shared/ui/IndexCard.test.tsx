@@ -1,10 +1,12 @@
 import { fireEvent } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { locales, renderUi } from '../../../jest/render-ui';
+import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
+import { themes } from '@/core/theme';
 
 import { IndexCard } from './IndexCard';
+import { V2IconTile } from './V2IconTile';
 
 const hidden = { includeHiddenElements: true } as const;
 
@@ -86,5 +88,20 @@ describe('IndexCard', () => {
 
   it('uses no raw colour values', () => {
     expect(rawColorLiterals('IndexCard.tsx')).toEqual([]);
+  });
+
+  it('takes a leading tile in the badge place, or none', async () => {
+    const tile = await renderUi(
+      <IndexCard accessibilityLabel="بطاقة" leading={<V2IconTile icon={{ ios: 'pencil', android: 'edit' }} />} onPress={jest.fn()} testID="card" title="عنوان" />,
+    );
+    expect(tile.getByTestId('v2-icon-tile', { includeHiddenElements: true })).toBeTruthy();
+    expect(tile.queryByTestId('card-number', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('draws the green card in its brand tone, with light text', async () => {
+    const view = await renderUi(<IndexCard accessibilityLabel="بطاقة" leading={null} meta="سطر" onPress={jest.fn()} testID="card" title="عنوان" tone="brand" />);
+
+    expect(flatStyle(view.getByTestId('card').props.style).backgroundImage).toContain('linear-gradient');
+    expect(flatStyle(view.getByText('عنوان').props.style).color).toBe(themes.light.colors.heroInk);
   });
 });

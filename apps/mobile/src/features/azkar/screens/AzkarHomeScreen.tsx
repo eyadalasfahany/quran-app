@@ -4,49 +4,49 @@ import { ScrollView, View } from 'react-native';
 
 import { useContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
+import { ContentColumn, WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
+import { storageKeys } from '@/core/storage/mmkv';
+import { useViewMode } from '@/core/storage/useViewMode';
 import { useTheme } from '@/core/theme';
-import { EmptyState, IconButton, Screen } from '@/shared/ui';
+import {
+  ArchTile,
+  ArchTileGrid,
+  EmptyState,
+  IconButton,
+  IndexHero,
+  Screen,
+  SearchPill,
+  V2ListGroup,
+  ViewModeSwitch,
+} from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
+import { AzkarArchPanel } from '../components/AzkarArchPanel';
 import { AzkarHomeSkeleton } from '../components/AzkarHomeSkeleton';
-import { AzkarListCard } from '../components/AzkarListCard';
-import { AzkarScreenHeader } from '../components/AzkarScreenHeader';
 import { AzkarSectionTitle } from '../components/AzkarSectionTitle';
 import { AzkarSessionRow } from '../components/AzkarSessionRow';
-import { AzkarTopicTile } from '../components/AzkarTopicTile';
-import { ContinueAzkarCard, type ContinueAzkarResume } from '../components/ContinueAzkarCard';
+import { categoryUnitProgress } from '../data/arch-state';
 import {
-  completedUnitsIn,
-  periodKey,
-  scopeKeyForCategory,
   useAzkarAvailable,
   useAzkarCategories,
   useAzkarProgressSummaries,
-  useContinueAzkar,
-} from '../data';
+} from '../data/hooks';
+import { useAzkarArchState } from '../data/use-azkar-arch-state';
 import type { AzkarCategoryListItem } from '../data/model';
 import { azkarHref, goBackOr } from '../routes';
 
 const BOOKMARK = { ios: 'bookmark', android: 'bookmark' } as const;
-const SEARCH = { ios: 'magnifyingglass', android: 'search' } as const;
 const BELL = { ios: 'bell', android: 'notifications' } as const;
 const DOWNLOADS = { ios: 'arrow.down.circle', android: 'download' } as const;
+/** Half of the arch's block, eyebrow to button, so it stays in the middle of an iPad's larger arch. */
+const ARCH_CONTENT_HALF = 98;
 const UNAVAILABLE_ICON = { ios: 'book.closed', android: 'book' } as const;
 
-/** Chunks the browse topics into rows of two, as the frame lays them out. */
-function pairs<T>(items: readonly T[]): T[][] {
-  const rows: T[][] = [];
-  for (let index = 0; index < items.length; index += 2) {
-    rows.push(items.slice(index, index + 2));
-  }
-  return rows;
-}
-
 /**
- * Azkar home (screens/, #AzkarHome): the continue card, the session categories with their progress, and
- * the browse topics. Without Azkar content it shows the unavailable state (ADR 0017: no dead ends).
+ * Azkar home (ADR 0149, frame «AzkarHomeV2»): the index arch with the session in progress, this time of day's session or
+ * its check; the search pill; the day's sessions as an arch-numbered list; the browse topics as a grid or a list. Without
+ * Azkar content it shows the unavailable state (ADR 0017: no dead ends).
  */
 export function AzkarHomeScreen() {
   const { t } = useTranslation();
@@ -56,137 +56,149 @@ export function AzkarHomeScreen() {
   const available = useAzkarAvailable();
   const categories = useAzkarCategories(locale);
   const summaries = useAzkarProgressSummaries();
-  const continueAzkar = useContinueAzkar(locale);
+  const archState = useAzkarArchState(locale);
+  const [viewMode, setViewMode] = useViewMode(storageKeys.azkarViewMode);
   const now = new Date();
 
   const sessions = categories.filter((category) => category.kind === 'session');
   const browse = categories.filter((category) => category.kind === 'browse');
 
-  const resume: ContinueAzkarResume | null = continueAzkar && {
-    title: continueAzkar.scope.categoryId
-      ? t(`azkar.categories.${continueAzkar.scope.categoryId}` as never)
-      : continueAzkar.scope.occasion
-        ? t(`azkar.occasions.${continueAzkar.scope.occasion}` as never)
-        : t('azkar.reader.entryTitle'),
-    completed: continueAzkar.completed,
-    total: continueAzkar.scope.total,
-  };
-
-  const openResume = () => {
-    if (!continueAzkar) {
+  const openArch = () => {
+    if (!archState) {
       return;
     }
-    const { categoryId, entryKey } = continueAzkar.scope;
-    if (categoryId) {
-      router.push(azkarHref.read(categoryId));
-    } else if (entryKey) {
-      router.push(azkarHref.entry(entryKey));
+    if (archState.categoryId) {
+      router.push(azkarHref.read(archState.categoryId));
+    } else if (archState.entryKey) {
+      router.push(azkarHref.entry(archState.entryKey));
     }
   };
 
-  const progressOf = (category: AzkarCategoryListItem) => {
-    const completed = completedUnitsIn(summaries, scopeKeyForCategory(category.id), periodKey(category.progressPeriod, now));
-    return { completed: Math.min(completed, category.unitCount), total: category.unitCount };
+  const progressOf = (category: AzkarCategoryListItem) => categoryUnitProgress(category, summaries, now);
+
+  const sessionSubtitle = (category: AzkarCategoryListItem, completed: number, total: number, progressText: string) => {
+    if (total > 0 && completed >= total) {
+      return t('azkar.browse.sessionDone');
+    }
+    if (completed > 0) {
+      return progressText;
+    }
+    return t('azkar.browse.topicCount', { count: category.unitCount, number: formatNumber(category.unitCount, locale) });
   };
 
   const content = (
-    <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8] }}>
-      <ContinueAzkarCard onPress={openResume} resume={resume} />
-      <AzkarSectionTitle title={t('azkar.browse.sessionHeading')} testID="azkar-session-heading" />
-      <AzkarListCard>
+    <>
+      <View style={{ marginTop: theme.space[2] }}>
+        <AzkarSectionTitle title={t('azkar.browse.sessionHeading')} testID="azkar-session-heading" />
+      </View>
+      <V2ListGroup testID="azkar-session-list">
         {sessions.map((category, index) => {
           const { completed, total } = progressOf(category);
+          const progressText = t('azkar.reader.progress', {
+            current: formatNumber(completed, locale),
+            total: formatNumber(total, locale),
+          });
           return (
             <AzkarSessionRow
               completed={total > 0 && completed >= total}
               fraction={total === 0 ? 0 : completed / total}
               key={category.id}
+              number={index + 1}
               onPress={() => router.push(azkarHref.category(category.id))}
-              progressText={t('azkar.reader.progress', {
-                current: formatNumber(completed, locale),
-                total: formatNumber(total, locale),
-              })}
-              separator={index < sessions.length - 1}
+              progressText={progressText}
+              subtitle={sessionSubtitle(category, completed, total, progressText)}
               testID={`azkar-session-${category.id}`}
               title={t(`azkar.sessions.${category.id}` as never)}
             />
           );
         })}
-      </AzkarListCard>
-      <AzkarSectionTitle title={t('azkar.browse.topicsHeading')} testID="azkar-topics-heading" />
-      <View style={{ gap: theme.space[3] }}>
-        {pairs(browse).map((row, rowIndex) => (
-          <View key={rowIndex} style={{ flexDirection: 'row', gap: theme.space[3] }}>
-            {row.map((category) => (
-              <AzkarTopicTile
-                countText={t('azkar.browse.topicCount', {
-                  count: category.unitCount,
-                  number: formatNumber(category.unitCount, locale),
-                })}
-                key={category.id}
-                onPress={() => router.push(azkarHref.category(category.id))}
-                testID={`azkar-topic-${category.id}`}
-                title={t(`azkar.categories.${category.id}` as never)}
-              />
-            ))}
-          </View>
-        ))}
+      </V2ListGroup>
+      <View style={{ marginTop: theme.space[2] }}>
+        <AzkarSectionTitle title={t('azkar.browse.topicsHeading')} testID="azkar-topics-heading" />
       </View>
-    </ScrollView>
+      <ViewModeSwitch mode={viewMode} onChange={setViewMode} testID="azkar-view-switch" />
+      <ArchTileGrid
+        items={browse}
+        keyOf={(category) => category.id}
+        mode={viewMode}
+        renderItem={(category, index) => {
+          const countText = t('azkar.browse.topicCount', {
+            count: category.unitCount,
+            number: formatNumber(category.unitCount, locale),
+          });
+          const title = t(`azkar.categories.${category.id}` as never);
+          return (
+            <ArchTile
+              accessibilityLabel={t('common.a11yPair', { label: title, title: countText })}
+              meta={countText}
+              mode={viewMode}
+              number={index + 1}
+              onPress={() => router.push(azkarHref.category(category.id))}
+              testID={`azkar-topic-${category.id}`}
+              title={title}
+            />
+          );
+        }}
+        testID="azkar-topic-grid"
+      />
+    </>
   );
 
   return (
-    <Screen testID="screen-azkar-home">
-      <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
-          <AzkarScreenHeader
-            onBack={() => goBackOr(azkarHref.homeTab)}
-            title={t('azkar.browse.title')}
-            trailing={
-              available ? (
-                <>
-                  <IconButton
-                    icon={SEARCH}
-                    label={t('ui.search')}
-                    onPress={() => router.push(azkarHref.search)}
-                    testID="azkar-home-search"
-                    variant="raised"
-                  />
-                  <IconButton
-                    icon={BOOKMARK}
-                    label={t('azkar.browse.favourites')}
-                    onPress={() => router.push(azkarHref.favorites)}
-                    testID="azkar-home-favorites"
-                    variant="raised"
-                  />
-                  <IconButton
-                    icon={BELL}
-                    label={t('azkar.reminders.title')}
-                    onPress={() => router.push(azkarHref.reminders())}
-                    testID="azkar-home-reminders"
-                    variant="raised"
-                  />
-                  {/* Always shown when Azkar is available: checking downloadAllowed per recording would scan content.db on every home visit. */}
-                  <IconButton
-                    icon={DOWNLOADS}
-                    label={t('azkar.home.downloads')}
-                    onPress={() => router.push(azkarHref.downloads)}
-                    testID="azkar-home-downloads"
-                    variant="raised"
-                  />
-                </>
-              ) : undefined
-            }
-          />
-          {/* The Discover tour's azkar step (ADR 0053): a count in any session completes it. */}
-          <DiscoverTipCard id="worship.azkar" />
-          {!ready ? <AzkarHomeSkeleton /> : null}
-          {ready && !available ? (
-            <EmptyState body={t('azkar.unavailable.body')} icon={UNAVAILABLE_ICON} testID="azkar-unavailable" title={t('azkar.unavailable.title')} />
-          ) : null}
-          {ready && available ? content : null}
-        </View>
-      </ContentColumn>
+    <Screen testID="screen-azkar-home" topInset={false}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }}>
+        <IndexHero
+          archTop={77}
+          contentHalfHeight={ARCH_CONTENT_HALF}
+          lastRead={archState ? <AzkarArchPanel onPress={openArch} state={archState} /> : undefined}
+          onBack={() => goBackOr(azkarHref.homeTab)}
+          rowMaxWidth={WIDE_COLUMN_MAX_WIDTH}
+          testID="azkar-home-hero"
+          title={t('azkar.browse.title')}
+          trailing={
+            available ? (
+              <>
+                <IconButton
+                  icon={BOOKMARK}
+                  label={t('azkar.browse.favourites')}
+                  onPress={() => router.push(azkarHref.favorites)}
+                  testID="azkar-home-favorites"
+                  variant="raised"
+                />
+                <IconButton
+                  icon={BELL}
+                  label={t('azkar.reminders.title')}
+                  onPress={() => router.push(azkarHref.reminders())}
+                  testID="azkar-home-reminders"
+                  variant="raised"
+                />
+                {/* Always shown when Azkar is available: checking downloadAllowed per recording would scan content.db on every home visit. */}
+                <IconButton
+                  icon={DOWNLOADS}
+                  label={t('azkar.home.downloads')}
+                  onPress={() => router.push(azkarHref.downloads)}
+                  testID="azkar-home-downloads"
+                  variant="raised"
+                />
+              </>
+            ) : undefined
+          }
+        />
+        <ContentColumn gutter={theme.size.gutterHome} maxWidth={WIDE_COLUMN_MAX_WIDTH}>
+          <View style={{ gap: theme.space[3] }}>
+            {available ? (
+              <SearchPill label={t('azkar.search.placeholder')} onPress={() => router.push(azkarHref.search)} testID="azkar-home-search" />
+            ) : null}
+            {/* The Discover tour's azkar step (ADR 0053): a count in any session completes it. */}
+            <DiscoverTipCard id="worship.azkar" />
+            {!ready ? <AzkarHomeSkeleton /> : null}
+            {ready && !available ? (
+              <EmptyState body={t('azkar.unavailable.body')} icon={UNAVAILABLE_ICON} testID="azkar-unavailable" title={t('azkar.unavailable.title')} />
+            ) : null}
+            {ready && available ? content : null}
+          </View>
+        </ContentColumn>
+      </ScrollView>
     </Screen>
   );
 }

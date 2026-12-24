@@ -1659,6 +1659,7 @@
     },
     "browse": {
       "startEyebrow": "It is time for",
+      "sessionDone": "Completed",
       "doneEyebrow": "Completed",
       "title": "Azkar",
       "back": "Back",

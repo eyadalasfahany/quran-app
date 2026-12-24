@@ -14,7 +14,7 @@ export function DuasHomeSkeleton({ testID = 'duas-home-skeleton' }: { testID?: s
 
   return (
     <SkeletonGroup testID={testID} style={{ gap: theme.space[5] }}>
-      <SkeletonBlock height={160} radius={theme.radius.hero} tone="onBrand" width="100%" />
+      <SkeletonBlock height={78} radius={theme.radius.card} tone="onBrand" width="100%" />
       <SkeletonBlock height={20} width="30%" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space[3] }}>
         {Array.from({ length: TILES }, (_, index) => (

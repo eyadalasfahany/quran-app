@@ -6,15 +6,16 @@ import { useTheme } from '@/core/theme';
 import { Icon, type IconName } from './Icon';
 import { UiText } from './UiText';
 import { V2ProgressBar } from './V2ProgressBar';
+import { V2Ring } from './V2Ring';
 import { V2PillButton } from './V2PillButton';
 
 const PROGRESS_WIDTH = 130;
-const DONE_DISC = 44;
+const DONE_RING = 56;
 const CHECK: IconName = { ios: 'checkmark', android: 'check' };
 
 /**
  * The centred block inside an index arch (frame «IndexV2»): an optional cover, a caption (the eyebrow), the title in
- * Amiri, short notes, a thin gold progress bar and one action pill. `done` draws a gold check above the title.
+ * Amiri, short notes, a thin gold progress bar and one action pill. `done` draws a full gold ring with a check under the notes.
  * `titleIsHeader` marks the title as a screen heading.
  */
 export function ArchPanel({
@@ -56,22 +57,6 @@ export function ArchPanel({
           {eyebrow}
         </UiText>
       ) : null}
-      {done ? (
-        <View
-          style={{
-            alignItems: 'center',
-            borderColor: colors.gold,
-            borderRadius: DONE_DISC / 2,
-            borderWidth: theme.stroke.hairline,
-            height: DONE_DISC,
-            justifyContent: 'center',
-            width: DONE_DISC,
-          }}
-          testID={`${testID}-done`}
-        >
-          <Icon color={colors.goldInk} name={CHECK} size={20} />
-        </View>
-      ) : null}
       <UiText
         accessibilityRole={titleIsHeader ? 'header' : undefined}
         adjustsFontSizeToFit
@@ -88,6 +73,13 @@ export function ArchPanel({
           {note}
         </UiText>
       ))}
+      {done ? (
+        <View style={{ marginTop: 8 }}>
+          <V2Ring fill={colors.gold} progress={1} size={DONE_RING} stroke={3} testID={`${testID}-done`}>
+            <Icon color={colors.goldInk} name={CHECK} size={22} />
+          </V2Ring>
+        </View>
+      ) : null}
       {progress !== undefined ? (
         <View style={{ marginBottom: 10, marginTop: 4, width: PROGRESS_WIDTH }}>
           <V2ProgressBar height={3} progress={progress} testID={`${testID}-progress`} />

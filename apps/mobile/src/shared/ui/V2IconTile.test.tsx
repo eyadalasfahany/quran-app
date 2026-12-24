@@ -92,4 +92,12 @@ describe('V2IconTile', () => {
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('V2IconTile.tsx')).toEqual([]);
   });
+
+  it('is translucent on a green card', async () => {
+    const view = await renderUi(<V2IconTile icon={{ ios: 'pencil', android: 'edit' }} onBrand />);
+    const style = flatStyle(view.getByTestId('v2-icon-tile', { includeHiddenElements: true }).props.style);
+
+    expect(style.backgroundImage).toBeUndefined();
+    expect(style.backgroundColor).toContain('0.14');
+  });
 });

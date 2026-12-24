@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { useTheme } from '@/core/theme';
+import { withAlpha } from '@/core/theme/with-alpha';
 
 import { Icon, type IconName } from './Icon';
 
@@ -25,10 +26,13 @@ const SIZES = {
 export function V2IconTile({
   icon,
   size = 44,
+  onBrand = false,
   testID = 'v2-icon-tile',
 }: {
   icon: TileIcon;
   size?: keyof typeof SIZES;
+  /** On a green card: a translucent tile, since the tile's own gradient is the card's. */
+  onBrand?: boolean;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -42,7 +46,9 @@ export function V2IconTile({
       importantForAccessibility="no-hide-descendants"
       style={{
         alignItems: 'center',
-        backgroundImage: `linear-gradient(143deg, ${colors.iconTileStart} 0%, ${colors.iconTileEnd} 71%)`,
+        ...(onBrand
+          ? { backgroundColor: withAlpha(colors.heroInk, 0.14) }
+          : { backgroundImage: `linear-gradient(143deg, ${colors.iconTileStart} 0%, ${colors.iconTileEnd} 71%)` }),
         borderRadius: radius,
         height: size,
         justifyContent: 'center',
@@ -52,9 +58,9 @@ export function V2IconTile({
     >
       {'xml' in icon ? (
         // Both sides at the icon size: the svg meets the box and keeps its own aspect ratio, centred.
-        <SvgXml color={colors.iconTileInk} height={dims.icon} width={dims.icon} xml={icon.xml} />
+        <SvgXml color={onBrand ? colors.heroAccent : colors.iconTileInk} height={dims.icon} width={dims.icon} xml={icon.xml} />
       ) : (
-        <Icon color={colors.iconTileInk} name={icon} size={dims.icon} />
+        <Icon color={onBrand ? colors.heroAccent : colors.iconTileInk} name={icon} size={dims.icon} />
       )}
     </View>
   );

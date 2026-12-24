@@ -22,6 +22,11 @@ jest.mock('@/core/db/content/open', () => ({
   useContentDb: () => ({ error: null, ready: mockReady.value }),
 }));
 
+jest.mock('@/features/salah/hooks', () => ({
+  usePrayerLocation: () => ({ coords: null }),
+  useTodayTimes: () => null,
+}));
+
 jest.mock('../data/hooks', () => ({
   useAzkarAvailable: jest.fn(),
   useAzkarCategories: jest.fn(),
@@ -39,7 +44,7 @@ const categories = [
   { id: 'fasting', kind: 'browse', position: 3, occasion: null, progressPeriod: 'session', unitCount: 2 },
 ] as never;
 
-const HEADER_ACTION_IDS = ['azkar-home-search', 'azkar-home-favorites', 'azkar-home-reminders', 'azkar-home-downloads'];
+const HEADER_ACTION_IDS = ['azkar-home-favorites', 'azkar-home-reminders', 'azkar-home-downloads'];
 
 /** The header action test IDs in tree order (the order the row lays them out, mirrored in RTL). */
 function headerActionIds() {
@@ -79,7 +84,7 @@ describe('AzkarHomeScreen', () => {
 
     expect(screen.getByRole('header', { name: 'الأذكار غير متاحة بعد' })).toBeOnTheScreen();
     expect(screen.queryByTestId('azkar-session-heading')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'بحث' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'ابحث في الأذكار' })).toBeNull();
   });
 
   it('lists the session categories with their progress and the browse topics with counts', async () => {
@@ -90,6 +95,7 @@ describe('AzkarHomeScreen', () => {
 
     expect(screen.getByRole('header', { name: 'أذكار اليوم' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'الصباح، ١٢ من ٢٤' })).toBeOnTheScreen();
+    expect(screen.getByTestId('azkar-view-switch')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'المساء، ٠ من ٦' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'المواضيع' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'السفر، ٥ أذكار' })).toBeOnTheScreen();
@@ -105,7 +111,14 @@ describe('AzkarHomeScreen', () => {
     expect(screen.getByRole('button', { name: 'المساء، ٦ من ٦، مكتمل' })).toBeOnTheScreen();
   });
 
-  it('shows the continue card for the scope in progress and opens its reader', async () => {
+  it('offers to start this time of day when nothing is in progress', async () => {
+    await renderUi(<AzkarHomeScreen />);
+
+    expect(screen.getByTestId('azkar-continue-card')).toBeOnTheScreen();
+    expect(screen.getByText('حان وقتها')).toBeOnTheScreen();
+  });
+
+  it('shows the arch for the scope in progress and opens its reader', async () => {
     mocked.useContinueAzkar.mockReturnValue({
       completed: 12,
       scope: {
@@ -119,7 +132,8 @@ describe('AzkarHomeScreen', () => {
     });
     await renderUi(<AzkarHomeScreen />);
 
-    await press(screen.getByRole('button', { name: 'تابع، أذكار الصباح، ١٢ من ٢٤' }));
+    expect(screen.getByText('تابع')).toBeOnTheScreen();
+    await press(screen.getByRole('button', { name: 'متابعة، أذكار الصباح، ١٢ من ٢٤' }));
     expect(router.push).toHaveBeenLastCalledWith('/azkar/read/morning');
   });
 
@@ -135,7 +149,7 @@ describe('AzkarHomeScreen', () => {
     await press(screen.getByRole('button', { name: 'المفضلة' }));
     expect(router.push).toHaveBeenLastCalledWith('/azkar/favorites');
 
-    await press(screen.getByRole('button', { name: 'بحث' }));
+    await press(screen.getByRole('button', { name: 'ابحث في الأذكار' }));
     expect(router.push).toHaveBeenLastCalledWith('/azkar/search');
   });
 
@@ -146,7 +160,7 @@ describe('AzkarHomeScreen', () => {
     expect(router.push).toHaveBeenLastCalledWith('/azkar/downloads');
   });
 
-  it('orders the header actions search, favourites, reminders so the row reads bell, bookmark, search from the start in RTL', async () => {
+  it('orders the header actions favourites, reminders, downloads in RTL', async () => {
     await renderUi(<AzkarHomeScreen />);
 
     // A row mirrors with the direction: in RTL the first action sits at the right edge, so the frame's
@@ -154,7 +168,7 @@ describe('AzkarHomeScreen', () => {
     expect(headerActionIds()).toEqual(HEADER_ACTION_IDS);
   });
 
-  it('keeps the same header action order in English, where the row reads search, bookmark, bell from the start', async () => {
+  it('keeps the same header action order in English', async () => {
     await renderUi(<AzkarHomeScreen />, { locale: 'en' });
 
     expect(headerActionIds()).toEqual(HEADER_ACTION_IDS);

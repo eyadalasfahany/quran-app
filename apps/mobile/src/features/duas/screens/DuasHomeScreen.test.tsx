@@ -5,7 +5,8 @@ import { renderUi } from '../../../../jest/render-ui';
 import * as duasHooks from '../data/hooks';
 import type { DuaCategory } from '../data/model';
 import type { DuaTopic } from '../data/topics';
-import { DUAS_HOME_EXPANDED_WIDTH, DuasHomeScreen } from './DuasHomeScreen';
+import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
+import { DuasHomeScreen } from './DuasHomeScreen';
 
 const mockedDuasHooks = duasHooks as jest.Mocked<typeof duasHooks>;
 const mockReady = { value: true };
@@ -69,13 +70,13 @@ function topic(id: string, count: number): DuaTopic {
 /** Ten tiles in all: the Quran, a book, and eight HadeethEnc groups. */
 const TEN_CATEGORIES: DuaCategory[] = [QURAN, BOOK, ...Array.from({ length: 8 }, (_, index) => group(index + 1))];
 
-/** The tile route ids in tree order, read from the grid's test IDs. */
+/** The tile route ids in tree order, read from the tiles' test IDs (the quran row and the grid's tiles). */
 function tileIds(): string[] {
   return screen
     .getAllByRole('button')
     .map((element) => element.props.testID as string | undefined)
     .filter((id): id is string => id !== undefined && id.startsWith('duas-categories-tile-'))
-    .map((id) => id.replace('duas-categories-tile-', ''));
+    .map((id) => id.replace('duas-categories-tile-', '').replace(/-body$/, ''));
 }
 
 describe('DuasHomeScreen', () => {
@@ -88,23 +89,15 @@ describe('DuasHomeScreen', () => {
     mockedDuasHooks.useDuaTopics.mockReturnValue([]);
   });
 
-  it('shows the header with the title, the mine card, search and favourites', async () => {
+  it('shows the arch with the title as its heading and the note, the search pill, the mine card and favourites', async () => {
     mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN]);
     await renderUi(<DuasHomeScreen />);
 
     expect(screen.getByRole('header', { name: 'الأدعية' })).toBeOnTheScreen();
+    expect(screen.getByText('من القرآن والسنّة، وما تكتبه أنت')).toBeOnTheScreen();
+    expect(screen.getByTestId('duas-home-search')).toHaveTextContent('ابحث في الأدعية');
     expect(screen.getByTestId('duas-mine-card')).toBeOnTheScreen();
-    expect(screen.getByTestId('duas-home-search')).toBeOnTheScreen();
     expect(screen.getByTestId('duas-home-favorites')).toBeOnTheScreen();
-  });
-
-  it('shows the search button before the favourites button in the header', async () => {
-    mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN]);
-    await renderUi(<DuasHomeScreen />);
-
-    expect(screen.getByTestId('duas-home-search')).toHaveProp('accessibilityLabel', 'بحث');
-    const order = screen.getAllByRole('button').map((button) => button.props.testID);
-    expect(order.indexOf('duas-home-search')).toBeLessThan(order.indexOf('duas-home-favorites'));
   });
 
   it('draws no bell and no downloads control in the header', async () => {
@@ -114,7 +107,7 @@ describe('DuasHomeScreen', () => {
     expect(screen.queryByRole('button', { name: /تذكير|التنزيلات|تنزيل/ })).toBeNull();
   });
 
-  it('opens Duas search from the search button', async () => {
+  it('opens Duas search from the search pill', async () => {
     mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN]);
     await renderUi(<DuasHomeScreen />);
 
@@ -134,24 +127,24 @@ describe('DuasHomeScreen', () => {
   });
 
   describe('loading', () => {
-    it('shows the skeleton while the content database opens, with no grid and no mine card', async () => {
+    it('shows the skeleton while the content database opens, with no groups and no mine card', async () => {
       mockReady.value = false;
       mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN]);
       await renderUi(<DuasHomeScreen />);
 
       expect(screen.getByTestId('duas-home-skeleton')).toBeOnTheScreen();
-      expect(screen.queryByTestId('duas-categories')).toBeNull();
+      expect(screen.queryByTestId('duas-quran-group')).toBeNull();
       expect(screen.queryByTestId('duas-mine-card')).toBeNull();
     });
   });
 
   describe('unavailable', () => {
-    it('shows the unavailable state with no grid, no mine card and no search or favourites', async () => {
+    it('shows the unavailable state with no groups, no mine card and no favourites', async () => {
       await renderUi(<DuasHomeScreen />);
 
       expect(screen.getByRole('header', { name: 'الأدعية غير متاحة بعد' })).toBeOnTheScreen();
       expect(screen.getByText('يتوفر المحتوى عند اكتمال إذن النشر')).toBeOnTheScreen();
-      expect(screen.queryByTestId('duas-categories')).toBeNull();
+      expect(screen.queryByTestId('duas-quran-group')).toBeNull();
       expect(screen.queryByTestId('duas-mine-card')).toBeNull();
       expect(screen.queryByTestId('duas-home-search')).toBeNull();
       expect(screen.queryByTestId('duas-home-favorites')).toBeNull();
@@ -165,14 +158,48 @@ describe('DuasHomeScreen', () => {
     });
   });
 
-  describe('tiles', () => {
-    it('shows the categories heading and one Azkar tile per category, with the count only', async () => {
-      mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN, group(1)]);
+  describe('groups', () => {
+    it('shows the Quranic row under its heading, with its title and count', async () => {
+      mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN]);
       await renderUi(<DuasHomeScreen />);
 
-      expect(screen.getByTestId('duas-categories-heading')).toHaveTextContent('التصنيفات');
-      expect(screen.getByRole('button', { name: 'من القرآن الكريم، ٢٨ دعاءً' })).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'FIXTURE group 1، دعاء واحد' })).toBeOnTheScreen();
+      expect(screen.getByTestId('duas-quran-heading')).toHaveTextContent('القرآن الكريم');
+      expect(screen.getByRole('button', { name: 'الأدعية القرآنية، ٢٨ دعاءً' })).toBeOnTheScreen();
+    });
+
+    it('opens the Quranic category from its row', async () => {
+      mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN]);
+      await renderUi(<DuasHomeScreen />);
+
+      await fireEvent.press(screen.getByRole('button', { name: 'الأدعية القرآنية، ٢٨ دعاءً' }));
+      expect(router.push).toHaveBeenCalledWith('/duas/category/quran');
+    });
+
+    it('draws a book rail under the hadith books heading, one button per book with its name and count', async () => {
+      mockedDuasHooks.useDuaCategories.mockReturnValue([BOOK]);
+      await renderUi(<DuasHomeScreen />);
+
+      expect(screen.getByTestId('duas-hadith-books-heading')).toHaveTextContent('كتب الحديث');
+      expect(screen.getByTestId('duas-book-rail')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'FIXTURE book، ٣ أدعية' })).toBeOnTheScreen();
+    });
+
+    it('opens a hadith book from its cover button, by its category route id', async () => {
+      mockedDuasHooks.useDuaCategories.mockReturnValue([BOOK]);
+      await renderUi(<DuasHomeScreen />);
+
+      await fireEvent.press(screen.getByRole('button', { name: 'FIXTURE book، ٣ أدعية' }));
+      expect(router.push).toHaveBeenCalledWith('/duas/category/hadithbook%3Amuslim%3A48');
+    });
+
+    it('draws the topics heading, the switch and the topic tiles, with the HadeethEnc groups before the topics', async () => {
+      mockedDuasHooks.useDuaCategories.mockReturnValue([group(1)]);
+      mockedDuasHooks.useDuaTopics.mockReturnValue([topic('prayer', 2)]);
+      await renderUi(<DuasHomeScreen />);
+
+      expect(screen.getByTestId('duas-topics-heading')).toHaveTextContent('المواضيع');
+      expect(screen.getByTestId('duas-view-switch')).toBeOnTheScreen();
+      expect(tileIds()).toEqual(['hadeethenc:1', 'topic:prayer']);
     });
 
     it('lists the Quranic duas, then the hadith books, the HadeethEnc groups, then the topics', async () => {
@@ -180,7 +207,17 @@ describe('DuasHomeScreen', () => {
       mockedDuasHooks.useDuaTopics.mockReturnValue([topic('prayer', 2)]);
       await renderUi(<DuasHomeScreen />);
 
-      expect(tileIds()).toEqual(['quran', 'hadithbook:muslim:48', 'hadeethenc:1', 'topic:prayer']);
+      expect(tileIds()).toEqual(['quran', 'hadeethenc:1', 'topic:prayer']);
+      expect(screen.getByTestId('duas-book-rail-hadithbook:muslim:48')).toBeOnTheScreen();
+    });
+
+    it('shows no heading for an empty group', async () => {
+      mockedDuasHooks.useDuaTopics.mockReturnValue([topic('prayer', 2)]);
+      await renderUi(<DuasHomeScreen />);
+
+      expect(screen.queryByTestId('duas-quran-heading')).toBeNull();
+      expect(screen.queryByTestId('duas-hadith-books-heading')).toBeNull();
+      expect(screen.getByTestId('duas-topics-heading')).toBeOnTheScreen();
     });
 
     it('shows a topic with its name from the Azkar topic list and its count', async () => {
@@ -190,22 +227,14 @@ describe('DuasHomeScreen', () => {
       expect(screen.getByRole('button', { name: 'الصلاة، دعاءان' })).toBeOnTheScreen();
     });
 
-    it('shows every tile by default, with no expand toggle', async () => {
+    it('shows every topic tile by default, with no expand toggle', async () => {
       mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES);
       mockedDuasHooks.useDuaTopics.mockReturnValue([topic('prayer', 2), topic('fasting', 1)]);
       await renderUi(<DuasHomeScreen />);
 
-      expect(tileIds()).toHaveLength(TEN_CATEGORIES.length + 2);
-      expect(screen.queryByTestId('duas-categories-toggle')).toBeNull();
+      // The book sits in the rail, not in the grid: the Quranic row, the eight groups and two topics.
+      expect(tileIds()).toHaveLength(TEN_CATEGORIES.length - 1 + 2);
       expect(screen.queryByRole('button', { name: /عرض الكل|عرض أقل/ })).toBeNull();
-    });
-
-    it('opens a category on its tile press', async () => {
-      mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN]);
-      await renderUi(<DuasHomeScreen />);
-
-      await fireEvent.press(screen.getByRole('button', { name: 'من القرآن الكريم، ٢٨ دعاءً' }));
-      expect(router.push).toHaveBeenCalledWith('/duas/category/quran');
     });
 
     it('opens a topic on its tile press, by its topic route id', async () => {
@@ -216,7 +245,7 @@ describe('DuasHomeScreen', () => {
       expect(router.push).toHaveBeenCalledWith('/duas/category/topic%3Aprayer');
     });
 
-    it('shows the hadith book tile with its fallback name when the book has no Arabic title', async () => {
+    it('shows the hadith book with its fallback name when the book has no Arabic title', async () => {
       mockedDuasHooks.useDuaCategories.mockReturnValue([{ ...BOOK, title: null }]);
       await renderUi(<DuasHomeScreen />);
 
@@ -231,29 +260,27 @@ describe('DuasHomeScreen', () => {
       expect(screen.queryByTestId('duas-source-credit')).toBeNull();
     });
 
-    it('renders the names and the count lines in English', async () => {
-      mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES);
+    it('renders the names and the headings in English', async () => {
+      mockedDuasHooks.useDuaCategories.mockReturnValue([QURAN, BOOK]);
+      mockedDuasHooks.useDuaTopics.mockReturnValue([topic('prayer', 2)]);
       await renderUi(<DuasHomeScreen />, { locale: 'en' });
 
-      expect(screen.getByRole('button', { name: 'From the Quran, 28 duas' })).toBeOnTheScreen();
-      expect(screen.getByTestId('duas-categories-heading')).toHaveTextContent('Categories');
+      expect(screen.getByTestId('duas-quran-heading')).toHaveTextContent('The Quran');
+      expect(screen.getByTestId('duas-hadith-books-heading')).toHaveTextContent('Hadith books');
+      expect(screen.getByTestId('duas-topics-heading')).toHaveTextContent('Topics');
+      expect(screen.getByRole('button', { name: 'Quranic duas, 28 duas' })).toBeOnTheScreen();
     });
   });
 
   describe('windows', () => {
-    it('keeps the content in the compact column, with no maximum width', async () => {
-      await renderUi(<DuasHomeScreen />);
-
-      expect(screen.getByTestId('duas-home-column')).not.toHaveStyle({ maxWidth: DUAS_HOME_EXPANDED_WIDTH });
-    });
-
-    it('limits the content to the 640 pt column in the expanded window, and keeps every tile', async () => {
-      mockWindowClass.value = 'expanded';
+    it.each(['compact', 'medium', 'expanded'] as const)('uses the 960 pt column in the %s window, and keeps every tile', async (windowClass) => {
+      mockWindowClass.value = windowClass;
       mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES.slice(0, 4));
       await renderUi(<DuasHomeScreen />);
 
-      expect(screen.getByTestId('duas-home-column')).toHaveStyle({ maxWidth: DUAS_HOME_EXPANDED_WIDTH });
-      expect(tileIds()).toHaveLength(4);
+      expect(screen.getByTestId('duas-home-column')).toHaveStyle({ maxWidth: WIDE_COLUMN_MAX_WIDTH });
+      expect(tileIds()).toEqual(['quran', 'hadeethenc:1', 'hadeethenc:2']);
+      expect(screen.getByTestId('duas-book-rail')).toBeOnTheScreen();
     });
   });
 });
