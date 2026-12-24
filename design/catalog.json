@@ -702,8 +702,8 @@
   {
    "id": "AzkarCategoryV2",
    "stack": "redesign-v2",
-   "caption": "Azkar session v2 · its list (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Azkar session v2 · its list (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -738,8 +738,8 @@
   {
    "id": "AzkarCompleteV2",
    "stack": "redesign-v2",
-   "caption": "Azkar reader v2 · the session is complete (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Azkar reader v2 · the session is complete (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -774,8 +774,8 @@
   {
    "id": "AzkarHomeV2",
    "stack": "redesign-v2",
-   "caption": "Azkar home v2 · a session in progress (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -811,8 +811,8 @@
   {
    "id": "AzkarHomeV2Done",
    "stack": "redesign-v2",
-   "caption": "Azkar home v2 · this session is done (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -847,8 +847,8 @@
   {
    "id": "AzkarHomeV2Start",
    "stack": "redesign-v2",
-   "caption": "Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -868,12 +868,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2Start",
-     "untranslated": 3
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2Start",
-     "untranslated": 3
+     "untranslated": 2
     }
    },
    "frames": [
@@ -883,8 +883,8 @@
   {
    "id": "AzkarReaderV2",
    "stack": "redesign-v2",
-   "caption": "Azkar reader v2 · the gold ring counter (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -920,8 +920,8 @@
   {
    "id": "AzkarReaderV2Done",
    "stack": "redesign-v2",
-   "caption": "Azkar reader v2 · this dhikr is done (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1101,8 +1101,8 @@
   {
    "id": "DuaDetailV2",
    "stack": "redesign-v2",
-   "caption": "Dua v2 (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Dua v2 (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1138,8 +1138,8 @@
   {
    "id": "DuaHadithDetailV2",
    "stack": "redesign-v2",
-   "caption": "Dua from hadith v2 · meaning and benefits (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Dua from hadith v2 · meaning and benefits (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1174,8 +1174,8 @@
   {
    "id": "DuaQuranDetailV2",
    "stack": "redesign-v2",
-   "caption": "Quranic dua v2 (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Quranic dua v2 (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1210,8 +1210,8 @@
   {
    "id": "DuasCategoryV2",
    "stack": "redesign-v2",
-   "caption": "Dua topic v2 · its list (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Dua topic v2 · its list (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1246,8 +1246,8 @@
   {
    "id": "DuasHomeV2",
    "stack": "redesign-v2",
-   "caption": "Duas home v2 · three groups (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Duas home v2 · three groups (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1267,12 +1267,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "DuasHomeV2",
-     "untranslated": 3
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "DuasHomeV2Dark",
-     "untranslated": 3
+     "untranslated": 0
     }
    },
    "frames": [
@@ -1463,8 +1463,8 @@
   {
    "id": "HadithBooksV2",
    "stack": "redesign-v2",
-   "caption": "Hadith collection v2 · the book in the arch, its books (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Hadith collection v2 · the book in the arch, its books (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1500,8 +1500,8 @@
   {
    "id": "HadithChaptersV2",
    "stack": "redesign-v2",
-   "caption": "Hadith chapters v2 (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Hadith chapters v2 (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1521,12 +1521,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithChaptersV2",
-     "untranslated": 7
+     "untranslated": 6
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithChaptersV2Dark",
-     "untranslated": 7
+     "untranslated": 6
     }
    },
    "frames": [
@@ -1537,8 +1537,8 @@
   {
    "id": "HadithHomeV2",
    "stack": "redesign-v2",
-   "caption": "Hadith index v2 · the last-read book in the arch (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1558,12 +1558,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithHomeV2",
-     "untranslated": 4
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithHomeV2Dark",
-     "untranslated": 4
+     "untranslated": 3
     }
    },
    "frames": [
@@ -1574,8 +1574,8 @@
   {
    "id": "HadithHomeV2New",
    "stack": "redesign-v2",
-   "caption": "Hadith index v2 · nothing read yet (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Hadith index v2 · nothing read yet (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1595,12 +1595,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithHomeV2New",
-     "untranslated": 4
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithHomeV2New",
-     "untranslated": 4
+     "untranslated": 3
     }
    },
    "frames": [
@@ -1610,8 +1610,8 @@
   {
    "id": "HadithListV2",
    "stack": "redesign-v2",
-   "caption": "Hadith list of a chapter v2 (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1646,8 +1646,8 @@
   {
    "id": "HadithReaderV2",
    "stack": "redesign-v2",
-   "caption": "Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",

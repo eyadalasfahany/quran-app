@@ -1,7 +1,7 @@
 # Plan: Azkar, Duas and Hadith in the v2 look (index and inside pages)
 
-Date: 24 Dec 2026 · Status: **index and Hadith frames drawn, awaiting approval; nothing built** · Rests on ADR 0116 (redesign v2), ADR 0087 (design flow),
-ADR 0031, 0055, 0091, 0092, 0105 (content rules) · ADR to write with step 1: the next free number (0149 today).
+Date: 24 Dec 2026 · Status: **all frames approved (24 Dec 2026); building on `redesign/azkar-duas-hadith`** · Rests on ADR 0116 (redesign v2), ADR 0087 (design flow),
+ADR 0031, 0055, 0091, 0092, 0105 (content rules) · decision record: ADR 0149.
 
 Developer, 24 Dec 2026: redesign the Duas and Azkar index pages, and the inside pages, in the new look and feel.
 
@@ -57,7 +57,7 @@ to shared parts, not by copying them.
   It goes back to Amiri, already in the app, at 27 over 56 (preview 21 over 42), larger and more open than before 8 Nov. See D5.
 
 ### Inside pages
-Drawn 24 Dec 2026, awaiting approval: `AzkarCategoryV2`, `AzkarReaderV2` (+ `Done`, `Dark`), `AzkarCompleteV2`, `DuasCategoryV2`,
+Approved 24 Dec 2026: `AzkarCategoryV2`, `AzkarReaderV2` (+ `Done`, `Dark`), `AzkarCompleteV2`, `DuasCategoryV2`,
 `DuaDetailV2` (+ `Dark`), `DuaQuranDetailV2`, `DuaHadithDetailV2`. Dhikr and dua text stays Amiri, larger: 27 over 56 (today 24
 over 48). Finishing a session shows the arch. Today's actions all stay, inside the text card. «فتح في المصحف» moves from the bottom
 bar to under the ayah's reference. My duas use the `DuaDetailV2` layout.
@@ -70,6 +70,10 @@ bar to under the ayah's reference. My duas use the `DuaDetailV2` layout.
   then «السابق / التالي» as in `NamePager`.
 - **Supporting screens:** favourites, search, downloads, reminders, details sheet, player, my duas and its editor take the same
   header, cards, fields and buttons. No new layout.
+
+### iPad, foldables and tablets (developer, 24 Dec 2026: «keep in mind iPad»)
+By window class only (ADR 0149 item 7): the card grids go 2, 3, then 4 columns, «قائمة» goes to 2 columns in the expanded window,
+long-title lists and readers keep the 720 pt column, and the arch grows with its text kept in its middle.
 
 ## 3. What does not change
 
@@ -88,11 +92,10 @@ native change expected, so it ships over the air (confirm with the fingerprint c
 
 ## 5. Steps
 
-- [ ] **1. Index and Hadith frames** (drawn 24 Dec 2026, awaiting approval), in `screens/frames/redesign-v2/`: `AzkarHomeV2` (+ `Start`,
+- [x] **1. Index and Hadith frames** (approved 24 Dec 2026), in `screens/frames/redesign-v2/`: `AzkarHomeV2` (+ `Start`,
   `Done`, `Dark`), `DuasHomeV2`, `HadithHomeV2` (+ `New`), `HadithBooksV2`, `HadithChaptersV2`, `HadithReaderV2` (each
   + `Dark`), `HadithListV2`. Expanded layouts are only the derived drafts in `design/`. ADR with the decisions in §6 on approval.
-- [ ] **2. Inside frames** (approval): `AzkarCategoryV2`, `AzkarReaderV2`, `AzkarReaderV2Long`, `AzkarReaderV2Done`,
-  `DuasCategoryV2`, `DuaDetailV2` (Quran), `DuaDetailV2Sourced`, `MyDuasV2`, and dark for the category and both readers.
+- [x] **2. Inside frames** (approved 24 Dec 2026): the ten listed under «Inside pages» in §2.
 - [ ] **3. Shared parts:** the move and props in §4, with tests. No visible change.
 - [ ] **4. Azkar home, Duas home, Hadith index, collection and chapters**, with loading, unavailable, English, large text.
 - [ ] **5. Category and list screens.**
@@ -118,12 +121,12 @@ D1 to D4: **accepted as recommended** (developer, 24 Dec 2026).
 
 | # | Open | Recommendation |
 |---|---|---|
-| D5 | Hadith font | **Decided (developer, 24 Dec 2026): no new font; use one the app has.** Amiri, replacing the 8 Nov 2026 choice of IBM Plex. It is bundled, so no store build. Asked again the same day for an option other than Amiri, still with no new font and no larger app: IBM Plex, larger and more open (26 over 58), is in the review page beside it. **Final pick pending** |
+| D5 | Hadith font | **Decided (developer, 24 Dec 2026): no new font; use one the app has.** Amiri, replacing the 8 Nov 2026 choice of IBM Plex. It is bundled, so no store build. Asked again the same day for an option other than Amiri, still with no new font and no larger app: IBM Plex, larger and more open (26 over 58), is in the review page beside it. **Final: Amiri** (approved with the frames, 24 Dec 2026) |
 | D6 | Same font for dhikr and dua text | Already Amiri; no change. Quran text keeps its own font |
 
 ## 7. Risks
 
-- **Long text under a tall scene:** the full arch is for the two index pages only. `AzkarReaderV2Long` is drawn to prove it.
+- **Long text under a tall scene:** the full arch is for the two index pages only. the readers use the short band.
 - **The scene costs height (checked 24 Dec 2026, by `indexSceneHeight`'s maths, not on a device).** Content starts at 52% of the
   window on an iPhone 17, 67% on a 667 pt phone, 70% on a 640 pt phone, and 111 to 124% on a phone in landscape: off the
   screen until the reader scrolls. **Accepted (developer, 24 Dec 2026): the arch stays on every window and may push the list down.**

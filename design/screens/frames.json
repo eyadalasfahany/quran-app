@@ -617,262 +617,262 @@
     {
       "id": "AzkarHomeV2",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · a session in progress (بانتظار الموافقة)",
+      "caption": "Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2.html",
-      "bytes": 8737
+      "bytes": 8739
     },
     {
       "id": "AzkarHomeV2Dark",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · dark (بانتظار الموافقة)",
+      "caption": "Azkar home v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Dark.html",
-      "bytes": 8727
+      "bytes": 8729
     },
     {
       "id": "AzkarHomeV2Start",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة)",
+      "caption": "Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Start.html",
-      "bytes": 8504
+      "bytes": 8506
     },
     {
       "id": "AzkarHomeV2Done",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · this session is done (بانتظار الموافقة)",
+      "caption": "Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Done.html",
-      "bytes": 9601
+      "bytes": 9603
     },
     {
       "id": "DuasHomeV2",
       "stack": "redesign-v2",
-      "caption": "Duas home v2 · three groups (بانتظار الموافقة)",
+      "caption": "Duas home v2 · three groups (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DuasHomeV2.html",
-      "bytes": 9875
+      "bytes": 9877
     },
     {
       "id": "DuasHomeV2Dark",
       "stack": "redesign-v2",
-      "caption": "Duas home v2 · dark (بانتظار الموافقة)",
+      "caption": "Duas home v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DuasHomeV2Dark.html",
-      "bytes": 9874
+      "bytes": 9876
     },
     {
       "id": "HadithHomeV2",
       "stack": "redesign-v2",
-      "caption": "Hadith index v2 · the last-read book in the arch (بانتظار الموافقة)",
+      "caption": "Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithHomeV2.html",
-      "bytes": 8336
+      "bytes": 8338
     },
     {
       "id": "HadithHomeV2Dark",
       "stack": "redesign-v2",
-      "caption": "Hadith index v2 · dark (بانتظار الموافقة)",
+      "caption": "Hadith index v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithHomeV2Dark.html",
-      "bytes": 8317
+      "bytes": 8319
     },
     {
       "id": "HadithHomeV2New",
       "stack": "redesign-v2",
-      "caption": "Hadith index v2 · nothing read yet (بانتظار الموافقة)",
+      "caption": "Hadith index v2 · nothing read yet (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithHomeV2New.html",
-      "bytes": 10083
+      "bytes": 10085
     },
     {
       "id": "HadithBooksV2",
       "stack": "redesign-v2",
-      "caption": "Hadith collection v2 · the book in the arch, its books (بانتظار الموافقة)",
+      "caption": "Hadith collection v2 · the book in the arch, its books (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithBooksV2.html",
-      "bytes": 3775
+      "bytes": 3777
     },
     {
       "id": "HadithBooksV2Dark",
       "stack": "redesign-v2",
-      "caption": "Hadith collection v2 · dark (بانتظار الموافقة)",
+      "caption": "Hadith collection v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithBooksV2Dark.html",
-      "bytes": 3755
+      "bytes": 3757
     },
     {
       "id": "HadithChaptersV2",
       "stack": "redesign-v2",
-      "caption": "Hadith chapters v2 (بانتظار الموافقة)",
+      "caption": "Hadith chapters v2 (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithChaptersV2.html",
-      "bytes": 4597
+      "bytes": 4599
     },
     {
       "id": "HadithChaptersV2Dark",
       "stack": "redesign-v2",
-      "caption": "Hadith chapters v2 · dark (بانتظار الموافقة)",
+      "caption": "Hadith chapters v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithChaptersV2Dark.html",
-      "bytes": 4612
+      "bytes": 4614
     },
     {
       "id": "HadithListV2",
       "stack": "redesign-v2",
-      "caption": "Hadith list of a chapter v2 (بانتظار الموافقة)",
+      "caption": "Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithListV2.html",
-      "bytes": 4628
+      "bytes": 4630
     },
     {
       "id": "HadithReaderV2",
       "stack": "redesign-v2",
-      "caption": "Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة)",
+      "caption": "Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithReaderV2.html",
-      "bytes": 4602
+      "bytes": 4604
     },
     {
       "id": "HadithReaderV2Dark",
       "stack": "redesign-v2",
-      "caption": "Hadith reader v2 · dark (بانتظار الموافقة)",
+      "caption": "Hadith reader v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HadithReaderV2Dark.html",
-      "bytes": 4584
+      "bytes": 4586
     },
     {
       "id": "AzkarCategoryV2",
       "stack": "redesign-v2",
-      "caption": "Azkar session v2 · its list (بانتظار الموافقة)",
+      "caption": "Azkar session v2 · its list (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarCategoryV2.html",
-      "bytes": 4924
+      "bytes": 4926
     },
     {
       "id": "AzkarReaderV2",
       "stack": "redesign-v2",
-      "caption": "Azkar reader v2 · the gold ring counter (بانتظار الموافقة)",
+      "caption": "Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarReaderV2.html",
-      "bytes": 4760
+      "bytes": 4762
     },
     {
       "id": "AzkarReaderV2Dark",
       "stack": "redesign-v2",
-      "caption": "Azkar reader v2 · dark (بانتظار الموافقة)",
+      "caption": "Azkar reader v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarReaderV2Dark.html",
-      "bytes": 4750
+      "bytes": 4752
     },
     {
       "id": "AzkarReaderV2Done",
       "stack": "redesign-v2",
-      "caption": "Azkar reader v2 · this dhikr is done (بانتظار الموافقة)",
+      "caption": "Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarReaderV2Done.html",
-      "bytes": 5098
+      "bytes": 5100
     },
     {
       "id": "AzkarCompleteV2",
       "stack": "redesign-v2",
-      "caption": "Azkar reader v2 · the session is complete (بانتظار الموافقة)",
+      "caption": "Azkar reader v2 · the session is complete (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/AzkarCompleteV2.html",
-      "bytes": 1902
+      "bytes": 1904
     },
     {
       "id": "DuasCategoryV2",
       "stack": "redesign-v2",
-      "caption": "Dua topic v2 · its list (بانتظار الموافقة)",
+      "caption": "Dua topic v2 · its list (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DuasCategoryV2.html",
-      "bytes": 3692
+      "bytes": 3694
     },
     {
       "id": "DuaDetailV2",
       "stack": "redesign-v2",
-      "caption": "Dua v2 (بانتظار الموافقة)",
+      "caption": "Dua v2 (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DuaDetailV2.html",
-      "bytes": 3130
+      "bytes": 3132
     },
     {
       "id": "DuaDetailV2Dark",
       "stack": "redesign-v2",
-      "caption": "Dua v2 · dark (بانتظار الموافقة)",
+      "caption": "Dua v2 · dark (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DuaDetailV2Dark.html",
-      "bytes": 3145
+      "bytes": 3147
     },
     {
       "id": "DuaQuranDetailV2",
       "stack": "redesign-v2",
-      "caption": "Quranic dua v2 (بانتظار الموافقة)",
+      "caption": "Quranic dua v2 (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DuaQuranDetailV2.html",
-      "bytes": 3335
+      "bytes": 3337
     },
     {
       "id": "DuaHadithDetailV2",
       "stack": "redesign-v2",
-      "caption": "Dua from hadith v2 · meaning and benefits (بانتظار الموافقة)",
+      "caption": "Dua from hadith v2 · meaning and benefits (موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DuaHadithDetailV2.html",
-      "bytes": 3602
+      "bytes": 3604
     },
     {
       "id": "AsmaaListV2",

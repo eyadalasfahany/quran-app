@@ -6,32 +6,32 @@ Total: **548** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
-| `AzkarHomeV2` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar home v2 · a session in progress (بانتظار الموافقة) |
-| `AzkarHomeV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Azkar home v2 · dark (بانتظار الموافقة) |
-| `AzkarHomeV2Start` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة) |
-| `AzkarHomeV2Done` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar home v2 · this session is done (بانتظار الموافقة) |
-| `DuasHomeV2` | redesign-v2 | compact | ar-light | awaiting-approval | Duas home v2 · three groups (بانتظار الموافقة) |
-| `DuasHomeV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Duas home v2 · dark (بانتظار الموافقة) |
-| `HadithHomeV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith index v2 · the last-read book in the arch (بانتظار الموافقة) |
-| `HadithHomeV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith index v2 · dark (بانتظار الموافقة) |
-| `HadithHomeV2New` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith index v2 · nothing read yet (بانتظار الموافقة) |
-| `HadithBooksV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith collection v2 · the book in the arch, its books (بانتظار الموافقة) |
-| `HadithBooksV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith collection v2 · dark (بانتظار الموافقة) |
-| `HadithChaptersV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith chapters v2 (بانتظار الموافقة) |
-| `HadithChaptersV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith chapters v2 · dark (بانتظار الموافقة) |
-| `HadithListV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith list of a chapter v2 (بانتظار الموافقة) |
-| `HadithReaderV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة) |
-| `HadithReaderV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith reader v2 · dark (بانتظار الموافقة) |
-| `AzkarCategoryV2` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar session v2 · its list (بانتظار الموافقة) |
-| `AzkarReaderV2` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar reader v2 · the gold ring counter (بانتظار الموافقة) |
-| `AzkarReaderV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Azkar reader v2 · dark (بانتظار الموافقة) |
-| `AzkarReaderV2Done` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar reader v2 · this dhikr is done (بانتظار الموافقة) |
-| `AzkarCompleteV2` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar reader v2 · the session is complete (بانتظار الموافقة) |
-| `DuasCategoryV2` | redesign-v2 | compact | ar-light | awaiting-approval | Dua topic v2 · its list (بانتظار الموافقة) |
-| `DuaDetailV2` | redesign-v2 | compact | ar-light | awaiting-approval | Dua v2 (بانتظار الموافقة) |
-| `DuaDetailV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Dua v2 · dark (بانتظار الموافقة) |
-| `DuaQuranDetailV2` | redesign-v2 | compact | ar-light | awaiting-approval | Quranic dua v2 (بانتظار الموافقة) |
-| `DuaHadithDetailV2` | redesign-v2 | compact | ar-light | awaiting-approval | Dua from hadith v2 · meaning and benefits (بانتظار الموافقة) |
+| `AzkarHomeV2` | redesign-v2 | compact | ar-light | source | Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026) |
+| `AzkarHomeV2Dark` | redesign-v2 | compact | dark | source | Azkar home v2 · dark (موافَق 24 ديسمبر 2026) |
+| `AzkarHomeV2Start` | redesign-v2 | compact | ar-light | source | Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026) |
+| `AzkarHomeV2Done` | redesign-v2 | compact | ar-light | source | Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026) |
+| `DuasHomeV2` | redesign-v2 | compact | ar-light | source | Duas home v2 · three groups (موافَق 24 ديسمبر 2026) |
+| `DuasHomeV2Dark` | redesign-v2 | compact | dark | source | Duas home v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithHomeV2` | redesign-v2 | compact | ar-light | source | Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026) |
+| `HadithHomeV2Dark` | redesign-v2 | compact | dark | source | Hadith index v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithHomeV2New` | redesign-v2 | compact | ar-light | source | Hadith index v2 · nothing read yet (موافَق 24 ديسمبر 2026) |
+| `HadithBooksV2` | redesign-v2 | compact | ar-light | source | Hadith collection v2 · the book in the arch, its books (موافَق 24 ديسمبر 2026) |
+| `HadithBooksV2Dark` | redesign-v2 | compact | dark | source | Hadith collection v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithChaptersV2` | redesign-v2 | compact | ar-light | source | Hadith chapters v2 (موافَق 24 ديسمبر 2026) |
+| `HadithChaptersV2Dark` | redesign-v2 | compact | dark | source | Hadith chapters v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithListV2` | redesign-v2 | compact | ar-light | source | Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026) |
+| `HadithReaderV2` | redesign-v2 | compact | ar-light | source | Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026) |
+| `HadithReaderV2Dark` | redesign-v2 | compact | dark | source | Hadith reader v2 · dark (موافَق 24 ديسمبر 2026) |
+| `AzkarCategoryV2` | redesign-v2 | compact | ar-light | source | Azkar session v2 · its list (موافَق 24 ديسمبر 2026) |
+| `AzkarReaderV2` | redesign-v2 | compact | ar-light | source | Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026) |
+| `AzkarReaderV2Dark` | redesign-v2 | compact | dark | source | Azkar reader v2 · dark (موافَق 24 ديسمبر 2026) |
+| `AzkarReaderV2Done` | redesign-v2 | compact | ar-light | source | Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026) |
+| `AzkarCompleteV2` | redesign-v2 | compact | ar-light | source | Azkar reader v2 · the session is complete (موافَق 24 ديسمبر 2026) |
+| `DuasCategoryV2` | redesign-v2 | compact | ar-light | source | Dua topic v2 · its list (موافَق 24 ديسمبر 2026) |
+| `DuaDetailV2` | redesign-v2 | compact | ar-light | source | Dua v2 (موافَق 24 ديسمبر 2026) |
+| `DuaDetailV2Dark` | redesign-v2 | compact | dark | source | Dua v2 · dark (موافَق 24 ديسمبر 2026) |
+| `DuaQuranDetailV2` | redesign-v2 | compact | ar-light | source | Quranic dua v2 (موافَق 24 ديسمبر 2026) |
+| `DuaHadithDetailV2` | redesign-v2 | compact | ar-light | source | Dua from hadith v2 · meaning and benefits (موافَق 24 ديسمبر 2026) |
 | `AsmaaListV2` | redesign-v2 | compact | ar-light | source | 99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaListV2Dark` | redesign-v2 | compact | dark | source | 99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaDetailV2` | redesign-v2 | compact | ar-light | source | 99 Names detail v2 · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026) |

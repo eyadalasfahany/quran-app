@@ -6,32 +6,32 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
-| `AzkarHomeV2` | compact | ar-light | awaiting-approval | Azkar home v2 · a session in progress (بانتظار الموافقة) |
-| `AzkarHomeV2Dark` | compact | dark | awaiting-approval | Azkar home v2 · dark (بانتظار الموافقة) |
-| `AzkarHomeV2Start` | compact | ar-light | awaiting-approval | Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة) |
-| `AzkarHomeV2Done` | compact | ar-light | awaiting-approval | Azkar home v2 · this session is done (بانتظار الموافقة) |
-| `DuasHomeV2` | compact | ar-light | awaiting-approval | Duas home v2 · three groups (بانتظار الموافقة) |
-| `DuasHomeV2Dark` | compact | dark | awaiting-approval | Duas home v2 · dark (بانتظار الموافقة) |
-| `HadithHomeV2` | compact | ar-light | awaiting-approval | Hadith index v2 · the last-read book in the arch (بانتظار الموافقة) |
-| `HadithHomeV2Dark` | compact | dark | awaiting-approval | Hadith index v2 · dark (بانتظار الموافقة) |
-| `HadithHomeV2New` | compact | ar-light | awaiting-approval | Hadith index v2 · nothing read yet (بانتظار الموافقة) |
-| `HadithBooksV2` | compact | ar-light | awaiting-approval | Hadith collection v2 · the book in the arch, its books (بانتظار الموافقة) |
-| `HadithBooksV2Dark` | compact | dark | awaiting-approval | Hadith collection v2 · dark (بانتظار الموافقة) |
-| `HadithChaptersV2` | compact | ar-light | awaiting-approval | Hadith chapters v2 (بانتظار الموافقة) |
-| `HadithChaptersV2Dark` | compact | dark | awaiting-approval | Hadith chapters v2 · dark (بانتظار الموافقة) |
-| `HadithListV2` | compact | ar-light | awaiting-approval | Hadith list of a chapter v2 (بانتظار الموافقة) |
-| `HadithReaderV2` | compact | ar-light | awaiting-approval | Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة) |
-| `HadithReaderV2Dark` | compact | dark | awaiting-approval | Hadith reader v2 · dark (بانتظار الموافقة) |
-| `AzkarCategoryV2` | compact | ar-light | awaiting-approval | Azkar session v2 · its list (بانتظار الموافقة) |
-| `AzkarReaderV2` | compact | ar-light | awaiting-approval | Azkar reader v2 · the gold ring counter (بانتظار الموافقة) |
-| `AzkarReaderV2Dark` | compact | dark | awaiting-approval | Azkar reader v2 · dark (بانتظار الموافقة) |
-| `AzkarReaderV2Done` | compact | ar-light | awaiting-approval | Azkar reader v2 · this dhikr is done (بانتظار الموافقة) |
-| `AzkarCompleteV2` | compact | ar-light | awaiting-approval | Azkar reader v2 · the session is complete (بانتظار الموافقة) |
-| `DuasCategoryV2` | compact | ar-light | awaiting-approval | Dua topic v2 · its list (بانتظار الموافقة) |
-| `DuaDetailV2` | compact | ar-light | awaiting-approval | Dua v2 (بانتظار الموافقة) |
-| `DuaDetailV2Dark` | compact | dark | awaiting-approval | Dua v2 · dark (بانتظار الموافقة) |
-| `DuaQuranDetailV2` | compact | ar-light | awaiting-approval | Quranic dua v2 (بانتظار الموافقة) |
-| `DuaHadithDetailV2` | compact | ar-light | awaiting-approval | Dua from hadith v2 · meaning and benefits (بانتظار الموافقة) |
+| `AzkarHomeV2` | compact | ar-light | source | Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026) |
+| `AzkarHomeV2Dark` | compact | dark | source | Azkar home v2 · dark (موافَق 24 ديسمبر 2026) |
+| `AzkarHomeV2Start` | compact | ar-light | source | Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026) |
+| `AzkarHomeV2Done` | compact | ar-light | source | Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026) |
+| `DuasHomeV2` | compact | ar-light | source | Duas home v2 · three groups (موافَق 24 ديسمبر 2026) |
+| `DuasHomeV2Dark` | compact | dark | source | Duas home v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithHomeV2` | compact | ar-light | source | Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026) |
+| `HadithHomeV2Dark` | compact | dark | source | Hadith index v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithHomeV2New` | compact | ar-light | source | Hadith index v2 · nothing read yet (موافَق 24 ديسمبر 2026) |
+| `HadithBooksV2` | compact | ar-light | source | Hadith collection v2 · the book in the arch, its books (موافَق 24 ديسمبر 2026) |
+| `HadithBooksV2Dark` | compact | dark | source | Hadith collection v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithChaptersV2` | compact | ar-light | source | Hadith chapters v2 (موافَق 24 ديسمبر 2026) |
+| `HadithChaptersV2Dark` | compact | dark | source | Hadith chapters v2 · dark (موافَق 24 ديسمبر 2026) |
+| `HadithListV2` | compact | ar-light | source | Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026) |
+| `HadithReaderV2` | compact | ar-light | source | Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026) |
+| `HadithReaderV2Dark` | compact | dark | source | Hadith reader v2 · dark (موافَق 24 ديسمبر 2026) |
+| `AzkarCategoryV2` | compact | ar-light | source | Azkar session v2 · its list (موافَق 24 ديسمبر 2026) |
+| `AzkarReaderV2` | compact | ar-light | source | Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026) |
+| `AzkarReaderV2Dark` | compact | dark | source | Azkar reader v2 · dark (موافَق 24 ديسمبر 2026) |
+| `AzkarReaderV2Done` | compact | ar-light | source | Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026) |
+| `AzkarCompleteV2` | compact | ar-light | source | Azkar reader v2 · the session is complete (موافَق 24 ديسمبر 2026) |
+| `DuasCategoryV2` | compact | ar-light | source | Dua topic v2 · its list (موافَق 24 ديسمبر 2026) |
+| `DuaDetailV2` | compact | ar-light | source | Dua v2 (موافَق 24 ديسمبر 2026) |
+| `DuaDetailV2Dark` | compact | dark | source | Dua v2 · dark (موافَق 24 ديسمبر 2026) |
+| `DuaQuranDetailV2` | compact | ar-light | source | Quranic dua v2 (موافَق 24 ديسمبر 2026) |
+| `DuaHadithDetailV2` | compact | ar-light | source | Dua from hadith v2 · meaning and benefits (موافَق 24 ديسمبر 2026) |
 | `AsmaaListV2` | compact | ar-light | source | 99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaListV2Dark` | compact | dark | source | 99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaDetailV2` | compact | ar-light | source | 99 Names detail v2 · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026) |
