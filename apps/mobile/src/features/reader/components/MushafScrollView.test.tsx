@@ -37,6 +37,11 @@ describe('MushafScrollView', () => {
     expect(ref.current).not.toBeNull();
   });
 
+  it('never scrolls to the top on a tap at the top edge, whatever the list asks for', async () => {
+    await renderUi(<MushafScrollView scrollsToTop testID="scroll" />);
+    expect(screen.getByTestId('scroll').props.scrollsToTop).toBe(false);
+  });
+
   it('outside a Mushaf pinch, has no pinch to run alongside', async () => {
     await renderUi(<MushafScrollView testID="scroll" />);
     expect(jest.mocked(useNativeGesture).mock.lastCall?.[0]?.simultaneousWith).toBeUndefined();

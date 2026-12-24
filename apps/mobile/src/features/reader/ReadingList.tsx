@@ -489,6 +489,8 @@ export function ReadingList({
             overrideItemLayout={overrideItemLayout}
             ref={listRef}
             renderItem={renderItem}
+            // A tap on the toolbar in landscape is also iOS's «scroll to top» (MushafScrollView).
+            scrollsToTop={false}
             testID={testID}
             viewabilityConfig={{ itemVisiblePercentThreshold: 40 }}
           />

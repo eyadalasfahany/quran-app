@@ -268,6 +268,7 @@ export function FocusStage({
                     onScrollEndDrag={() => onDragFinish?.()}
                     ref={scrollRef}
                     scrollEventThrottle={16}
+                    scrollsToTop={false}
                     showsVerticalScrollIndicator={false}
                     testID={`${testID}-scroll`}
                   >

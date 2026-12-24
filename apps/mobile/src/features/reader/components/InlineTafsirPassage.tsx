@@ -120,6 +120,7 @@ export function InlineTafsirPassage({
       <ScrollView
         accessibilityLabel={t('reader.ayahPanel.tafsir')}
         nestedScrollEnabled
+        scrollsToTop={false}
         showsVerticalScrollIndicator
         style={{ height: scrollHeight }}
         testID={`${testID}-scroll`}
