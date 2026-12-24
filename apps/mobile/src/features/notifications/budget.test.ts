@@ -2,9 +2,13 @@ import {
   ANDROID_PRAYER_ROLLING_DAYS_ADHAN_ONLY,
   ANDROID_PRAYER_ROLLING_DAYS_WITH_IQAMAH,
   AZKAR_ROLLING_DAYS,
+  ANDROID_SEASONAL_ROLLING_NIGHTS,
   AZKAR_SLOTS,
   DAILY_REMINDER_SLOTS,
   EVENING_READING_REMINDER_SLOTS,
+  SEASONAL_ROLLING_NIGHTS,
+  seasonalRollingNights,
+  ZAKAT_REMINDER_SLOTS,
   FRIDAY_REMINDER_SLOTS,
   IOS_PENDING_LIMIT,
   MISBAHA_REMINDER_SLOTS,
@@ -86,5 +90,18 @@ describe('pending notification budget', () => {
       EVENING_READING_REMINDER_SLOTS +
       AZKAR_SLOTS;
     expect(reserved).toBe(IOS_PENDING_LIMIT);
+  });
+
+  // ADR 0144: the seasonal windows and the zakat reminder's slots.
+  it('keeps 3 nights of the seasonal reminders on iOS and 14 on Android, and 2 zakat slots', () => {
+    expect(SEASONAL_ROLLING_NIGHTS).toBe(3);
+    expect(ANDROID_SEASONAL_ROLLING_NIGHTS).toBe(14);
+    expect(ZAKAT_REMINDER_SLOTS).toBe(2);
+    expect(seasonalRollingNights('ios')).toBe(3);
+    expect(seasonalRollingNights('android')).toBe(14);
+  });
+
+  it('leaves the Azkar share at 19 with the seasonal and zakat slots still to be taken from it', () => {
+    expect(AZKAR_SLOTS).toBe(19);
   });
 });

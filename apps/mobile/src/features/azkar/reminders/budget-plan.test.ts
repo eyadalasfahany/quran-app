@@ -4,8 +4,20 @@ import { AZKAR_ROLLING_DAYS, AZKAR_SLOTS } from '@/features/notifications/budget
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { openAzkarUserDb } from '../../../../jest/azkar-test-db';
-import { canScheduleAzkarReminder, planAzkarBudget } from './budget-plan';
+import { storage, storageKeys } from '@/core/storage/mmkv';
+import { listActiveKhatmaReminders } from '@/features/khatma/reminders/repository';
+import { setBellEnabled } from '@/features/salah/data/bells';
+
+import { azkarSlots, canScheduleAzkarReminder, planAzkarBudget } from './budget-plan';
 import { saveReminder, type RemindersStore } from './reminders-repository';
+
+// Spied on so one test can hand the khatma reminders a full share (ADR 0130); the rest keep the real repository.
+jest.mock('@/features/khatma/reminders/repository', () => {
+  const actual = jest.requireActual<typeof import('@/features/khatma/reminders/repository')>(
+    '@/features/khatma/reminders/repository',
+  );
+  return { ...actual, listActiveKhatmaReminders: jest.fn(actual.listActiveKhatmaReminders) };
+});
 
 type Planned = Parameters<typeof planAzkarBudget>[0][number];
 
@@ -182,5 +194,61 @@ describe('canScheduleAzkarReminder', () => {
     fillPool(AZKAR_SLOTS);
 
     expect(canScheduleAzkarReminder(clockInput('e-1'), store)).toBe(true);
+  });
+});
+
+// ADR 0144: the seasonal and zakat reminders come out of the Azkar share only while their bells are on.
+describe('azkarSlots (khatma, seasonal and zakat slots)', () => {
+  const IN_SEASON = new Date(2027, 1, 6, 12, 0, 0, 0);
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: IN_SEASON });
+    // No khatma reminder unless a test gives one: the user database is not open under Jest.
+    jest.mocked(listActiveKhatmaReminders).mockReturnValue([] as never);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.mocked(listActiveKhatmaReminders).mockClear();
+    storage.clearAll();
+  });
+
+  it('is the whole share (19) with nothing else on', () => {
+    expect(azkarSlots()).toBe(AZKAR_SLOTS);
+  });
+
+  it('gives up 2 slots while the zakat reminder is on', () => {
+    storage.set(storageKeys.zakat.reminder, true);
+
+    expect(azkarSlots()).toBe(AZKAR_SLOTS - 2);
+  });
+
+  it('gives up the seasonal slots while their bells are on: 3 for the last third, 3 for Taraweeh in season', () => {
+    setBellEnabled('lastThird', true);
+    setBellEnabled('taraweeh', true);
+
+    expect(azkarSlots()).toBe(AZKAR_SLOTS - 6);
+  });
+
+  it('worst case, 8 khatma + 8 seasonal + 2 zakat, leaves Azkar 1 slot and never less', () => {
+    const khatmaReminder = {
+      id: 'k',
+      targetType: 'category' as const,
+      enabled: true,
+      triggerType: 'prayer_relative' as const,
+      clockTime: null,
+      prayer: 'fajr' as const,
+      offsetMinutes: 0,
+      updatedAt: 1,
+    };
+    jest
+      .mocked(listActiveKhatmaReminders)
+      .mockImplementationOnce(() => [{ ...khatmaReminder, id: 'k1' }, { ...khatmaReminder, id: 'k2' }] as never);
+    for (const bell of ['lastThird', 'taraweeh', 'zakatFitr', 'eid'] as const) {
+      setBellEnabled(bell, true);
+    }
+    storage.set(storageKeys.zakat.reminder, true);
+
+    expect(azkarSlots()).toBe(1);
   });
 });

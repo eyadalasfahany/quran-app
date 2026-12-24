@@ -1,6 +1,7 @@
 import { localDay } from '@/features/notifications/sync-state';
 
 import type { PrayerTimesOutput } from './prayer-times';
+import { eidPrayerStart } from './seasonal-times';
 
 /** The local calendar day of `date` as `YYYY-MM-DD`: the key the day's prayer times are memoised on. */
 export function dayKeyOf(date: Date): string {
@@ -17,17 +18,20 @@ export function dateForDayKey(key: string): Date {
 }
 
 /**
- * The next moment the prayer screen's state can change: the first of today's prayer times still ahead of `now`, or the
- * next local midnight (when the day, and so the times, roll over). Sunrise changes nothing on the screen, so it is left
- * out.
+ * The next moment the prayer screen's state can change: the first of today's prayer times still ahead of `now`, the
+ * Eid prayer's start (the Zakat al-Fitr row leaves then, ADR 0144), or the next local midnight (when the day, and so the
+ * times, roll over). Sunrise itself changes nothing on the screen, so it is left out.
  */
 export function nextClockBoundary(now: Date, times: PrayerTimesOutput | null): Date {
   const midnight = new Date(now);
   midnight.setHours(24, 0, 0, 0);
   let boundary = midnight.getTime();
   if (times !== null) {
-    for (const name of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
-      const ms = times[name].getTime();
+    const candidates = [
+      ...(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((name) => times[name].getTime()),
+      eidPrayerStart(times).getTime(),
+    ];
+    for (const ms of candidates) {
       if (ms > now.getTime() && ms < boundary) {
         boundary = ms;
       }

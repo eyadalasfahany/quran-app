@@ -23,13 +23,16 @@ import { PrayerTimesCard } from '../components/PrayerTimesCard';
 import { QiblaRow } from '../components/QiblaRow';
 import { SalahDateHeader } from '../components/SalahDateHeader';
 import { SalahLocating } from '../components/SalahLocating';
+import { SeasonalTimesCard } from '../components/SeasonalTimesCard';
 import { markDiscovered } from '@/features/discover/store';
 
 import { setAutoLocation, setManualLocation } from '../data/location';
 import { requestLocationAndArmBells } from '../data/notifications';
 import { prevPrayer, qiblaBearing, type NextPrayerName, type PrayerTimesOutput } from '../data/prayer-times';
+import { seasonalTimes } from '../data/seasonal-times';
 import { formatPrayerTime } from '../data/time-format';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
+import { useHijriAdjustment } from '@/features/hijri/data/adjustment';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 import { useNextPrayer, usePrayerClock, usePrayerLocation } from '../hooks';
 
@@ -74,6 +77,12 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
   const hijri = useHijriDate(now);
   const previous = useMemo(() => (times && coords ? prevPrayer(times, now, coords) : null), [times, coords, now]);
   const bearing = useMemo(() => (coords ? qiblaBearing(coords) : null), [coords]);
+  const [hijriAdjustDays] = useHijriAdjustment();
+  // The Ramadan and Eid card (ADR 0144): the seasonal rows for today's night and the days around it.
+  const seasonal = useMemo(
+    () => (times && coords ? seasonalTimes(now, times, coords, hijriAdjustDays) : null),
+    [coords, hijriAdjustDays, now, times],
+  );
 
   const subtitle = `${hijri} · ${formatWeekdayDate(now, locale)}`;
   // Still resolving the first fix, or waiting on the system prompt: show the loading state, never the empty state.
@@ -150,6 +159,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
                 <HomePrayerTimeline testID="salah-hero-timeline" />
               </NextPrayerCountdown>
               <PrayerTimesCard>{timeRows}</PrayerTimesCard>
+              {seasonal ? <SeasonalTimesCard seasonal={seasonal} /> : null}
               <QiblaRow bearing={bearing} onPress={() => router.push('/salah/qibla' as Href)} />
             </ScrollView>
           )}

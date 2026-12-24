@@ -292,6 +292,7 @@ describe('MenuScreen', () => {
         'menu-card-azkar-favorites',
         'menu-card-reminders',
         'menu-card-zakat',
+        'menu-card-zakat-fitr',
       ];
       for (const id of order) {
         expect(within(list).getByTestId(id)).toBeOnTheScreen();
@@ -307,6 +308,7 @@ describe('MenuScreen', () => {
         'الأذكار المفضلة، ما حفظته من الأذكار',
         'التذكيرات، الصلاة والأذكار والورد',
         'حاسبة الزكاة، قدّر زكاة مالك بحسب مذهبك',
+        'زكاة الفطر، مقدارها عن كل فرد بحسب مذهبك',
       ]);
       expect(flatStyle(screen.getByTestId('menu-card-azkar-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
       expect(flatStyle(screen.getByTestId('menu-card-zakat-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
@@ -337,6 +339,15 @@ describe('MenuScreen', () => {
       expect(within(screen.getByTestId('menu-section-worship-list')).getByTestId('menu-card-zakat')).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId('menu-card-zakat'));
       expect(router.push).toHaveBeenLastCalledWith('/zakat');
+    });
+
+    it('opens zakat al-Fitr from the worship list, right after the zakat calculator', async () => {
+      await renderUi(<MenuScreen />);
+
+      const list = within(screen.getByTestId('menu-section-worship-list'));
+      expect(list.getByTestId('menu-card-zakat-fitr')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId('menu-card-zakat-fitr'));
+      expect(router.push).toHaveBeenLastCalledWith('/zakat-fitr');
     });
 
     it('hides the Azkar and favourites rows without Azkar content', async () => {

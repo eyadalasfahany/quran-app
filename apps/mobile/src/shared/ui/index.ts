@@ -56,6 +56,7 @@ export { SheetHeader } from './SheetHeader';
 export { SheetTitle } from './SheetTitle';
 export { SkeletonBlock, type SkeletonTone } from './SkeletonBlock';
 export { SkeletonGroup } from './SkeletonGroup';
+export { StepperRow } from './StepperRow';
 export { SplashBrandMark } from './SplashBrandMark';
 export { SplashLogoRasterLayer } from './SplashLogoRasterLayer';
 export { SplashMosqueStroke } from './SplashMosqueStroke';

@@ -24,4 +24,11 @@ describe('PrayerRowIcon', () => {
 
     expect(flatStyle(view.getByTestId('icon').props.style).backgroundColor).toBe(themes.light.colors.tileNeutral);
   });
+
+  it.each(['taraweeh', 'zakatFitr', 'eid', 'lastThird'] as const)('draws a glyph square for the seasonal row %s (ADR 0144)', async (key) => {
+    const view = await renderUi(<PrayerRowIcon prayerKey={key} testID="icon" />);
+
+    expect(flatStyle(view.getByTestId('icon').props.style).width).toBe(40);
+    expect(view.getByTestId('icon-glyph', { includeHiddenElements: true })).toBeTruthy();
+  });
 });

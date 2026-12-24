@@ -11,7 +11,7 @@ import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { azkarHref } from '@/features/azkar/routes';
 import { useAzkarAvailable, useAzkarCategories } from '@/features/azkar/data';
 import { useHasReminderLocation, useNotificationsGranted } from '@/features/azkar/reminders/hooks';
-import { planAzkarBudget } from '@/features/azkar/reminders/budget-plan';
+import { azkarSlots, planAzkarBudget } from '@/features/azkar/reminders/budget-plan';
 import { BELL_PRAYERS } from '@/features/salah/data/bells';
 import { PrayerReminderRow } from '@/features/settings/components/PrayerReminderRow';
 import { DailyReminderRow } from '@/features/settings/components/DailyReminderRow';
@@ -35,6 +35,9 @@ import { useRecommendedPrompt } from '../hooks/useRecommendedPrompt';
 
 const SALAH_HREF = '/salah' as Href;
 
+// The seasonal reminders (ADR 0144), in the order the Salah card lists them.
+const SEASONAL_ROWS = ['lastThird', 'taraweeh', 'zakatFitr', 'eid'] as const;
+
 /**
  * The reminders hub (`/reminders`; ADR 0034, the 2 Nov 2026 hub decision). One place for every reminder: the prayer bells,
  * the Azkar sessions, the daily reading reminder, the Friday Surat al-Kahf and the misbaha target, and the test notification.
@@ -48,7 +51,8 @@ export function RemindersScreen({ testID = 'reminders-screen' }: { testID?: stri
   const hasAzkar = useAzkarAvailable();
   const categories = useAzkarCategories(locale);
   const reminders = useAzkarReminderRows();
-  const unscheduled = useMemo(() => new Set(planAzkarBudget(reminders).unscheduled), [reminders]);
+  // The Azkar share is what the khatma, seasonal and zakat reminders leave (ADR 0130, 0144), not the full pool.
+  const unscheduled = useMemo(() => new Set(planAzkarBudget(reminders, azkarSlots()).unscheduled), [reminders]);
   const hasLocation = useHasReminderLocation(reminders.some((reminder) => reminder.enabled && reminder.triggerType === 'prayer_relative'));
   const [denied, setDenied] = useState(false);
   const [limited, setLimited] = useState(false);
@@ -87,6 +91,12 @@ export function RemindersScreen({ testID = 'reminders-screen' }: { testID?: stri
             />
             {BELL_PRAYERS.map((prayer) => (
               <PrayerReminderRow key={prayer} prayer={prayer} />
+            ))}
+          </SettingsGroup>
+
+          <SettingsGroup testID="reminders-seasonal" title={t('reminders.sections.seasonal')}>
+            {SEASONAL_ROWS.map((bell) => (
+              <PrayerReminderRow key={bell} prayer={bell} subtitle={t(`reminders.seasonal.${bell}`)} />
             ))}
           </SettingsGroup>
 

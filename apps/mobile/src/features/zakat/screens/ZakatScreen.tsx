@@ -32,7 +32,8 @@ import { ZakatSilverCard } from '../components/ZakatSilverCard';
 import { ZakatSummary } from '../components/ZakatSummary';
 import { computeZakat } from '../data/compute';
 import { EMPTY_FORM, KARATS, buildInputs, type ZakatForm } from '../data/form';
-import { DEFAULT_CURRENCY, MADHHAB_ORDER } from '../data/madhhab-view';
+import { DEFAULT_CURRENCY } from '../data/madhhab-view';
+import { readSavedMadhhab } from '../data/saved-madhhab';
 import { RULES } from '../data/rules';
 import type { Karat, Madhhab } from '../data/types';
 import { clearZakatDate, readZakatDate, saveZakatDate, type SavedZakatDate } from '../data/zakat-date-repository';
@@ -41,12 +42,6 @@ import { syncZakatReminder } from '../reminders/zakat-reminder-service';
 import { cardTotals } from '../utils/card-totals';
 import { currencyUnit, formatAmount } from '../utils/format-money';
 import { gramPrices } from '../utils/gram-prices';
-
-/** The saved madhhab, or null when none was picked yet (or the saved value is no longer one of the options). */
-function savedMadhhab(): Madhhab | null {
-  const saved = storage.getString(storageKeys.zakat.madhhab);
-  return MADHHAB_ORDER.find((madhhab) => madhhab === saved) ?? null;
-}
 
 /**
  * The zakat calculator (screens/frames/redesign-v2/ZakatV2, ADR 0125). Composition only: the figures come from
@@ -59,7 +54,7 @@ export function ZakatScreen() {
   const theme = useTheme();
   const insets = useScreenInsets();
   const prices = useZakatPrices();
-  const [madhhab, setMadhhab] = useState<Madhhab | null>(savedMadhhab);
+  const [madhhab, setMadhhab] = useState<Madhhab | null>(readSavedMadhhab);
   const [currency, setCurrency] = useState(() => storage.getString(storageKeys.zakat.currency) ?? DEFAULT_CURRENCY);
   const [form, setForm] = useState<ZakatForm>(EMPTY_FORM);
   const [focused, setFocused] = useState<string | null>(null);

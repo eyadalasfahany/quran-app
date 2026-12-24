@@ -42,6 +42,10 @@
     "title": "Zakat calculator",
     "preview": "Estimate your zakat by your madhhab"
   },
+    "zakatFitr": {
+      "title": "Zakat al-Fitr",
+      "preview": "The amount per person, by your madhhab"
+    },
     "title": "Menu",
     "subtitle": "Everything in one place",
     "sections": {
@@ -1063,6 +1067,33 @@
     "remaining": "{{time}} left",
     "remainingLabel": "left",
     "timesTitle": "Today's times",
+    "seasonal": {
+      "title": {
+        "night": "Night prayer",
+        "ramadan": "Ramadan",
+        "fitr": "Eid al-Fitr",
+        "adha": "Eid al-Adha"
+      },
+      "taraweeh": {
+        "name": "Taraweeh",
+        "detail": "After Isha, until Fajr"
+      },
+      "zakatFitr": {
+        "name": "Zakat al-Fitr",
+        "detail": "Given before the Eid prayer"
+      },
+      "eid": {
+        "name": "Eid prayer",
+        "fitr": "Eid al-Fitr prayer",
+        "adha": "Eid al-Adha prayer",
+        "detail": "Its time begins · {{date}}",
+        "note": "Calculated as 15 minutes after sunrise. The time your mosque or country announces comes first."
+      },
+      "lastThird": {
+        "name": "Last third of the night",
+        "detail": "Qiyam and tahajjud"
+      }
+    },
     "upcoming": "Next",
     "sourceAuto": "Automatic",
     "sourceManual": "Manual",
@@ -1418,6 +1449,14 @@
     "prayer": {
       "title": "Time for {{name}} prayer",
       "bodyWithPlace": "By {{place}} time"
+    },
+    "seasonal": {
+      "lastThird": {
+        "title": "The last third of the night has begun"
+      },
+      "eid": {
+        "body": "Its time begins at {{time}}. The time your mosque or country announces comes first."
+      }
     },
     "iqamah": {
       "title": "{{name}} iqamah is near",
@@ -2087,8 +2126,15 @@
     "intro": "Reminders are saved on this device. Nothing is sent until you turn one on.",
     "sections": {
       "prayer": "Prayer times",
+      "seasonal": "Night prayer, Ramadan and Eid",
       "azkar": "Azkar",
       "daily": "Wird and goals"
+    },
+    "seasonal": {
+      "lastThird": "When it begins, every night",
+      "taraweeh": "15 minutes after Isha, in Ramadan",
+      "zakatFitr": "Last day of Ramadan, at 9 am",
+      "eid": "30 minutes before its time begins"
     },
     "prayerSummary": "Prayer times",
     "prayerSummaryHint": "Prayer bells are managed on the Prayer screen",
@@ -3519,6 +3565,98 @@
       "titleSoon": "Your zakat year is almost complete",
       "title": "Your zakat year is complete",
       "body": "Open the calculator to review your zakat. This notice shows no amount."
+    }
+  },
+  "zakatFitr": {
+    "title": "Zakat al-Fitr",
+    "subtitle": "The amount per person, by your madhhab",
+    "pickFirst": "Pick your madhhab first to see the amount. The madhhabs differ on it, and on paying its value in money.",
+    "notice": {
+      "title": {
+        "egypt": "Zakat al-Fitr: Dar al-Ifta al-Misriyya",
+        "hanafi": "Zakat al-Fitr in the Hanafi madhhab",
+        "maliki": "Zakat al-Fitr in the Maliki madhhab",
+        "shafii": "Zakat al-Fitr in the Shafi'i madhhab",
+        "hanbali": "Zakat al-Fitr in the Hanbali madhhab"
+      },
+      "egypt": {
+        "amount": "Each person's due is one sa' of the local staple food. (Fatwa 8581)",
+        "value": "Paying its value in money is allowed. (Fatwa 8581)",
+        "who": "Due on anyone who owns its value beyond the food of Eid day and night for themselves and their family. (Fatwa 8581)"
+      },
+      "hanafi": {
+        "amount": "Each person's due is half a sa' of wheat, or one sa' of barley, dates or raisins. (p. 2044)",
+        "value": "Paying its value in money is allowed. (p. 2044)",
+        "who": "Due on anyone who owns the nisab beyond their basic needs. (p. 2037)"
+      },
+      "maliki": {
+        "amount": "Each person's due is one sa' of the town's main staple, from set kinds that include wheat, barley, corn, dates and raisins. (p. 2045)",
+        "value": "Paying its value in money is not valid. (p. 2046)",
+        "who": "Due on anyone who owns more than the food of Eid night and day for themselves and those they must support. (p. 2039)"
+      },
+      "shafii": {
+        "amount": "Each person's due is one sa' of the town's main staple. (p. 2045)",
+        "value": "Paying its value in money is not valid. (p. 2046)",
+        "who": "Due on anyone who owns more than the food of Eid night and day for themselves and those they must support. (p. 2039)"
+      },
+      "hanbali": {
+        "amount": "Each person's due is one sa' of wheat, barley, dates, raisins or aqit (dried milk). If none of these is found, other staple grains and fruits are valid. (p. 2045)",
+        "value": "Paying its value in money is not valid. (p. 2046)",
+        "who": "Due on anyone who owns more than the food of Eid night and day for themselves and those they must support. (p. 2039)"
+      }
+    },
+    "people": {
+      "title": "People",
+      "label": "You and those you pay for",
+      "decrease": "Fewer people",
+      "increase": "More people",
+      "note": {
+        "egypt": "You pay for yourself and the family you must support. (Fatwa 8581)",
+        "hanafi": "You pay for yourself and your small children. It is not due on you for your wife or adult children, but it is valid if you pay it for them. (p. 2038)",
+        "maliki": "You pay for yourself and for the Muslims you must support, such as a wife, small children and poor parents. (p. 2039)",
+        "shafii": "You pay for yourself and for the Muslims you must support, such as a wife, small children and poor parents. (p. 2039)",
+        "hanbali": "You pay for yourself and for the Muslims you must support, such as a wife, small children and poor parents. (p. 2039)"
+      }
+    },
+    "food": {
+      "title": "What you give",
+      "wheat": "Wheat",
+      "other": "Barley, dates or raisins",
+      "note": {
+        "egypt": "A sa' of wheat is about 2.04 kg by the majority of jurists. (Fatwa 8581)",
+        "hanafiWheat": "The Hanafi sa' is 3800 g, so half is 1900 g. (p. 2044)",
+        "hanafiOther": "The Hanafi sa' is 3800 g. (p. 2044)",
+        "maliki": "One sa' of your town's main staple, from the kinds above. The sa' is 2751 g. (pp. 2035, 2045)",
+        "shafii": "One sa' of your town's main staple, such as wheat, rice or dates. The sa' is 2751 g. (pp. 2035, 2045)",
+        "hanbali": "One sa' of any of the kinds above. The sa' is 2751 g. (pp. 2035, 2045–2046)"
+      }
+    },
+    "value": {
+      "title": "Value in money",
+      "label": "Amount per person announced in your country",
+      "note": "Optional. Enter what the fatwa authority in your country announced this year."
+    },
+    "when": {
+      "title": "When to pay",
+      "all": "All four agree it is best paid on Eid day after dawn and before the prayer, and that delaying it past Eid day is forbidden. (pp. 2046–2047)",
+      "egypt": "Due at sunset on the last day of Ramadan. It may be paid from the start of Ramadan. (Fatwa 8581)",
+      "hanafi": "Due at dawn on Eid day. It may be paid early, once Ramadan starts. (p. 2041)",
+      "maliki": "Due at sunset on the eve of Eid. It may be paid a day or two before Eid. (p. 2042)",
+      "shafii": "Due at sunset on the eve of Eid. It may be paid from the first of Ramadan. (p. 2042)",
+      "hanbali": "Due at sunset on the eve of Eid. It may be paid a day or two before Eid. (p. 2042)"
+    },
+    "result": {
+      "people": "People",
+      "perPerson": "Per person",
+      "total": "Zakat al-Fitr",
+      "value": "Or its value in money",
+      "amount": {
+        "plain": "{{kg}} kg",
+        "wheat": "{{kg}} kg of wheat",
+        "other": "{{kg}} kg of barley, dates or raisins",
+        "staple": "{{kg}} kg of the local staple",
+        "egypt": "{{kg}} kg of wheat"
+      }
     }
   },
   "rewards": {

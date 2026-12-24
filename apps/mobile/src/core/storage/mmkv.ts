@@ -213,6 +213,11 @@ export const storageKeys = {
     bellAsr: 'salah.bell.asr',
     bellMaghrib: 'salah.bell.maghrib',
     bellIsha: 'salah.bell.isha',
+    // Seasonal bells (ADR 0144): off until the user turns them on.
+    bellTaraweeh: 'salah.bell.taraweeh',
+    bellZakatFitr: 'salah.bell.zakatFitr',
+    bellEid: 'salah.bell.eid',
+    bellLastThird: 'salah.bell.lastThird',
     // JSON: the local day, time zone and coordinates key of the last prayer notification sync (ADR 0030 §3).
     notificationsSync: 'salah.notificationsSync',
     // The sound of prayer notifications: a catalogue voice id, 'system' or 'silent' (ADR 0047). One setting for all prayers.
