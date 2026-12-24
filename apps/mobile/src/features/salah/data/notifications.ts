@@ -281,6 +281,9 @@ function scheduleSettings(): string {
 
 // Kept beside the sync state, under a key derived from it (the shared sync-state record has no room for it).
 const settingsKey = `${storageKeys.salah.notificationsSync}.settings`;
+// Whether the pending schedule was planned with exact-alarm access (ADR 0082). A change of access re-plans it on the next
+// foreground, so inexact notifications become exact (or back) without a launch. Same sibling-key scheme as settingsKey.
+const exactAlarmKey = `${storageKeys.salah.notificationsSync}.exactAlarm`;
 
 /**
  * Cancels every prayer notification, then schedules the rolling window for the enabled prayers (idempotent: running
@@ -294,6 +297,8 @@ export async function syncPrayerNotifications({ now, coords }: { now: Date; coor
   const adhanFires = prayerFireDates(prayers, now, coords, days);
   const iqamahFires = iqamahFireDates(prayers, now, coords, offset, days);
   const sound = getPrayerSound();
+  // Read before anything is scheduled, so the record matches the access the schedule was planned with (ADR 0082).
+  const exact = !(await needsExactAlarmAccess());
   try {
     await cancelPrayerNotifications();
     await prunePrayerChannels();
@@ -319,10 +324,12 @@ export async function syncPrayerNotifications({ now, coords }: { now: Date; coor
   } catch (error) {
     storage.remove(storageKeys.salah.notificationsSync);
     storage.remove(settingsKey);
+    storage.remove(exactAlarmKey);
     throw error;
   }
   writeSyncState(storageKeys.salah.notificationsSync, currentSyncState(now, coords));
   storage.set(settingsKey, scheduleSettings());
+  storage.set(exactAlarmKey, exact);
 }
 
 // Two syncs never interleave: a launch, a foreground check and a location change can all start at once, and each
@@ -361,13 +368,14 @@ export function resyncPrayerNotifications(now: Date = new Date()): Promise<void>
 }
 
 /**
- * Re-plans only when the local day, the time zone or the settings (bells, location choice) moved since the last sync, or
- * nothing was synced yet. Resolves to whether a sync ran. With no prayer on and nothing synced, it does nothing.
+ * Re-plans only when the local day, the time zone, the settings (bells, location choice) or the exact-alarm access moved
+ * since the last sync, or nothing was synced yet. Resolves to whether a sync ran. With no prayer on and nothing synced, it
+ * does nothing. An access change is checked only while a prayer is on, since no schedule exists otherwise.
  *
  * The cheap checks come first and the location is read only when one of them has moved: a foreground check with nothing
- * changed reads nothing. A changed day or time zone takes the last known position (no GPS fix on the foreground); a
- * changed setting (a bell, or the city) takes the normal read. Coordinates that move on their own are picked up on the
- * next day or launch, not on each foreground.
+ * changed reads nothing. A changed day, time zone or exact-alarm access takes the last known position (no GPS fix on the
+ * foreground); a changed setting (a bell, or the city) takes the normal read. Coordinates that move on their own are
+ * picked up on the next day or launch, not on each foreground.
  */
 export function resyncPrayerNotificationsIfNeeded(now: Date = new Date()): Promise<boolean> {
   return serialized(async () => {
@@ -380,7 +388,9 @@ export function resyncPrayerNotificationsIfNeeded(now: Date = new Date()): Promi
       const current = currentSyncState(now, null);
       const dayOrZoneMoved =
         previous === null || previous.day !== current.day || previous.timeZone !== current.timeZone;
-      if (!settingsMoved && !dayOrZoneMoved) {
+      const exactAlarmMoved =
+        enabledPrayers().length > 0 && storage.getBoolean(exactAlarmKey) !== !(await needsExactAlarmAccess());
+      if (!settingsMoved && !dayOrZoneMoved && !exactAlarmMoved) {
         return false;
       }
       const coords = await coordinatesForSync({ lastKnownOnly: !settingsMoved });

@@ -144,6 +144,8 @@
     "RecitersRiwayahRow",
     "Salah",
     "SalahAdhanSoundEntry",
+    "SalahAlarmAccess",
+    "SalahAlarmAccessDialog",
     "SettingsSuggestCard",
     "SuggestSheet",
     "SuggestSheetError",
@@ -4903,6 +4905,80 @@
    },
    "frames": [
     "SalahAdhanSoundEntry"
+   ]
+  },
+  {
+   "id": "SalahAlarmAccess",
+   "stack": "salah",
+   "caption": "الصلاة · أندرويد بلا إذن المنبّهات (ADR 0148)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SalahAlarmAccess",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "SalahAlarmAccessDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SalahAlarmAccess",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SalahAlarmAccessDark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "SalahAlarmAccess",
+    "SalahAlarmAccessDark"
+   ]
+  },
+  {
+   "id": "SalahAlarmAccessDialog",
+   "stack": "salah",
+   "caption": "الصلاة · خطوات إذن المنبّهات (ADR 0148)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SalahAlarmAccessDialog",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "SalahAlarmAccessDialogDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SalahAlarmAccessDialog",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SalahAlarmAccessDialogDark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "SalahAlarmAccessDialog",
+    "SalahAlarmAccessDialogDark"
    ]
   },
   {

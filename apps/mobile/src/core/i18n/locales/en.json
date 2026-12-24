@@ -1084,7 +1084,11 @@
     "notify": "{{name}} reminder",
     "exactAlarm": {
       "title": "Keep the adhan on time",
-      "body": "Allow Taybah to set alarms so prayer notifications arrive exactly on time."
+      "noticeTitle": "Prayer alerts may arrive late",
+      "noticeBody": "Allow Taybah to set alarms so they arrive on time",
+      "step1": "Tap “Open Settings”",
+      "step2": "Turn on the option to allow alarms and reminders",
+      "step3": "Return to Taybah. Your alerts are set automatically"
     },
     "qiblaRow": {
       "title": "Qibla direction",

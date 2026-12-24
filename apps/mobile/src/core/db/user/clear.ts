@@ -96,6 +96,7 @@ export const SCHEDULE_CACHE_KEYS: readonly string[] = [
   storageKeys.reminders.goalsSync,
   storageKeys.salah.notificationsSync,
   `${storageKeys.salah.notificationsSync}.settings`,
+  `${storageKeys.salah.notificationsSync}.exactAlarm`,
 ];
 
 export function clearLocalUserData(executor?: SqlExecutor): void {

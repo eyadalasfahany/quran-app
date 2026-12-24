@@ -1,22 +1,18 @@
 import { useSyncExternalStore } from 'react';
 
-import { requestExactAlarmAccess } from '@/features/notifications/permission';
-
 import {
   dismissExactAlarmPrompt,
   isExactAlarmPromptVisible,
   subscribeExactAlarmPrompt,
 } from '../data/exact-alarm-prompt';
-import { resyncPrayerNotifications } from '../data/notifications';
+import { grantExactAlarmAndReplan } from '../data/exact-alarm-grant';
 
 import { ExactAlarmDialog } from './ExactAlarmDialog';
 
 /** Opens the exact-alarm screen; on grant, re-plans so the pending prayer notifications become exact (as useBell does). */
 async function openExactAlarmSettings(): Promise<void> {
   dismissExactAlarmPrompt();
-  if (await requestExactAlarmAccess()) {
-    await resyncPrayerNotifications();
-  }
+  await grantExactAlarmAndReplan();
 }
 
 /**

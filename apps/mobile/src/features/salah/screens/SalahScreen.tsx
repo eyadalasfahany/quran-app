@@ -15,6 +15,7 @@ import { MINI_PLAYER_NOTICE_HEIGHT, MINI_PLAYER_TABS_FOOTPRINT } from '@/feature
 import { useSkipNoticeShown } from '@/features/audio/skip-notice';
 import { EmptyState, Screen, type IconName } from '@/shared/ui';
 
+import { ExactAlarmNotice } from '../components/ExactAlarmNotice';
 import { LocationPickerSheet } from '../components/LocationPickerSheet';
 import { NextPrayerCountdown } from '../components/NextPrayerCountdown';
 import { PrayerBell } from '../components/PrayerBell';
@@ -149,6 +150,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
               >
                 <HomePrayerTimeline testID="salah-hero-timeline" />
               </NextPrayerCountdown>
+              <ExactAlarmNotice />
               <PrayerTimesCard>{timeRows}</PrayerTimesCard>
               <QiblaRow bearing={bearing} onPress={() => router.push('/salah/qibla' as Href)} />
             </ScrollView>
