@@ -1,11 +1,19 @@
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
-import { readShareBackground, readShareMark, saveShareBackground, saveShareMark } from './share-prefs';
+import {
+  readShareBackground,
+  readShareMark,
+  readShareShape,
+  saveShareBackground,
+  saveShareMark,
+  saveShareShape,
+} from './share-prefs';
 
 describe('share image preferences', () => {
   beforeEach(() => {
     storage.remove(storageKeys.shareImage.background);
     storage.remove(storageKeys.shareImage.mark);
+    storage.remove(storageKeys.shareImage.shape);
   });
 
   describe('background', () => {
@@ -23,6 +31,19 @@ describe('share image preferences', () => {
     it('reads an unknown stored string as green', () => {
       storage.set(storageKeys.shareImage.background, 'purple');
       expect(readShareBackground()).toBe('green');
+    });
+  });
+
+  describe('shape', () => {
+    it('defaults to 9:16, saves the choice and reads it back', () => {
+      expect(readShareShape()).toBe('portrait');
+      expect(saveShareShape('landscape')).toBe('landscape');
+      expect(readShareShape()).toBe('landscape');
+    });
+
+    it('reads an unknown stored string as 9:16', () => {
+      storage.set(storageKeys.shareImage.shape, 'square');
+      expect(readShareShape()).toBe('portrait');
     });
   });
 

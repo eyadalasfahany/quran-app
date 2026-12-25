@@ -4,6 +4,7 @@ Branch `feat/ayah-share-image` (from `main`). ADR draft: `docs/adr/0120-ayah-sha
 
 ## Where things stand
 
+- 25 Dec 2026: **two image shapes** (ADR 0120 item 14, developer): 9:16 and 16:9, exact sizes, remembered. Built and tested; every shape checked in a browser with the app's own components (112:1, 3:13, 2:282, ten ayat). **Not yet checked:** the captured PNG on a real phone.
 - 15 Dec 2026: **step D (v2 restyle) built.** Brief `ayah-share-image/step-D-v2-restyle.md`; lint, tsc and the full suite pass (1,248 suites, 11,962 tests). On the Android emulator the v2 share sheet renders as the frame. Shared PNGs checked on the emulator: 1080 × 1350, green, navy, cream and white all match the frames (pattern on dark, corner ornament on light). **Not yet checked:** the choice sheet on a device, iOS.
 - 15 Dec 2026: **v2 frames approved by the developer** («Approved, build it»).
 - 15 Dec 2026: **Redesign v2 merged in; frames redrawn in v2.** `main` (1966d51a, ADR 0116) brought

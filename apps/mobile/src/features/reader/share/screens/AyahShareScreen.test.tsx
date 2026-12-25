@@ -4,11 +4,11 @@ import { AccessibilityInfo, PixelRatio } from 'react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import { openReaderTestContent } from '../../../../../jest/reader-test-db';
-import { renderUi } from '../../../../../jest/render-ui';
+import { flatStyle, renderUi } from '../../../../../jest/render-ui';
 import { getChapter, type ChapterRecord } from '../../data/chapters';
 import { getVersesBySurah, type VerseRecord } from '../../data/verses';
 import { captureAyahImage, shareAyahImage } from '../capture-ayah-image';
-import { readShareBackground, readShareMark } from '../share-prefs';
+import { readShareBackground, readShareMark, readShareShape } from '../share-prefs';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 
@@ -151,8 +151,8 @@ describe('AyahShareScreen', () => {
       fireEvent.press(view.getByRole('button', { name: 'Next To ayah' }));
     });
 
-    // Six sizes, each too tall: the two-ayah range is cut back to one ayah.
-    for (let size = 0; size < 6; size += 1) {
+    // Eight sizes, each too tall: the two-ayah range is cut back to one ayah.
+    for (let size = 0; size < 8; size += 1) {
       await layoutCapture(view, overflowing());
     }
 
@@ -169,6 +169,54 @@ describe('AyahShareScreen', () => {
 
     expect(readShareBackground()).toBe('white');
     expect(view.getByTestId('ayah-share-background-white').props.accessibilityState).toMatchObject({ checked: true });
+  });
+
+  it('opens on 9:16, switches the card to 16:9 and remembers it', async () => {
+    const view = await renderUi(screen(), { locale: 'ar' });
+    const size = () => {
+      const { minHeight, width } = flatStyle(view.getByTestId('ayah-share-capture', HIDDEN).props.style);
+      return [width, minHeight].map((points) => Math.round(Number(points) * PixelRatio.get()));
+    };
+    expect(size()).toEqual([1080, 1920]);
+
+    await act(async () => {
+      fireEvent.press(view.getByRole('tab', { name: 'عرضية ١٦:٩' }));
+    });
+
+    expect(size()).toEqual([1920, 1080]);
+    expect(readShareShape()).toBe('landscape');
+    expect(view.getByRole('tab', { name: 'عرضية ١٦:٩' })).toBeSelected();
+  });
+
+  it('opens on the remembered shape, and shares it', async () => {
+    storage.set(storageKeys.shareImage.shape, 'landscape');
+    const view = await renderUi(screen(), { locale: 'en' });
+    expect(view.getByRole('tab', { name: 'Landscape 16:9' })).toBeSelected();
+
+    await layoutCapture(view, { nativeEvent: { layout: { height: 1080 / PixelRatio.get(), width: 1920 / PixelRatio.get(), x: 0, y: 0 } } });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('ayah-share-share'));
+    });
+
+    expect(captureAyahImage).toHaveBeenCalledWith(expect.anything(), SHARE_FILE);
+  });
+
+  it('draws a new card to measure when the shape, the logo or the text changes, so its layout is always reported', async () => {
+    const view = await renderUi(screen(), { locale: 'en' });
+    const card = () => view.getByTestId('ayah-share-capture', HIDDEN);
+    await layoutCapture(view);
+    let last = card();
+    for (const change of [
+      () => fireEvent.press(view.getByTestId('ayah-share-shape-landscape')),
+      () => fireEvent(view.getByTestId('ayah-share-mark'), 'valueChange', false),
+      () => fireEvent.press(view.getByRole('button', { name: 'Next To ayah' })),
+    ]) {
+      await act(async () => {
+        change();
+      });
+      expect(card()).not.toBe(last);
+      last = card();
+    }
   });
 
   it('saves the logo switch, and hides the logo on the card when it is off', async () => {

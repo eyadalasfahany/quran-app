@@ -564,6 +564,11 @@
       "toLabel": "To ayah",
       "decrease": "Previous {{label}}",
       "increase": "Next {{label}}",
+      "shapeLabel": "Image shape",
+      "shape": {
+        "portrait": "Portrait 9:16",
+        "landscape": "Landscape 16:9"
+      },
       "background": "Background",
       "bg": {
         "white": "White",

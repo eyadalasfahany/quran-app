@@ -80,3 +80,17 @@ The ayah sheet's «مشاركة» tile shares the ayah as text (`ayahShareText`:
       sheet component. No new package, so still the one store build for `expo-sharing`.
 
 13. **Text share and tafsir (developer, 16 Dec 2026).** «مشاركة كنص» presents the system share sheet only after the choice sheet has closed. iOS drops a share sheet presented while that modal is still up. A third row, «مشاركة مع التفسير», is shown when a tafsir is selected, that pack is installed, and this ayah has a passage. The message is the ayah share text unchanged, then the tafsir's name, the range the passage covers, and the passage with tags removed. The words are the stored passage. No row when nothing is selected, the pack is not installed, or this ayah has no passage.
+
+## Amendment: two image shapes (developer, 25 Dec 2026)
+
+14. **9:16 or 16:9.** A segmented control between the preview and «الخلفية» picks the image's shape: «طولية ٩:١٦» / “Portrait 9:16” (default) or
+    «عرضية ١٦:٩» / “Landscape 16:9”. The choice is remembered (`reader.shareImageShape`). It replaces the size rule of item 4:
+    - **Exact sizes.** The PNG is always 1080 × 1920 or 1920 × 1080. Before, a short text gave a 4:5 image (1080 × 1350) and only a long one reached 9:16.
+    - **Text.** It starts at 76 px and steps down until it fits: to 36 px in 9:16 and to 28 px in 16:9. When it still does not fit, the range
+      stops there, as in item 2. The card grows past its shape rather than cut an ayah; no single Hafs ayah needs it (2:282 fits both, at 46 and 41 px).
+    - **16:9 layout.** The logo is 128 px, 56 px from the top; the side margin is 140 px; the girih pattern is one larger copy, so it has no seam.
+      In 9:16 the logo sits 96 px from the top.
+    - **Preview.** It keeps the same height for both shapes, so the controls do not move when the shape changes.
+    - **Fixed with it.** The second corner ornament of the white and cream cards is at the bottom, as the frame draws it; the app drew it at the top.
+    - Frames: `AyahShareImage`, `AyahShareImageWide`, `AyahShareImageCard`, `AyahShareImageCardWide` (new or changed parts wait for the developer's approval).
+      JS only: it ships as an EAS Update.

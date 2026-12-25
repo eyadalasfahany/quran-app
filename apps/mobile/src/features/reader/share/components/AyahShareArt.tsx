@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { PLAYER_PATTERN_SVG } from '@/features/audio/art/player-v2-art';
@@ -10,8 +10,9 @@ import {
   PATTERN_OFFSET,
   PATTERN_TILE_LIMIT,
   PATTERN_TILE_TOP,
-  PATTERN_WIDTH,
+  SHARE_SHAPE_SPECS,
   toPoints,
+  type ShareShape,
 } from '../ayah-image-fit';
 import type { ShareCardPalette } from '@quran/design-tokens';
 
@@ -27,6 +28,7 @@ export function AyahShareArt({
   art,
   width,
   height,
+  shape,
   testID = 'ayah-share-art',
 }: {
   art: ShareCardPalette['art'];
@@ -34,13 +36,15 @@ export function AyahShareArt({
   width: number;
   /** The card's height in layout points. */
   height: number;
+  shape: ShareShape;
   testID?: string;
 }) {
   if (art === 'none') {
     return null;
   }
 
-  const px = (value: number) => toPoints(value, width);
+  const px = (value: number) => toPoints(value, width, shape);
+  const { patternWidth } = SHARE_SHAPE_SPECS[shape];
 
   return (
     <View
@@ -53,23 +57,23 @@ export function AyahShareArt({
       {art === 'pattern' ? (
         <View testID={`${testID}-pattern`}>
           <SvgXml
-            height={px(PATTERN_WIDTH) * PATTERN_ASPECT}
+            height={px(patternWidth) * PATTERN_ASPECT}
             style={{ left: px(PATTERN_OFFSET), position: 'absolute', top: px(PATTERN_OFFSET) }}
-            width={px(PATTERN_WIDTH)}
+            width={px(patternWidth)}
             xml={PLAYER_PATTERN_SVG}
           />
-          {height > px(PATTERN_TILE_LIMIT) ? (
+          {shape === 'portrait' && height > px(PATTERN_TILE_LIMIT) ? (
             <SvgXml
-              height={px(PATTERN_WIDTH) * PATTERN_ASPECT}
+              height={px(patternWidth) * PATTERN_ASPECT}
               style={{ left: px(PATTERN_OFFSET), position: 'absolute', top: px(PATTERN_TILE_TOP) }}
-              width={px(PATTERN_WIDTH)}
+              width={px(patternWidth)}
               xml={PLAYER_PATTERN_SVG}
             />
           ) : null}
         </View>
       ) : null}
       {art === 'ornament' ? (
-        <View testID={`${testID}-ornament`}>
+        <View style={StyleSheet.absoluteFill} testID={`${testID}-ornament`}>
           <SvgXml
             height={px(ORNAMENT_SIZE)}
             style={{ left: px(ORNAMENT_OFFSET), position: 'absolute', top: px(ORNAMENT_OFFSET) }}

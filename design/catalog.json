@@ -88,8 +88,10 @@
     "AyahShareChoice",
     "AyahShareImage",
     "AyahShareImageCard",
+    "AyahShareImageCardWide",
     "AyahShareImageLimit",
     "AyahShareImagePalettes",
+    "AyahShareImageWide",
     "AyahSheet",
     "AyahSheetRiwayah",
     "AyahSheetRiwayahUnavailable",
@@ -3353,8 +3355,8 @@
   {
    "id": "AyahShareImage",
    "stack": "core",
-   "caption": "Share as image · v2 glass sheet, full detent: the live preview card floating with the v2 shadow, «الخلفية» group title over a grouped card of six swatches (gold ring on the chosen one), the «إضافة شعار طيبة» switch, then «من» and «إلى» side by side in one grouped card with 44 pt round steppers, and the «مشاركة الصورة» brand pill. Opens with the tapped ayah as start and end; same surah only (ADR 0120 items 2, 6, 7, 11) · Approved by the developer, 15 Dec 2026",
-   "status": "source",
+   "caption": "Share as image · v2 glass sheet, full detent: the live preview card floating with the v2 shadow, the «طولية ٩:١٦ / عرضية ١٦:٩» control (item 14, بانتظار الموافقة), «الخلفية» group title over a grouped card of six swatches (gold ring on the chosen one), the «إضافة شعار طيبة» switch, then «من» and «إلى» side by side in one grouped card with 44 pt round steppers, and the «مشاركة الصورة» brand pill. Opens with the tapped ayah as start and end; same surah only (ADR 0120 items 2, 6, 7, 11) · Approved by the developer, 15 Dec 2026",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -3389,14 +3391,14 @@
   {
    "id": "AyahShareImageCard",
    "stack": "core",
-   "caption": "The shared image · 1080 × 1350 PNG (4:5), shown at 390 wide, in the v2 long-ayah card style: the player card's green gradient and girih pattern, ayat in Amiri Quran exactly as stored with gold «﴿N﴾» marks, the «آية اليوم» divider (gold lines and diamond), the caption in the app language, and the Taybah app icon at the top (switch on). Grows to 1920 tall (9:16) for longer text (ADR 0120 items 3–6, 11) · Approved by the developer, 15 Dec 2026",
-   "status": "source",
+   "caption": "The shared image · 9:16, always 1080 × 1920 PNG (ADR 0120 item 14, بانتظار الموافقة), shown at 390 wide, in the v2 long-ayah card style: the player card's green gradient and girih pattern, ayat in Amiri Quran exactly as stored with gold «﴿N﴾» marks, the «آية اليوم» divider (gold lines and diamond), the caption in the app language, and the Taybah app icon at the top (switch on). (ADR 0120 items 3–6, 11) · Approved by the developer, 15 Dec 2026",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": true,
    "drawnSize": "compact",
    "window": [
     390,
-    488
+    693
    ],
    "sizeFrames": {},
    "variants": {
@@ -3424,6 +3426,42 @@
    "frames": [
     "AyahShareImageCard",
     "AyahShareImageCardEnglish"
+   ]
+  },
+  {
+   "id": "AyahShareImageCardWide",
+   "stack": "core",
+   "caption": "The shared image · 16:9, 1920 × 1080 PNG, shown at 390 wide: the logo at 128 px, the ayat across the width, one large copy of the girih pattern (ADR 0120 item 14) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AyahShareImageCardWide",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AyahShareImageCardWide",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AyahShareImageCardWide",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AyahShareImageCardWide",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AyahShareImageCardWide"
    ]
   },
   {
@@ -3496,6 +3534,42 @@
    },
    "frames": [
     "AyahShareImagePalettes"
+   ]
+  },
+  {
+   "id": "AyahShareImageWide",
+   "stack": "core",
+   "caption": "Share as image · «عرضية ١٦:٩» chosen: the preview is the wide image, in the same space, so nothing below it moves (ADR 0120 item 14) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AyahShareImageWide",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AyahShareImageWide",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AyahShareImageWide",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AyahShareImageWide",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AyahShareImageWide"
    ]
   },
   {

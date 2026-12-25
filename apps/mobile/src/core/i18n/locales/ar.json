@@ -568,6 +568,11 @@
       "toLabel": "إلى الآية",
       "decrease": "{{label}} السابقة",
       "increase": "{{label}} التالية",
+      "shapeLabel": "شكل الصورة",
+      "shape": {
+        "portrait": "طولية ٩:١٦",
+        "landscape": "عرضية ١٦:٩"
+      },
       "background": "الخلفية",
       "bg": {
         "white": "أبيض",

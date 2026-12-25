@@ -23,20 +23,21 @@ import { AyahShareCard } from '../components/AyahShareCard';
 import { AyahShareNote } from '../components/AyahShareNote';
 import { ShareBackgroundPicker } from '../components/ShareBackgroundPicker';
 import { ShareMarkToggle } from '../components/ShareMarkToggle';
-import { IMAGE_WIDTH, MIN_IMAGE_HEIGHT } from '../ayah-image-fit';
+import { ShareShapePicker } from '../components/ShareShapePicker';
+import { SHARE_SHAPE_SPECS, type ShareShape } from '../ayah-image-fit';
 import { ayahImageParts, ayahImageText } from '../ayah-image-text';
 import { canStep, endLimit, initialRange, stepEnd, stepStart, type AyahRange } from '../ayah-range';
 import { captureAyahImage, shareAyahImage, shareFileName, type CardRef } from '../capture-ayah-image';
 import { shareCaption } from '../share-caption';
-import { readShareBackground, readShareMark, saveShareBackground, saveShareMark } from '../share-prefs';
+import { readShareBackground, readShareMark, readShareShape, saveShareBackground, saveShareMark, saveShareShape } from '../share-prefs';
 import { useAyahImageFit } from '../useAyahImageFit';
 import { useShownRiwayahText } from '../../riwayah-reading';
 import { riwayahDisplayRange, riwayahImageParts, riwayahImageText, riwayahUnitOf } from '../riwayah-share';
 
-// Frame AyahShareImage: the preview is 220 to 460 pt tall, following the window height less 400 pt of controls.
+// Frame AyahShareImage: the preview is 220 to 460 pt tall, following the window height less 500 pt of controls.
 const PREVIEW_MIN_HEIGHT = 220;
 const PREVIEW_MAX_HEIGHT = 460;
-const PREVIEW_CHROME_HEIGHT = 400;
+const PREVIEW_CHROME_HEIGHT = 500;
 // Frame AyahShareImage: 12 pt between the sheet's blocks, 20 pt under the last one.
 const SHEET_GAP = 12;
 const SHEET_PADDING_BOTTOM = 20;
@@ -55,8 +56,8 @@ function openContentExecutor(): SqlExecutor | null {
 }
 
 /**
- * The ayah image sheet (ADR 0120): a preview of the card, the background and mark choices, the ayah range and the
- * share button. The card that is captured is drawn off screen at the width of a 1080 px image.
+ * The ayah image sheet (ADR 0120): a preview of the card, the shape, background and mark choices, the ayah range and the
+ * share button. The card that is captured is drawn off screen at the size of the PNG (1080 × 1920 or 1920 × 1080).
  */
 export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey: string; testID?: string }) {
   const { t } = useTranslation();
@@ -110,6 +111,7 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
   const [fitMaxEnd, setFitMaxEnd] = useState<number | null>(null);
   const [background, setBackground] = useState<ShareCardBackgroundKey>(() => readShareBackground());
   const [mark, setMark] = useState(() => readShareMark());
+  const [shape, setShape] = useState<ShareShape>(() => readShareShape());
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const captureRef = useRef<CardRef['current']>(null);
@@ -131,8 +133,10 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
       : `${shareCaption(t, surahName, shownRange, locale)} · ${t('reader.riwayah.shareCaption', { name: riwayahName })}`;
   const captionDirection = locale === 'ar' ? 'rtl' : 'ltr';
   const palette = shareCardPalettes[background];
-  const captureWidth = IMAGE_WIDTH / PixelRatio.get();
-  const fit = useAyahImageFit(`${face ?? ''}|${text}|${mark ? 'logo' : ''}`, captureWidth);
+  const spec = SHARE_SHAPE_SPECS[shape];
+  const captureWidth = spec.width / PixelRatio.get();
+  const fitKey = `${shape}|${face ?? ''}|${text}|${mark ? 'logo' : ''}`;
+  const fit = useAyahImageFit(fitKey, captureWidth, shape);
 
   // A text that does not fit even at the smallest size shrinks the range by one ayah and is measured again. The new
   // text is a new fit key, so this runs once per step and never loops. A single ayah stays at the smallest size.
@@ -141,7 +145,7 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
     setRange({ start: range.start, end: range.end - 1 });
   }
 
-  const aspect = (fit.heightPx ?? MIN_IMAGE_HEIGHT) / IMAGE_WIDTH;
+  const aspect = (fit.heightPx ?? spec.height) / spec.width;
   const limit = endLimit(range, versesCount, fitMaxEnd);
   const note = failed
     ? t('reader.share.failed')
@@ -164,6 +168,13 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
 
   const onBackground = (key: ShareCardBackgroundKey) => {
     setBackground(saveShareBackground(key));
+  };
+
+  // The limit was measured for the other shape, so it is found again for this one.
+  const onShape = (value: ShareShape) => {
+    setShape(saveShareShape(value));
+    setFitMaxEnd(null);
+    setFailed(false);
   };
 
   const onMark = (value: boolean) => {
@@ -198,6 +209,7 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
     showLogo: mark,
     palette,
     parts,
+    shape,
     text,
   } as const;
 
@@ -228,6 +240,7 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
           label={t('reader.share.previewLabel', { caption })}
           testID={`${testID}-preview`}
         />
+        <ShareShapePicker onChange={onShape} testID={`${testID}-shape`} value={shape} />
         <ShareBackgroundPicker onChange={onBackground} testID={`${testID}-background`} value={background} />
         <ShareMarkToggle onChange={onMark} testID={`${testID}-mark`} value={mark} />
         <AyahRangeRow
@@ -254,7 +267,10 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
         pointerEvents="none"
         style={{ left: OFFSCREEN_LEFT, position: 'absolute', top: 0 }}
       >
+        {/* A new card per measurement: most cards are exactly the image's height, and React Native reports a layout only
+            when it changes, so a card that was kept would never report the next text. */}
         <AyahShareCard
+          key={`${fitKey}|${fit.fontSize}`}
           {...cardProps}
           onLayout={fit.onLayout}
           ref={captureRef}

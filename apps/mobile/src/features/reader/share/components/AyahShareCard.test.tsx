@@ -3,7 +3,7 @@ import { Children, type ReactElement } from 'react';
 import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 
 import { flatStyle, renderUi } from '../../../../../jest/render-ui';
-import { LOGO_RADIUS, LOGO_SIZE } from '../ayah-image-fit';
+import { LOGO_RADIUS, SHARE_SHAPE_SPECS } from '../ayah-image-fit';
 import { ayahImageParts, ayahImageText } from '../ayah-image-text';
 
 import appLogo from '../../../../../assets/images/icon.png';
@@ -31,6 +31,7 @@ function card(props: Partial<AyahShareCardProps> = {}) {
       palette={shareCardPalettes.green}
       showLogo
       parts={parts}
+      shape="portrait"
       text={text}
       width={540}
       {...props}
@@ -89,9 +90,9 @@ describe('AyahShareCard', () => {
 
     expect(view.getByTestId('ayah-share-card-caption').props.children).toBe('الفاتحة · الآية ١');
     expect(logo.props.source).toBe(appLogo);
-    expect(flatStyle(logo.props.style).width).toBe((LOGO_SIZE * 540) / 1080);
-    expect(flatStyle(logo.props.style).height).toBe((LOGO_SIZE * 540) / 1080);
-    expect(flatStyle(logo.props.style).borderRadius).toBeCloseTo(((LOGO_SIZE * 540) / 1080) * LOGO_RADIUS);
+    expect(flatStyle(logo.props.style).width).toBe((SHARE_SHAPE_SPECS.portrait.logoSize * 540) / 1080);
+    expect(flatStyle(logo.props.style).height).toBe((SHARE_SHAPE_SPECS.portrait.logoSize * 540) / 1080);
+    expect(flatStyle(logo.props.style).borderRadius).toBeCloseTo(((SHARE_SHAPE_SPECS.portrait.logoSize * 540) / 1080) * LOGO_RADIUS);
   });
 
   it('shows the logo in Arabic and English, and hides it when the switch is off', async () => {
@@ -104,6 +105,26 @@ describe('AyahShareCard', () => {
     const hidden = await renderUi(card({ showLogo: false }), { locale: 'ar' });
     expect(hidden.queryByTestId('ayah-share-card-mark', SHOWN)).toBeNull();
     expect(hidden.queryByTestId('ayah-share-card-mark-row', SHOWN)).toBeNull();
+  });
+
+  it.each([
+    ['portrait', 540, 960],
+    ['landscape', 960, 540],
+  ] as const)('is at least the whole %s image, and grows rather than cut the ayat', async (shape, width, height) => {
+    const view = await renderUi(card({ shape, width }), { locale: 'ar' });
+    const style = flatStyle(view.getByTestId('ayah-share-card').props.style);
+
+    expect(style.width).toBe(width);
+    expect(style.minHeight).toBe(height);
+    expect(style.height).toBeUndefined();
+    expect(style.maxHeight).toBeUndefined();
+  });
+
+  it.each(['portrait', 'landscape'] as const)('starts the ayat below the logo in the %s image', async (shape) => {
+    const { logoSize, logoTop, width } = SHARE_SHAPE_SPECS[shape];
+    const view = await renderUi(card({ shape, width }), { locale: 'ar' });
+
+    expect(flatStyle(view.getByTestId('ayah-share-card').props.style).paddingTop).toBeGreaterThan(logoTop + logoSize);
   });
 
   it('draws the divider under the ayat', async () => {
@@ -142,12 +163,6 @@ describe('AyahShareCard', () => {
     expect(flatStyle(view.getByTestId('ayah-share-card-caption').props.style).fontSize).toBe(30);
     expect(flatStyle(view.getByTestId('ayah-share-card-text').props.style).fontSize).toBe(64);
     expect(flatStyle(view.getByTestId('ayah-share-card').props.style).width).toBe(1080);
-  });
-
-  it('keeps the card at least 1350 image px tall, scaled to the width', async () => {
-    const view = await renderUi(card({ width: 540 }), { locale: 'ar' });
-
-    expect(flatStyle(view.getByTestId('ayah-share-card').props.style).minHeight).toBe(675);
   });
 
   it('uses the palette caption for the caption', async () => {

@@ -1,11 +1,8 @@
 import {
   CARD_GAP,
-  IMAGE_WIDTH,
-  LOGO_CLEARANCE,
-  LOGO_SIZE,
-  MAX_IMAGE_HEIGHT,
-  MIN_IMAGE_HEIGHT,
-  QURAN_TEXT_SIZES,
+  DEFAULT_SHARE_SHAPE,
+  SHARE_SHAPES,
+  SHARE_SHAPE_SPECS,
   fitsImage,
   nextTextSize,
   toImagePx,
@@ -13,60 +10,62 @@ import {
 } from './ayah-image-fit';
 
 describe('ayah image fit', () => {
-  it('keeps the image between 4:5 and 9:16 at 1080 wide', () => {
-    expect(IMAGE_WIDTH).toBe(1080);
-    expect(MIN_IMAGE_HEIGHT).toBe(1350);
-    expect(MAX_IMAGE_HEIGHT).toBe(1920);
+  it('offers exactly 9:16 and 16:9, and opens on 9:16', () => {
+    expect(SHARE_SHAPES).toEqual(['portrait', 'landscape']);
+    expect(DEFAULT_SHARE_SHAPE).toBe('portrait');
+    expect(SHARE_SHAPE_SPECS.portrait).toMatchObject({ width: 1080, height: 1920 });
+    expect(SHARE_SHAPE_SPECS.landscape).toMatchObject({ width: 1920, height: 1080 });
     expect(CARD_GAP).toBe(44);
   });
 
-  it('clears the app logo: the icon height, so the ayat start below it', () => {
-    expect(LOGO_SIZE).toBe(176);
-    expect(LOGO_CLEARANCE).toBe(LOGO_SIZE);
-  });
+  describe.each(SHARE_SHAPES)('nextTextSize, %s', (shape) => {
+    const sizes = SHARE_SHAPE_SPECS[shape].textSizes;
 
-  describe('nextTextSize', () => {
-    it('steps down through the text sizes', () => {
-      expect(nextTextSize(QURAN_TEXT_SIZES[0])).toBe(58);
-      expect(nextTextSize(58)).toBe(52);
-      expect(nextTextSize(52)).toBe(46);
-      expect(nextTextSize(46)).toBe(41);
-      expect(nextTextSize(41)).toBe(36);
-    });
-
-    it('returns null at the smallest size', () => {
-      expect(nextTextSize(36)).toBeNull();
-    });
-
-    it('steps from a size that is not in the list to the next one below it', () => {
-      expect(nextTextSize(50)).toBe(46);
+    it('steps down through every text size, then returns null', () => {
+      const seen = [sizes[0]!];
+      for (let next = nextTextSize(sizes[0]!, shape); next !== null; next = nextTextSize(next, shape)) {
+        seen.push(next);
+      }
+      expect(seen).toEqual(sizes);
+      expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
     });
   });
 
-  describe('fitsImage', () => {
-    it('accepts a card up to the tallest image', () => {
-      expect(fitsImage(MAX_IMAGE_HEIGHT)).toBe(true);
-      expect(fitsImage(MIN_IMAGE_HEIGHT)).toBe(true);
+  it('steps from a size that is not in the list to the next one below it', () => {
+    expect(nextTextSize(50, 'portrait')).toBe(46);
+  });
+
+  describe.each(SHARE_SHAPES)('fitsImage, %s', (shape) => {
+    const { height } = SHARE_SHAPE_SPECS[shape];
+
+    it('accepts a card at the image height, and one that pixel rounding made a little taller', () => {
+      expect(fitsImage(height, shape)).toBe(true);
+      expect(fitsImage(height + 1.2, shape)).toBe(true);
     });
 
-    it('rejects a card taller than the tallest image', () => {
-      expect(fitsImage(MAX_IMAGE_HEIGHT + 1)).toBe(false);
+    it('rejects a card taller than the image', () => {
+      expect(fitsImage(height + 3, shape)).toBe(false);
+    });
+
+    // An empty card is exactly the image's height, laid out in points: it must fit on every screen density.
+    it.each([1.5, 2, 2.625, 2.75, 3, 3.5])('fits a card laid out at the image height on a %s× screen', (ratio) => {
+      const { width } = SHARE_SHAPE_SPECS[shape];
+      const layoutWidth = width / ratio;
+      const laidOut = Math.fround(Math.ceil(toPoints(height, layoutWidth, shape) * ratio) / ratio);
+      expect(fitsImage(toImagePx(laidOut, layoutWidth, shape), shape)).toBe(true);
     });
   });
 
   describe('px and points', () => {
-    it('converts image pixels to points', () => {
-      expect(toPoints(1080, 360)).toBe(360);
-      expect(toPoints(540, 360)).toBe(180);
-    });
-
-    it('converts points to image pixels', () => {
-      expect(toImagePx(360, 360)).toBe(1080);
-      expect(toImagePx(180, 360)).toBe(540);
+    it("converts with the shape's own width", () => {
+      expect(toPoints(1080, 360, 'portrait')).toBe(360);
+      expect(toPoints(1920, 360, 'landscape')).toBe(360);
+      expect(toImagePx(180, 360, 'portrait')).toBe(540);
+      expect(toImagePx(180, 360, 'landscape')).toBe(960);
     });
 
     it('round-trips a value', () => {
-      expect(toImagePx(toPoints(96, 390), 390)).toBeCloseTo(96);
+      expect(toImagePx(toPoints(96, 390, 'landscape'), 390, 'landscape')).toBeCloseTo(96);
     });
   });
 });

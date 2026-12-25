@@ -22,6 +22,7 @@ function card(props: Partial<AyahShareCardProps> = {}) {
       showLogo={false}
       text={ayahImageText(verses)}
       width={540}
+      shape="portrait"
       {...props}
     />
   );

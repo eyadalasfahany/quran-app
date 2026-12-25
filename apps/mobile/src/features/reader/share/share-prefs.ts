@@ -2,6 +2,8 @@ import { shareCardBackgroundKeys, defaultShareCardBackground, type ShareCardBack
 
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
+import { DEFAULT_SHARE_SHAPE, SHARE_SHAPES, type ShareShape } from './ayah-image-fit';
+
 /**
  * The card background the person chose for ayah images (ADR 0120): remembered, local only. An unreadable store, or a
  * stored value that is no longer a background, reads as the default green.
@@ -42,4 +44,24 @@ export function saveShareMark(value: boolean): boolean {
     // Storage can be unavailable; the in-memory value still applies for this session.
   }
   return value;
+}
+
+/** The image shape the person chose (ADR 0120 item 14). An unreadable store or an unknown value reads as 9:16. */
+export function readShareShape(): ShareShape {
+  try {
+    const stored = storage.getString(storageKeys.shareImage.shape);
+    return SHARE_SHAPES.find((shape) => shape === stored) ?? DEFAULT_SHARE_SHAPE;
+  } catch {
+    return DEFAULT_SHARE_SHAPE;
+  }
+}
+
+/** Saves the shape. Returns the value stored. */
+export function saveShareShape(shape: ShareShape): ShareShape {
+  try {
+    storage.set(storageKeys.shareImage.shape, shape);
+  } catch {
+    // Storage can be unavailable; the in-memory value still applies for this session.
+  }
+  return shape;
 }

@@ -4,14 +4,14 @@ import { SvgXml } from 'react-native-svg';
 
 import { ayahOrnament } from '@/features/home/art/home-v2-art';
 
-import { renderUi } from '../../../../../jest/render-ui';
+import { flatStyle, renderUi } from '../../../../../jest/render-ui';
 
 import { AyahShareArt } from './AyahShareArt';
 
 const SHOWN = { includeHiddenElements: true } as const;
 
 function art(props: Partial<React.ComponentProps<typeof AyahShareArt>> = {}) {
-  return <AyahShareArt art="pattern" height={400} width={540} {...props} />;
+  return <AyahShareArt art="pattern" height={400} shape="portrait" width={540} {...props} />;
 }
 
 // The SVG copies a layer draws, read from the layer's wrapper: each copy is an SvgXml with its markup.
@@ -36,11 +36,22 @@ describe('AyahShareArt', () => {
     expect(copiesOf(view, 'ayah-share-art-pattern')).toHaveLength(2);
   });
 
+  it('covers the wide image with one copy of the pattern', async () => {
+    const view = await renderUi(art({ height: 1080, shape: 'landscape', width: 1920 }), { locale: 'en' });
+    const [copy, ...rest] = copiesOf(view, 'ayah-share-art-pattern') as unknown as ReactElement<{ height: number; width: number; style: { left: number; top: number } }>[];
+
+    expect(rest).toHaveLength(0);
+    expect(copy!.props.width + copy!.props.style.left).toBeGreaterThanOrEqual(1920);
+    expect(copy!.props.height + copy!.props.style.top).toBeGreaterThanOrEqual(1080);
+  });
+
   it('draws the ornament twice, in opposite corners, for the light palettes', async () => {
     const view = await renderUi(art({ art: 'ornament' }), { locale: 'en' });
 
     expect(view.getByTestId('ayah-share-art-ornament', SHOWN)).toBeOnTheScreen();
     expect(view.queryByTestId('ayah-share-art-pattern', SHOWN)).toBeNull();
+    // The layer fills the card, so «bottom» is the card's bottom edge.
+    expect(flatStyle(view.getByTestId('ayah-share-art-ornament', SHOWN).props.style)).toMatchObject({ bottom: 0, position: 'absolute', top: 0 });
     const [first, second] = copiesOf(view, 'ayah-share-art-ornament');
     expect(copiesOf(view, 'ayah-share-art-ornament')).toHaveLength(2);
     expect(first?.props.xml).toBe(ayahOrnament);

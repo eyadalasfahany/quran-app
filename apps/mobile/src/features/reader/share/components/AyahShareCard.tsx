@@ -13,18 +13,16 @@ import {
   CARD_GAP,
   CARD_PADDING_BOTTOM,
   CARD_PADDING_TOP,
-  CARD_PADDING_X,
   DIVIDER_DIAMOND,
   DIVIDER_GAP,
   DIVIDER_LINE_HEIGHT,
   DIVIDER_LINE_WIDTH,
-  LOGO_CLEARANCE,
+  LOGO_GAP,
   LOGO_RADIUS,
-  LOGO_SIZE,
-  LOGO_TOP,
-  MIN_IMAGE_HEIGHT,
   QURAN_LINE_HEIGHT,
+  SHARE_SHAPE_SPECS,
   toPoints,
+  type ShareShape,
 } from '../ayah-image-fit';
 import { paletteBackground } from '../share-style';
 
@@ -34,8 +32,10 @@ import { AyahShareArt } from './AyahShareArt';
 
 // The props are shared by the preview and the captured image: both draw this card (ADR 0120 item 4).
 export type AyahShareCardProps = {
-  /** Layout points. Every length in the card is an image px from ayah-image-fit, scaled by width / IMAGE_WIDTH. */
+  /** Layout points. Every length in the card is an image px from ayah-image-fit, scaled by width / the shape's width. */
   width: number;
+  /** The image's shape: 9:16 or 16:9. The card is at least that tall, and taller only when even the smallest text needs it. */
+  shape: ShareShape;
   /** The ayat as one paragraph, exactly as ayahImageText built them. Used as the ayat's accessibility label; drawn through the glyph map (ADR 0142). */
   text: string;
   /** The same ayat, one part each (ayahImageParts): the text as stored, and its « ﴿N﴾» marker, drawn in the accent. */
@@ -44,7 +44,7 @@ export type AyahShareCardProps = {
   /** The Taybah app icon at the top of the card, or hidden when the switch is off. */
   showLogo: boolean;
   palette: ShareCardPalette;
-  /** Quran text size in image px (one of QURAN_TEXT_SIZES). */
+  /** Quran text size in image px (one of the shape's textSizes). */
   fontSize: number;
   /**
    * A riwayah's own font family (ADR 0100). With a face the text is drawn as stored, with no Hafs glyph map, and each
@@ -68,6 +68,7 @@ export type AyahShareCardProps = {
  */
 export function AyahShareCard({
   width,
+  shape,
   text,
   parts,
   caption,
@@ -81,7 +82,8 @@ export function AyahShareCard({
   accessibilityLabel,
   testID = 'ayah-share-card',
 }: AyahShareCardProps) {
-  const px = (value: number) => toPoints(value, width);
+  const px = (value: number) => toPoints(value, width, shape);
+  const spec = SHARE_SHAPE_SPECS[shape];
   // The art layer covers the whole card, so its height is the card's laid-out height (known after the first layout).
   const [cardHeight, setCardHeight] = useState<number | null>(null);
 
@@ -121,11 +123,11 @@ export function AyahShareCard({
           alignItems: 'center',
           gap: px(CARD_GAP),
           justifyContent: 'center',
-          minHeight: px(MIN_IMAGE_HEIGHT),
+          minHeight: px(spec.height),
           overflow: 'hidden',
           paddingBottom: px(CARD_PADDING_BOTTOM),
-          paddingHorizontal: px(CARD_PADDING_X),
-          paddingTop: px(CARD_PADDING_TOP + (showLogo ? LOGO_CLEARANCE : 0)),
+          paddingHorizontal: px(spec.paddingX),
+          paddingTop: px(showLogo ? spec.logoTop + spec.logoSize + LOGO_GAP : CARD_PADDING_TOP),
           width,
         },
         paletteBackground(palette),
@@ -135,7 +137,8 @@ export function AyahShareCard({
     >
       <AyahShareArt
         art={palette.art}
-        height={cardHeight ?? px(MIN_IMAGE_HEIGHT)}
+        height={cardHeight ?? px(spec.height)}
+        shape={shape}
         testID={`${testID}-art`}
         width={width}
       />
@@ -144,15 +147,15 @@ export function AyahShareCard({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
-          style={{ alignItems: 'center', left: 0, position: 'absolute', right: 0, top: px(LOGO_TOP) }}
+          style={{ alignItems: 'center', left: 0, position: 'absolute', right: 0, top: px(spec.logoTop) }}
           testID={`${testID}-mark-row`}
         >
           <Image
             source={appLogo}
             style={{
-              borderRadius: px(LOGO_SIZE) * LOGO_RADIUS,
-              height: px(LOGO_SIZE),
-              width: px(LOGO_SIZE),
+              borderRadius: px(spec.logoSize) * LOGO_RADIUS,
+              height: px(spec.logoSize),
+              width: px(spec.logoSize),
             }}
             testID={`${testID}-mark`}
           />
