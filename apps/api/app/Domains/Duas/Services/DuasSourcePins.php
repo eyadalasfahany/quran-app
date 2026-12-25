@@ -41,6 +41,15 @@ final class DuasSourcePins
             $issues[] = new ImportIssue(ImportIssue::ERROR, 'hisn_pin_mismatch', 'duas.sunnah_hisn.sha256');
         }
 
+        $hadithPin = config('duas.hadith_duas.sha256');
+        $hadithFile = (string) config('duas.hadith_duas.output');
+
+        if (! is_string($hadithPin) || $hadithPin === '') {
+            $issues[] = new ImportIssue($missingPin, 'hadith_duas_pin_not_set', 'duas.hadith_duas.sha256');
+        } elseif (! is_file($hadithFile) || ! hash_equals($hadithPin, (string) hash_file('sha256', $hadithFile))) {
+            $issues[] = new ImportIssue(ImportIssue::ERROR, 'hadith_duas_pin_mismatch', 'duas.hadith_duas.sha256');
+        }
+
         return $issues;
     }
 }

@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 604,
-  "assetCount": 74,
-  "bytesSavedVsInline": 48529150,
+  "frameCount": 606,
+  "assetCount": 75,
+  "bytesSavedVsInline": 48731916,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -544,6 +544,8 @@
       "PrayerGuideSurah",
       "PrayerGuideWhatNext",
       "PrayerGuideSunnah",
+      "PrayerGuideNafl",
+      "PrayerGuideNaflHajah",
       "PrayerGuideFiqhTopic",
       "PrayerGuideFiqhTopicCases",
       "PrayerGuideFiqhList",
@@ -5559,6 +5561,26 @@
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideSunnah.html",
       "bytes": 15436
+    },
+    {
+      "id": "PrayerGuideNafl",
+      "stack": "prayer-guide",
+      "caption": "«النوافل» · the istikhara prayer, its dua and hadith (ADR 0154)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideNafl.html",
+      "bytes": 8486
+    },
+    {
+      "id": "PrayerGuideNaflHajah",
+      "stack": "prayer-guide",
+      "caption": "«النوافل» · the prayer of need, its dua and hadith (ADR 0154)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideNaflHajah.html",
+      "bytes": 7383
     },
     {
       "id": "PrayerGuideFiqhTopic",

@@ -12839,6 +12839,26 @@
    "source_text_sha256": "ec490238d188bf98f836f7e286d20304ba01285ed8884062bf50c3af60f1386a",
    "decided_by": "orchestrator_pattern",
    "decision": "drop"
+  },
+  {
+   "id": "hd-ibnmajah-1385",
+   "group": "hadith",
+   "decision": "keep",
+   "decided_by": "developer:2026-12-25",
+   "source_text_sha256": "8413e304eaa2fa9f6c3455e16712525b2a90c0f8142edfc83dcd1536ae951d07",
+   "refs": [
+    {
+     "collection": "ibnmajah",
+     "number": "1385",
+     "status": "reviewed"
+    }
+   ],
+   "excerpt": {
+    "char_from": 547,
+    "char_to": 745,
+    "excerpt_sha256": "21f81094c9ab0c27d4ab8ef964725942121d94340ed02600bad79df0162c79dd",
+    "edge_trim": "closed-list-v1"
+   }
   }
  ],
  "second_review": "2026-12-01",

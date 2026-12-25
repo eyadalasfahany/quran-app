@@ -18,6 +18,8 @@ return [
         'home' => ['ar' => 'المنزل', 'en' => 'Home'],
         'masjid' => ['ar' => 'المسجد', 'en' => 'The masjid'],
         'prayer' => ['ar' => 'الصلاة', 'en' => 'Prayer'],
+        'istikhara' => ['ar' => 'الاستخارة', 'en' => 'Istikhara'],
+        'hajah' => ['ar' => 'صلاة الحاجة', 'en' => 'The prayer of need'],
         'distress' => ['ar' => 'الكرب', 'en' => 'Distress'],
         'fear' => ['ar' => 'الخوف', 'en' => 'Fear'],
         'waswasa' => ['ar' => 'الوسوسة', 'en' => 'Whispers'],

@@ -12,6 +12,7 @@ use App\Domains\Duas\Models\DuaSourcedText;
 /**
  * ADR 0044-duas task 2b: a Duas pack that lists prophetic rows is built only when HadeethEnc is granted.
  * ADR 0105 (step 6): a pack that lists sourced dua texts is built only when the source of each origin is granted.
+ * A source recorded as not_required (fawazahmed0, ADR 0042) needs no grant (ADR 0154).
  */
 final class DuasPackReadiness
 {
@@ -19,6 +20,7 @@ final class DuasPackReadiness
     private const array SOURCE_CODE_BY_ORIGIN = [
         'masnun' => 'masnun-dua',
         'sunnah_hisn' => 'sunnahcom',
+        'hadith' => 'fawazahmed0',
     ];
 
     public function assertReady(int $resourceId): void
@@ -43,7 +45,7 @@ final class DuasPackReadiness
     {
         $source = ContentSource::query()->where('code', $code)->first();
 
-        if ($source?->permission_status !== PermissionStatus::Granted) {
+        if (! in_array($source?->permission_status, [PermissionStatus::Granted, PermissionStatus::NotRequired], true)) {
             throw new PackBuildException(
                 sprintf('Duas content (%s) is present but the %s source is not granted. The pack is not built.', $label, $code),
             );

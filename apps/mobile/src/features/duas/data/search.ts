@@ -242,7 +242,7 @@ function sourcedCategoryId(row: { origin: SourcedOrigin; groupId: number | null;
   if (row.origin === 'masnun') {
     return row.parentId === null ? null : `masnun:${row.parentId}`;
   }
-  if (row.groupId === null) {
+  if (row.groupId === null || row.origin === 'hadith') {
     return null;
   }
   return row.origin === 'sunnah_hisn' ? `sunnahhisn:${row.groupId}` : `hadeethenc:${row.groupId}`;

@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **604** frames · **30** stacks
+Total: **606** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -495,6 +495,8 @@ Total: **604** frames · **30** stacks
 | `PrayerGuideSurah` | prayer-guide | compact | ar-light | source | Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideWhatNext` | prayer-guide | compact | ar-light | source | «ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideSunnah` | prayer-guide | compact | ar-light | source | «سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideNafl` | prayer-guide | compact | ar-light | source | «النوافل» · the istikhara prayer, its dua and hadith (ADR 0154) |
+| `PrayerGuideNaflHajah` | prayer-guide | compact | ar-light | source | «النوافل» · the prayer of need, its dua and hadith (ADR 0154) |
 | `PrayerGuideFiqhTopic` | prayer-guide | compact | ar-light | source | أحكام الصلاة · داخل تبويب «أحكام» · قاعدة، قائمة مرقّمة، ملاحظة |
 | `PrayerGuideFiqhTopicCases` | prayer-guide | compact | ar-light | source | أحكام الصلاة · داخل تبويب «أحكام» · قاعدة مع حالات وأمثلة (بعد التمرير) |
 | `PrayerGuideFiqhList` | prayer-guide | compact | ar-light | awaiting-approval | أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة) |

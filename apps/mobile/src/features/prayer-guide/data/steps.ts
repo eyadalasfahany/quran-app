@@ -2,15 +2,16 @@ import type { GuideImageId } from './images';
 import type { GuideTextId } from './texts';
 
 /**
- * The how-to-pray guide (ADR 0101): wudu, then one prayer of two rak'ahs with a «ماذا بعد؟» table for the others. The
- * form follows the developer's reference guide ("My Prayer"); the words are Hisn al-Muslim's (`texts.ts`).
+ * The how-to-pray guide (ADR 0101): wudu, then one prayer of two rak'ahs with a «ماذا بعد؟» table for the others, then
+ * the voluntary prayers («النوافل», ADR 0154). The form follows the developer's reference guide ("My Prayer"); the words
+ * are Hisn al-Muslim's (`texts.ts`), or a reviewed hadith excerpt.
  *
  * Each step's title and instruction are interface copy, `prayerGuide.steps.<id>.title` and `.body` in the locale
  * files. `texts` are the words said in that step, in order. `surah` names a surah to recite: the guide shows its name
  * only and opens it in the reader (ADR 0014: no Quran text, transliteration or translation here). `repeat` is how
  * many times the action is done (wudu washes).
  */
-export type GuidePart = 'wudu' | 'salah' | 'fiqh';
+export type GuidePart = 'wudu' | 'salah' | 'nafl' | 'fiqh';
 
 export type GuideStep = {
   id: string;
@@ -22,6 +23,8 @@ export type GuideStep = {
   table?: 'rakahs';
   /** A list drawn under the step: «سنن القراءة» (`SUNNAH_RECITATIONS`) or the khuff points (`KHUFF_POINTS`). */
   list?: 'sunnahRecitations' | 'khuff';
+  /** The hadith the step's instruction restates; shown as a citation under the step (ADR 0154). */
+  refs?: readonly HadithRef[];
 };
 
 export const WUDU_STEPS: readonly GuideStep[] = [
@@ -63,10 +66,16 @@ export const SALAH_STEPS: readonly GuideStep[] = [
  * `cite` is the number people quote (for Muslim, Fuad Abd al-Baqi's), shown in the label.
  */
 export type HadithRef = {
-  collection: 'bukhari' | 'muslim' | 'nasai' | 'abudawud' | 'tirmidhi';
+  collection: 'bukhari' | 'muslim' | 'nasai' | 'abudawud' | 'tirmidhi' | 'ibnmajah';
   hadithNumber: string;
   cite: string;
 };
+
+/** «النوافل» (ADR 0154): istikhara and the prayer of need. Each step's words are in `GUIDE_TEXTS`, its hadith in `refs`. */
+export const NAFL_STEPS: readonly GuideStep[] = [
+  { id: 'istikhara', sketch: 'seated', texts: ['istikhara'], refs: [{ collection: 'bukhari', hadithNumber: '1166', cite: '1166' }] },
+  { id: 'hajah', sketch: 'seated', texts: ['hajah'], refs: [{ collection: 'ibnmajah', hadithNumber: '1385', cite: '1385' }] },
+];
 
 /**
  * «المسح على الخفين»: each point is interface copy (`prayerGuide.khuff.<id>`) that restates its hadith, and opens it in
@@ -132,6 +141,7 @@ export const SUNNAH_RECITATIONS: readonly {
 export const GUIDE_STEPS: Record<GuidePart, readonly GuideStep[]> = {
   wudu: WUDU_STEPS,
   salah: SALAH_STEPS,
+  nafl: NAFL_STEPS,
   fiqh: [],
 };
 

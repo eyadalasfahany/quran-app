@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Domains\Duas\AllowList\AllowListLoader;
 use App\Domains\Duas\AllowList\AllowListValidator;
+use App\Domains\Duas\AllowList\ExcerptCutter;
 use App\Domains\Duas\Exceptions\DuasAllowListException;
+use App\Domains\Duas\Sources\HadithDuaReader;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -195,6 +197,40 @@ it('reports a hisn item whose entry is missing from the extract', function (): v
     expect(duasV2Codes(duasV2Validate($dir)))->toContain('source_missing');
 });
 
+it('passes a hadith item with one reviewed ref and a matching excerpt', function (): void {
+    $dir = duasV2ValidWorld([duasV2Item(['group' => 'hadith'])]);
+    duasV2WriteHadith($dir, [['collection' => 'ibnmajah', 'hadith_number' => '1385', 'reference' => 'FIXTURE reference', 'arabic_text' => duasV2Placeholder()]]);
+    duasV2PinHadith($dir);
+
+    $report = duasV2Validate($dir);
+
+    expect($report->errors())->toBe([])
+        ->and($report->counts['hadith.keep'])->toBe(1)
+        ->and($report->counts['excerpts'])->toBe(1);
+});
+
+it('reports a hadith item whose entry is missing from the extract', function (): void {
+    $dir = duasV2ValidWorld([duasV2Item(['group' => 'hadith'])]);
+
+    expect(duasV2Codes(duasV2Validate($dir)))->toContain('source_missing');
+});
+
+it('reports a hadith excerpt whose hash does not match the text', function (): void {
+    $dir = duasV2ValidWorld([duasV2Item(['group' => 'hadith', 'excerpt' => ['char_from' => 0, 'char_to' => 5, 'excerpt_sha256' => str_repeat('d', 64), 'edge_trim' => 'closed-list-v1']])]);
+    duasV2WriteHadith($dir, [['collection' => 'ibnmajah', 'hadith_number' => '1385', 'reference' => 'FIXTURE reference', 'arabic_text' => duasV2Placeholder()]]);
+    duasV2PinHadith($dir);
+
+    expect(duasV2Codes(duasV2Validate($dir)))->toContain('excerpt_hash_mismatch');
+});
+
+it('reports a hadith id that does not match its reviewed ref', function (): void {
+    $dir = duasV2ValidWorld([duasV2Item(['group' => 'hadith', 'id' => 'hd-ibnmajah-1386'])]);
+    duasV2WriteHadith($dir, [['collection' => 'ibnmajah', 'hadith_number' => '1386', 'reference' => 'FIXTURE reference', 'arabic_text' => duasV2Placeholder()]]);
+    duasV2PinHadith($dir);
+
+    expect(duasV2Codes(duasV2Validate($dir)))->toContain('ref_invalid');
+});
+
 it('counts every HadeethEnc item as stale with a warning when the snapshot directory is missing', function (): void {
     $dir = duasV2ValidWorld([duasV2Item(['group' => 'hadeethenc'])]);
 
@@ -267,13 +303,25 @@ it('validates the committed allow-list against the committed sources', function 
     $report = app(AllowListValidator::class)->validate($list, $hadeethEncDate);
 
     expect($report->passed())->toBeTrue()
-        ->and($report->counts['keep'])->toBe(831)
+        ->and($report->counts['keep'])->toBe(832)
         ->and($report->counts['b.keep'])->toBe(325)
         ->and($report->counts['hisn.keep'])->toBe(247)
         ->and($report->counts['quran.keep'])->toBe(192)
         ->and($report->counts['hadeethenc.keep'])->toBe(67)
+        ->and($report->counts['hadith.keep'])->toBe(1)
         ->and($report->staleIds())->toBe([])
-        ->and($report->counts['excerpts'])->toBe(72);
+        ->and($report->counts['excerpts'])->toBe(73);
+});
+
+it('pins the committed hadith extract and allow-list, and the hadith excerpt matches its hash, with no local caches', function (): void {
+    $root = base_path('database/data/duas-v2');
+    $list = (new AllowListLoader)->load($root.'/allow-list.json');
+    $excerpt = $list->byId('hd-ibnmajah-1385')?->excerpt ?? throw new LogicException('The committed hadith item is missing.');
+    $runs = ExcerptCutter::runs((new HadithDuaReader)->arabicText('hd-ibnmajah-1385'), $excerpt);
+
+    expect(hash_file('sha256', $root.'/hadith.json'))->toBe(config('duas.hadith_duas.sha256'))
+        ->and(hash_file('sha256', $root.'/allow-list.json'))->toBe(config('duas.allow_list.sha256'))
+        ->and(hash_equals($excerpt->sha256, ExcerptCutter::hash($runs)))->toBeTrue();
 });
 
 /**

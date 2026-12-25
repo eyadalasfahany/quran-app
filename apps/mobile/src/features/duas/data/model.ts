@@ -89,8 +89,8 @@ export type HisnDuaItem = {
   bookNumber: string;
 };
 
-/** The source of a Duas v2 sourced dua (ADR 0105). */
-export type SourcedOrigin = 'masnun' | 'sunnah_hisn' | 'hadeethenc';
+/** The source of a Duas v2 sourced dua (ADR 0105). `hadith` is a reviewed excerpt of one hadith with no group (ADR 0154). */
+export type SourcedOrigin = 'masnun' | 'sunnah_hisn' | 'hadeethenc' | 'hadith';
 
 /** One ordered piece of a sourced dua: a text block, or a Quran quote with its word range (ADR 0093). */
 export type SourcedSegment = Pick<

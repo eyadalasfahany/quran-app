@@ -25,6 +25,7 @@ use App\Domains\Duas\Data\DuasImportStats;
 use App\Domains\Duas\Enums\AllowListGroup;
 use App\Domains\Duas\Exceptions\DuasAllowListException;
 use App\Domains\Duas\Repositories\Contracts\DuasImportRepository;
+use App\Domains\Duas\Sources\HadithDuaReader;
 use App\Domains\Duas\Sources\MasnunSnapshotReader;
 use App\Domains\Duas\Sources\SunnahHisnReader;
 use App\Support\QuranText\SearchTextNormalizer;
@@ -57,6 +58,7 @@ final class DuasImporter
         private readonly DuasSourcePins $pins,
         private readonly MasnunSnapshotReader $masnun,
         private readonly SunnahHisnReader $hisn,
+        private readonly HadithDuaReader $hadith,
     ) {}
 
     /**
@@ -255,7 +257,7 @@ final class DuasImporter
         }
 
         $sourceIds = [];
-        $sourceCodes = ['masnun-dua' => AllowListGroup::Masnun, 'sunnahcom' => AllowListGroup::Hisn, 'hadeethenc' => AllowListGroup::HadeethEnc];
+        $sourceCodes = ['masnun-dua' => AllowListGroup::Masnun, 'sunnahcom' => AllowListGroup::Hisn, 'hadeethenc' => AllowListGroup::HadeethEnc, 'fawazahmed0' => AllowListGroup::Hadith];
         $sourcesMissing = false;
 
         foreach ($sourceCodes as $code => $group) {
@@ -298,11 +300,13 @@ final class DuasImporter
             validation: $validation,
             masnun: $this->masnun,
             hisn: $this->hisn,
+            hadith: $this->hadith,
             hadeethRecords: $hadithRecords,
             hadeethGroups: $hadithGroupRows,
             hadeethPrimaryGroup: $hadithPrimaryGroup,
             masnunSourceId: $sourceIds['masnun-dua'] ?? 0,
             hisnSourceId: $sourceIds['sunnahcom'] ?? 0,
+            hadithSourceId: $sourceIds['fawazahmed0'] ?? 0,
             hadeethSourceId: $sourceIds['hadeethenc'] ?? 0,
             hadeethSourceVersion: (string) config('duas.hadeethenc.snapshot_date', ''),
             quranMap: is_array($quranMap) ? $quranMap : [],
@@ -383,6 +387,7 @@ final class DuasImporter
             sourced: [
                 'masnun' => $origins['masnun'] ?? 0,
                 'sunnah_hisn' => $origins['sunnah_hisn'] ?? 0,
+                'hadith' => $origins['hadith'] ?? 0,
                 'hadeethenc' => $origins['hadeethenc'] ?? 0,
                 'render_as_quran' => $plan === null ? 0 : count(array_filter($plan->items, static fn (array $item): bool => $item['kind'] === 'quran' && $item['source_id'] !== null)),
             ],

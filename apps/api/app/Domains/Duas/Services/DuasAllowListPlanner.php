@@ -8,6 +8,7 @@ use App\Domains\Azkar\Data\ImportIssue;
 use App\Domains\Azkar\Services\QuranSpanMatcher;
 use App\Domains\Duas\AllowList\AllowList;
 use App\Domains\Duas\AllowList\AllowListItem;
+use App\Domains\Duas\AllowList\AllowListRef;
 use App\Domains\Duas\AllowList\AllowListReport;
 use App\Domains\Duas\AllowList\DuaKeys;
 use App\Domains\Duas\AllowList\Excerpt;
@@ -19,6 +20,7 @@ use App\Domains\Duas\Enums\AllowListGroup;
 use App\Domains\Duas\Exceptions\DuasAllowListException;
 use App\Domains\Duas\Exceptions\DuasSourceException;
 use App\Domains\Duas\Exceptions\DuaTextRuleException;
+use App\Domains\Duas\Sources\HadithDuaReader;
 use App\Domains\Duas\Sources\MasnunSnapshotReader;
 use App\Domains\Duas\Sources\SunnahHisnReader;
 use App\Support\QuranText\SearchTextNormalizer;
@@ -85,11 +87,13 @@ final class DuasAllowListPlanner
         AllowListReport $validation,
         MasnunSnapshotReader $masnun,
         SunnahHisnReader $hisn,
+        HadithDuaReader $hadith,
         array $hadeethRecords,
         array $hadeethGroups,
         array $hadeethPrimaryGroup,
         int $masnunSourceId,
         int $hisnSourceId,
+        int $hadithSourceId,
         int $hadeethSourceId,
         string $hadeethSourceVersion,
         array $quranMap,
@@ -129,6 +133,7 @@ final class DuasAllowListPlanner
                     AllowListGroup::Quran => $this->addQuranGroup($item),
                     AllowListGroup::Masnun => $this->addMasnun($item, $masnun, $masnunSourceId, $matcher),
                     AllowListGroup::Hisn => $this->addHisn($item, $hisn, $hisnSourceId, $matcher),
+                    AllowListGroup::Hadith => $this->addHadithDua($item, $hadith, $hadithSourceId, $matcher),
                     AllowListGroup::HadeethEnc => $this->addHadeethEnc($item, $hadeethRecords, $hadeethPrimaryGroup, $hadeethSourceId, $hadeethSourceVersion, $importedAt),
                 };
             } catch (DuaTextRuleException $exception) {
@@ -374,6 +379,49 @@ final class DuasAllowListPlanner
         ];
 
         $this->stats->sourcedAccepted++;
+    }
+
+    /**
+     * A reviewed excerpt of one hadith (ADR 0154): a sourced row with no group; its topics come from config duas.dua_topic_overrides.
+     */
+    private function addHadithDua(AllowListItem $item, HadithDuaReader $hadith, int $sourceId, ?QuranSpanMatcher $matcher): void
+    {
+        $reviewed = array_values(array_filter($item->refs, static fn (AllowListRef $ref): bool => $ref->status === 'reviewed'));
+
+        if (count($reviewed) !== 1 || $item->excerpt === null) {
+            throw new DuasAllowListException('A hadith item needs one reviewed ref and an excerpt.');
+        }
+
+        $cut = ExcerptCutter::cut($hadith->arabicText($item->id), $item->excerpt);
+
+        if ($this->sourcedTexts->hasQuote($cut)) {
+            $this->warn('quote_in_hadith_excerpt', $item->id);
+            $this->stats->skippedOther++;
+
+            return;
+        }
+
+        $built = $this->sourcedTexts->build($cut, false, $matcher);
+        $this->warnSimilarQuotes($item, $built['similar_quotes']);
+        $reference = $hadith->reference($item->id);
+        $refs = $this->refsFor($item);
+
+        $this->records[] = [
+            'kind' => 'sourced',
+            'key' => DuaKeys::hadith($reviewed[0]->collection, $reviewed[0]->number),
+            'group_id' => null,
+            'source_id' => $sourceId,
+            'source_key' => $item->id,
+            'sort' => [5, (int) $reviewed[0]->number],
+            'quran' => null,
+            'hadith' => null,
+            'sourced' => $this->sourcedRow('hadith', $built, null, $reference, $reference, $sourceId, $item, $hadith->commit(), $item->excerpt),
+            'segments' => $built['segments'],
+            'refs' => $refs,
+        ];
+
+        $this->stats->sourcedAccepted++;
+        $this->stats->refsAccepted += count($refs);
     }
 
     /**
@@ -982,9 +1030,26 @@ final class DuasAllowListPlanner
         $chapters = config('azkar_topics.chapters', []);
         $base = (int) config('duas.group_id_base.sunnah_hisn');
         $known = array_flip($knownTopicIds);
+        $overrides = config('duas.dua_topic_overrides', []);
         $links = [];
 
         foreach ($this->records as $record) {
+            // Single duas named in config duas.dua_topic_overrides win over the chapter and sub-category maps (ADR 0154).
+            $pinned = is_array($overrides) ? ($overrides[$record['key']] ?? null) : null;
+            $pinnedTopics = is_array($pinned) ? array_values(array_filter($pinned, static fn (mixed $topic): bool => is_string($topic) && isset($known[$topic]))) : [];
+
+            if ($pinnedTopics !== []) {
+                $this->linkDuaTopics($links, $offset, $record['key'], $pinnedTopics);
+
+                continue;
+            }
+
+            if (str_starts_with($record['key'], 'hadith:')) {
+                $this->warn('hadith_topic_missing', $record['key']);
+
+                continue;
+            }
+
             if (! is_string($record['key']) || ! is_int($record['group_id'])) {
                 continue;
             }
@@ -1000,10 +1065,7 @@ final class DuasAllowListPlanner
                     continue;
                 }
 
-                foreach ($topics as $topic) {
-                    $position = $offset + count($links) + 1;
-                    $links[] = ['id' => $position, 'topic_id' => $topic, 'target_kind' => DuasTopicPolicy::TARGET_DUA, 'target_key' => $record['key'], 'position' => $position];
-                }
+                $this->linkDuaTopics($links, $offset, $record['key'], $topics);
 
                 continue;
             }
@@ -1026,13 +1088,22 @@ final class DuasAllowListPlanner
                 continue;
             }
 
-            foreach ($topics as $topic) {
-                $position = $offset + count($links) + 1;
-                $links[] = ['id' => $position, 'topic_id' => $topic, 'target_kind' => DuasTopicPolicy::TARGET_DUA, 'target_key' => $record['key'], 'position' => $position];
-            }
+            $this->linkDuaTopics($links, $offset, $record['key'], $topics);
         }
 
         return $links;
+    }
+
+    /**
+     * @param  list<array<string, int|string>>  $links  appended to, so ids and positions follow on from the existing links
+     * @param  list<string>  $topics
+     */
+    private function linkDuaTopics(array &$links, int $offset, string $key, array $topics): void
+    {
+        foreach ($topics as $topic) {
+            $position = $offset + count($links) + 1;
+            $links[] = ['id' => $position, 'topic_id' => $topic, 'target_kind' => DuasTopicPolicy::TARGET_DUA, 'target_key' => $key, 'position' => $position];
+        }
     }
 
     /**

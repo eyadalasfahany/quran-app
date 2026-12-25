@@ -49,4 +49,14 @@ describe('guide navigation', () => {
     expect(nextAction({ part: 'salah', index: 3 })).toBe('next');
     expect(nextAction({ part: 'salah', index: SALAH_LAST })).toBe('finish');
   });
+
+  it('moves inside النوافل and ends after its last step, without chaining to or from salah', () => {
+    expect(GUIDE_STEPS.nafl.map((step) => step.id)).toEqual(['istikhara', 'hajah']);
+    expect(nextPosition({ part: 'nafl', index: 0 })).toEqual({ part: 'nafl', index: 1 });
+    expect(previousPosition({ part: 'nafl', index: 1 })).toEqual({ part: 'nafl', index: 0 });
+    expect(previousPosition({ part: 'nafl', index: 0 })).toBeNull();
+    expect(nextPosition({ part: 'nafl', index: 1 })).toBeNull();
+    expect(nextAction({ part: 'nafl', index: 0 })).toBe('next');
+    expect(nextAction({ part: 'nafl', index: 1 })).toBe('finish');
+  });
 });

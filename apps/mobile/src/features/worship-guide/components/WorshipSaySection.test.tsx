@@ -7,9 +7,10 @@ import type { GuideText } from '@/features/prayer-guide/data/texts';
 import { WorshipSaySection } from './WorshipSaySection';
 
 // Placeholder words only: the section renders whatever texts it is given.
+const TRANSLITERATION = 'FIXTURE transliteration 1';
 const FIXTURE_TEXT: GuideText = {
   arabic: 'نص تجريبي ١ — ليس ذكرًا',
-  transliteration: 'FIXTURE transliteration 1',
+  transliteration: TRANSLITERATION,
   translation: 'FIXTURE translation 1',
   times: 2,
   source: 'hisn',
@@ -33,13 +34,13 @@ describe('WorshipSaySection', () => {
     await renderUi(<WorshipSaySection texts={[FIXTURE_TEXT]} />, { locale: 'en' });
 
     expect(screen.getByText('Say')).toBeOnTheScreen();
-    expect(screen.getByText(FIXTURE_TEXT.transliteration)).toBeOnTheScreen();
+    expect(screen.getByText(TRANSLITERATION)).toBeOnTheScreen();
   });
 
   it('keeps the transliteration out of the Arabic interface', async () => {
     await renderUi(<WorshipSaySection texts={[FIXTURE_TEXT]} />);
 
-    expect(screen.queryByText(FIXTURE_TEXT.transliteration)).toBeNull();
+    expect(screen.queryByText(TRANSLITERATION)).toBeNull();
   });
 
   it('uses the testID it is given', async () => {
