@@ -15877,8 +15877,8 @@
   {
    "id": "QuizCategorySheet",
    "stack": "quiz",
-   "caption": "اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -15949,8 +15949,8 @@
   {
    "id": "QuizHome",
    "stack": "quiz",
-   "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -17506,8 +17506,8 @@
   {
    "id": "QuizSources",
    "stack": "quiz",
-   "caption": "المصادر · مع الدرر السنية وتحدي الإيمان (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "المصادر · مع الدرر السنية وتحدي الإيمان",
+   "status": "source",
    "kind": "phone",
    "fixed": true,
    "drawnSize": "compact",

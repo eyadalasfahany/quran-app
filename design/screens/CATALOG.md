@@ -548,8 +548,8 @@ Total: **608** frames · **30** stacks
 | `MyQuranV2Bookmarks` | rewards | watch | ar-light | source | مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦) |
 | `BadgeDetailSheet` | rewards | watch | ar-light | source | تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) |
 | `BadgeEarnedSheet` | rewards | watch | ar-light | source | وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا |
-| `QuizHome` | quiz | watch | ar-light | awaiting-approval | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة (بانتظار الموافقة) |
-| `QuizCategorySheet` | quiz | watch | ar-light | awaiting-approval | اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد (بانتظار الموافقة) |
+| `QuizHome` | quiz | watch | ar-light | source | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة |
+| `QuizCategorySheet` | quiz | watch | ar-light | source | اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد |
 | `QuizHomeDark` | quiz | watch | dark | source | اختبر معلوماتك · داكن |
 | `QuizHomeEnglish` | quiz | watch | en | source | Test your knowledge · English |
 | `QuizQuestion` | quiz | watch | ar-light | source | السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال |
@@ -563,7 +563,7 @@ Total: **608** frames · **30** stacks
 | `QuizAnswerDetailFull` | quiz | watch | ar-light | source | السؤال وإجابته · الورقة كاملة |
 | `QuizUnavailable` | quiz | watch | ar-light | source | قبل تحميل الأسئلة |
 | `MyQuranV2Quiz` | quiz | watch | ar-light | source | مصحفي · مستوى المعرفة أول بطاقة في لوحتي |
-| `QuizSources` | quiz | compact | ar-light | awaiting-approval | المصادر · مع الدرر السنية وتحدي الإيمان (بانتظار الموافقة) |
+| `QuizSources` | quiz | compact | ar-light | source | المصادر · مع الدرر السنية وتحدي الإيمان |
 | `QuizHomeExpanded` | quiz | expanded | ar-light | source | اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ |
 | `QuizQuestionExpanded` | quiz | expanded | ar-light | source | السؤال · آيباد |
 | `QuizAnswerWrongExpanded` | quiz | expanded | ar-light | source | إجابة خاطئة · آيباد |

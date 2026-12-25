@@ -1,6 +1,6 @@
 # 0155 — A second quiz bank («تحدي الإيمان») and a run in one category
 
-Date: 2026-12-25 · Status: **accepted** (developer, 25 Dec 2026; the frames `QuizHome`, `QuizCategorySheet` and `QuizSources` await approval). Amends ADR 0140 (quiz) and ADR 0152 (rooms).
+Date: 2026-12-25 · Status: **accepted** (developer, 25 Dec 2026; the frames `QuizHome`, `QuizCategorySheet` and `QuizSources` approved the same day). Amends ADR 0140 (quiz) and ADR 0152 (rooms).
 
 ## Context
 

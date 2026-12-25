@@ -6097,22 +6097,22 @@
     {
       "id": "QuizHome",
       "stack": "quiz",
-      "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة (بانتظار الموافقة)",
+      "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizHome.html",
-      "bytes": 8284
+      "bytes": 8250
     },
     {
       "id": "QuizCategorySheet",
       "stack": "quiz",
-      "caption": "اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد (بانتظار الموافقة)",
+      "caption": "اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizCategorySheet.html",
-      "bytes": 11948
+      "bytes": 11914
     },
     {
       "id": "QuizHomeDark",
@@ -6247,12 +6247,12 @@
     {
       "id": "QuizSources",
       "stack": "quiz",
-      "caption": "المصادر · مع الدرر السنية وتحدي الإيمان (بانتظار الموافقة)",
+      "caption": "المصادر · مع الدرر السنية وتحدي الإيمان",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizSources.html",
-      "bytes": 10056
+      "bytes": 10022
     },
     {
       "id": "QuizHomeExpanded",

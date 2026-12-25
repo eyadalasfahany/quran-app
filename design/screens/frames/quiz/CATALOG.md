@@ -6,8 +6,8 @@
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
-| `QuizHome` | watch | ar-light | awaiting-approval | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة (بانتظار الموافقة) |
-| `QuizCategorySheet` | watch | ar-light | awaiting-approval | اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد (بانتظار الموافقة) |
+| `QuizHome` | watch | ar-light | source | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة |
+| `QuizCategorySheet` | watch | ar-light | source | اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد |
 | `QuizHomeDark` | watch | dark | source | اختبر معلوماتك · داكن |
 | `QuizHomeEnglish` | watch | en | source | Test your knowledge · English |
 | `QuizQuestion` | watch | ar-light | source | السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال |
@@ -21,7 +21,7 @@
 | `QuizAnswerDetailFull` | watch | ar-light | source | السؤال وإجابته · الورقة كاملة |
 | `QuizUnavailable` | watch | ar-light | source | قبل تحميل الأسئلة |
 | `MyQuranV2Quiz` | watch | ar-light | source | مصحفي · مستوى المعرفة أول بطاقة في لوحتي |
-| `QuizSources` | compact | ar-light | awaiting-approval | المصادر · مع الدرر السنية وتحدي الإيمان (بانتظار الموافقة) |
+| `QuizSources` | compact | ar-light | source | المصادر · مع الدرر السنية وتحدي الإيمان |
 | `QuizHomeExpanded` | expanded | ar-light | source | اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ |
 | `QuizQuestionExpanded` | expanded | ar-light | source | السؤال · آيباد |
 | `QuizAnswerWrongExpanded` | expanded | ar-light | source | إجابة خاطئة · آيباد |
