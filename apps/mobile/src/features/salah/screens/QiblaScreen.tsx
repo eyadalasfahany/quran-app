@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { I18nManager, View, type LayoutChangeEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import type { Href } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { useIsShortWindow } from '@/core/layout/useWindowClass';
 import { useTheme } from '@/core/theme';
+import { gradientStop } from '@/shared/ui/gradient-stop';
 import { UiText } from '@/shared/ui/UiText';
 
 import { CompassCalibrationNotice } from '../components/CompassCalibrationNotice';
@@ -79,6 +81,15 @@ export function QiblaScreen() {
   // The compass watches only when there is a bearing to point at, motion is allowed, and the screen is focused in the
   // foreground. Blur or background stops the sensors; focus starts them again.
   const active = useScreenActive();
+  // The canvas is dark in both themes, so the clock is light on it, and back to the theme's style on another screen.
+  const themeBarStyle = theme.name === 'dark' ? 'light' : 'dark';
+  useEffect(() => {
+    if (!active) {
+      return undefined;
+    }
+    setStatusBarStyle('light', true);
+    return () => setStatusBarStyle(themeBarStyle, true);
+  }, [active, themeBarStyle]);
   // The bearing needs the place the person stands in, so the qibla in view reads it even when it was read recently.
   useEffect(() => {
     if (active) {
@@ -129,7 +140,7 @@ export function QiblaScreen() {
         <Svg height={glowSize} width={glowSize}>
           <Defs>
             <RadialGradient id="qibla-ambient" cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor={theme.colors.qiblaGlowBrand} />
+              <Stop offset="0%" {...gradientStop(theme.colors.qiblaGlowBrand)} />
               <Stop offset="65%" stopColor={theme.colors.qiblaGlowBrand} stopOpacity={0} />
             </RadialGradient>
           </Defs>

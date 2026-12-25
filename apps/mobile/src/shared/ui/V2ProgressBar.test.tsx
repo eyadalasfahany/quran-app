@@ -15,13 +15,16 @@ describe('V2ProgressBar', () => {
     expect(track).toMatchObject({ backgroundColor: theme.colors.cardStroke, flexDirection: 'row', height: 5 });
   });
 
-  it('fills the gold tone with a goldBright → gold gradient, sized by progress', async () => {
-    const view = await renderUi(<V2ProgressBar progress={0.25} />);
+  it.each([
+    ['ar', 270],
+    ['en', 90],
+  ] as const)('fills the gold tone bright from the start edge under %s, sized by progress', async (locale, angle) => {
+    const view = await renderUi(<V2ProgressBar progress={0.25} />, { locale });
     const fill = flatStyle(view.getByTestId('v2-progress-bar-fill', hidden).props.style);
 
     expect(fill.width).toBe('25%');
     expect(String(fill.backgroundImage)).toBe(
-      `linear-gradient(90deg, ${theme.colors.goldBright}, ${theme.colors.gold})`,
+      `linear-gradient(${angle}deg, ${theme.colors.goldBright}, ${theme.colors.gold})`,
     );
   });
 

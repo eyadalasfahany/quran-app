@@ -64,7 +64,7 @@ export function WhatsNewItemRow({
       </View>
       <View style={{ flex: 1 }}>
         <UiText variant="headline">{title}</UiText>
-        <UiText numberOfLines={2} testID={`${testID}-body`} tone="muted" variant="subhead">
+        <UiText testID={`${testID}-body`} tone="muted" variant="subhead">
           {body}
         </UiText>
       </View>

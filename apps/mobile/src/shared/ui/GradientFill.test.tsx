@@ -18,6 +18,13 @@ describe('GradientFill', () => {
     expect(view.getByTestId('fill')).toBeTruthy();
   });
 
+  it('keeps a translucent stop translucent (a fade over a scene)', async () => {
+    const view = await render(<GradientFill colors={['rgba(247, 243, 234, 0)', '#f7f3ea']} />);
+
+    // [offset, colour] pairs: the first colour has no alpha byte, the last one is solid.
+    expect(serialized(view.toJSON())).toContain(`"gradient":[0,${0xf7f3ea},1,${(processColor('#f7f3ea') as number) | 0}]`);
+  });
+
   it('fills its rectangle with its own gradient id', async () => {
     const view = await render(<GradientFill colors={['#000000', '#ffffff']} />);
 

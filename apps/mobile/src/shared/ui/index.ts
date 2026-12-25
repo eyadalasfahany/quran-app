@@ -53,6 +53,8 @@ export { RecentSearches } from './RecentSearches';
 export { Rosette } from './Rosette';
 export { Screen } from './Screen';
 export { ScreenHeader } from './ScreenHeader';
+export { gradientStop } from './gradient-stop';
+export { PinnedFooter } from './PinnedFooter';
 export { SceneBand, SCENE_BAND_HEIGHT } from './SceneBand';
 export { SearchBar } from './SearchBar';
 export { SceneHeader } from './SceneHeader';

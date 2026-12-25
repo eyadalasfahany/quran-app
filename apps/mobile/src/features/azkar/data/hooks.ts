@@ -1,12 +1,15 @@
 import type { Href } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { getTableConfig } from 'drizzle-orm/sqlite-core';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { openContentDb } from '@/core/db/content/open';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import { openUserDb } from '@/core/db/user/open';
+import { azkarProgress } from '@/core/db/user/schema';
+import { watchTable } from '@/core/db/user/watch-table';
 import { formatNumber } from '@/core/i18n/numbers';
 import type { Locale } from '@/core/i18n/locale';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
@@ -31,7 +34,7 @@ import {
 import { readAzkarFontScale, saveAzkarFontScale } from './font-scale';
 import { liveFavoritesQuery, liveIsFavoriteQuery, liveProgressSummaryQuery, liveScopeProgressQuery } from './live-queries';
 import { listFavoriteCards, type FavoriteCard } from './favorite-cards';
-import type { AzkarCategory, AzkarCategoryListItem, AzkarEntryDetail } from './model';
+import type { AzkarCategory, AzkarCategoryListItem, AzkarEntryDetail, AzkarProgressRow } from './model';
 import type { QuranPreviewRef } from './preview';
 import { completedUnitsIn, pickLastActiveScope, scopeKeyForCategory, type ScopeResolution, type ScopeSummary } from './progress';
 import type { ReaderUnit } from './reader-units';
@@ -171,9 +174,35 @@ export function useAzkarFontScale(): [number, (value: number) => void] {
   return [scale, update];
 }
 
-export function useScopeProgress(scopeKey: string, periodKey: string) {
-  const { db } = openUserDb();
-  return useLiveQuery(liveScopeProgressQuery(db, scopeKey, periodKey), [scopeKey, periodKey]);
+/** The progress rows of one scope and period. Read once per burst of writes, so marking a whole list draws once. */
+export function useScopeProgress(scopeKey: string, periodKey: string): { data: AzkarProgressRow[] } {
+  const [data, setData] = useState<AzkarProgressRow[]>([]);
+
+  useEffect(() => {
+    let current = true;
+    const load = () => {
+      liveScopeProgressQuery(openUserDb().db, scopeKey, periodKey)
+        .then((rows) => {
+          if (current) {
+            setData(rows);
+          }
+        })
+        .catch((error: unknown) => {
+          // The last good rows stay in place; the next change to the table loads again.
+          if (__DEV__) {
+            console.warn('Azkar progress did not load.', error);
+          }
+        });
+    };
+    load();
+    const stop = watchTable(getTableConfig(azkarProgress).name, load);
+    return () => {
+      current = false;
+      stop();
+    };
+  }, [periodKey, scopeKey]);
+
+  return { data };
 }
 
 /** The scope behind Home's «تابع» card. `resolve` must be stable (memoised by the caller). */

@@ -2,6 +2,8 @@ import { useId, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { gradientStop } from './gradient-stop';
+
 /**
  * A gradient that fills its parent (absolute, so the parent sizes it). Used where the design sets a gradient the View
  * style cannot draw, such as the gold progress fill, the play disc and the frames' vertical hero and card gradients
@@ -42,7 +44,7 @@ export function GradientFill({
         <Defs>
           <LinearGradient id={id} x1="0" x2={x2} y1="0" y2={y2}>
             {colors.map((color, index) => (
-              <Stop key={index} offset={offsets?.[index] ?? index / last} stopColor={color} />
+              <Stop key={index} offset={offsets?.[index] ?? index / last} {...gradientStop(color)} />
             ))}
           </LinearGradient>
         </Defs>

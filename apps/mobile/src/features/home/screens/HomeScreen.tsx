@@ -342,9 +342,10 @@ export function HomeScreen() {
                 top: 0,
               }}
             />
+            {/* One point under the band above, which is solid there: two edges that only touch leave a line of the hero between them. */}
             <View
               pointerEvents="none"
-              style={{ backgroundColor: theme.colors.surfacePage, bottom: 0, left: 0, position: 'absolute', right: 0, top: HERO_BODY_OVERLAP }}
+              style={{ backgroundColor: theme.colors.surfacePage, bottom: 0, left: 0, position: 'absolute', right: 0, top: HERO_BODY_OVERLAP - 1 }}
             />
             <ContentColumn gutter={theme.size.gutterHome}>
               <View style={{ gap: theme.space[3] }} testID="home-body">

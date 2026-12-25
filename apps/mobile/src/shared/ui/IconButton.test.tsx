@@ -240,6 +240,12 @@ describe('IconButton', () => {
     expect(brand.getByRole('button', { name: 'Brand' }).props.accessibilityState?.selected).not.toBe(true);
   });
 
+  it('draws a gold tone glyph in the readable gold', async () => {
+    const gold = await renderUi(<IconButton icon={bookmark} label="Gold" onPress={() => undefined} tone="gold" />);
+
+    expect(JSON.stringify(gold.toJSON())).toContain(colors.goldInk);
+  });
+
   it('disables the press and fades the button when disabled', async () => {
     const onPress = jest.fn();
     const view = await renderUi(

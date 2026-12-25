@@ -54,7 +54,7 @@ export function DailyProgressCard({
             accessibilityLabel={t('home.dailyProgress.edit')}
             accessibilityRole="button"
             onPress={onOpenGoals}
-            style={{ justifyContent: 'center', minHeight: theme.size.touchTarget, minWidth: theme.size.touchTarget }}
+            style={{ alignItems: 'flex-end', justifyContent: 'center', minHeight: theme.size.touchTarget, minWidth: theme.size.touchTarget }}
             testID={`${testID}-edit`}
           >
             <UiText style={{ color: colors.gold }} variant="caption" weight={500}>

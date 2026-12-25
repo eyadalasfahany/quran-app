@@ -35,7 +35,8 @@ describe('WhatsNewItemRow', () => {
     const view = await renderUi(row(), { locale: 'en' });
 
     expect(view.getByText(copy.en.title)).toBeOnTheScreen();
-    expect(view.getByText(copy.en.body).props.numberOfLines).toBe(2);
+    // The dialog scrolls, so the note is never cut.
+    expect(view.getByText(copy.en.body).props.numberOfLines).toBeUndefined();
     const circle = flatStyle(view.getByTestId('whats-new-item-icon', { includeHiddenElements: true }).props.style);
     expect(circle.backgroundColor).toBe(themes.light.colors.brandSurface);
     expect(circle.width).toBe(ITEM_ICON_CIRCLE);

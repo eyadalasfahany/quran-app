@@ -2,6 +2,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { LANDSCAPE_PHONE, resetWindowSize, setWindowSize } from '../../../../jest/window-size';
@@ -26,6 +27,8 @@ jest.mock('@/features/rewards/recording/buffer', () => ({
 }));
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: jest.fn(() => true), replace: jest.fn() } }));
+
+jest.mock('expo-status-bar', () => ({ setStatusBarStyle: jest.fn() }));
 
 jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success' },
@@ -122,6 +125,17 @@ describe('QiblaScreen', () => {
   it('reads the place again when the qibla opens, even if it was read recently', async () => {
     await renderUi(<QiblaScreen />);
     expect(reloadPrayerLocation).toHaveBeenCalledWith({ force: true, foreground: true });
+  });
+
+  it.each([
+    ['light', 'dark'],
+    ['dark', 'light'],
+  ] as const)('keeps the status bar light on its dark canvas in the %s theme, then gives it back', async (theme, after) => {
+    const view = await renderUi(<QiblaScreen />, { theme });
+    expect(setStatusBarStyle).toHaveBeenLastCalledWith('light', true);
+
+    await view.unmount();
+    expect(setStatusBarStyle).toHaveBeenLastCalledWith(after, true);
   });
 
   it('goes back from the back button', async () => {

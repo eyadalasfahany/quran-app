@@ -1,5 +1,4 @@
 import { fireEvent, waitFor, within } from '@testing-library/react-native';
-import { Dimensions, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
@@ -44,11 +43,6 @@ const TWELVE: Celebration = {
 };
 
 const SHOWN = { includeHiddenElements: true } as const;
-
-function flatPaddingBottom(node: { props: Record<string, unknown> }): number {
-  const style = StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) as { paddingBottom?: number };
-  return style.paddingBottom ?? Number.NaN;
-}
 
 describe('BadgeEarnedDialog', () => {
   beforeEach(() => {

@@ -2,14 +2,13 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useClockValue } from '@/core/time/useClockValue';
 import { useTheme } from '@/core/theme';
-import { ConfirmDialog, Screen, SceneBand, V2PillButton } from '@/shared/ui';
+import { ConfirmDialog, PinnedFooter, Screen, SceneBand, V2PillButton } from '@/shared/ui';
 
 import { AzkarCategoryHeader } from '../components/AzkarCategoryHeader';
 import { AzkarItemCard } from '../components/AzkarItemCard';
@@ -36,7 +35,6 @@ export function AzkarCategoryScreen({ categoryId, testID = 'screen-azkar-categor
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
-  const insets = useSafeAreaInsets();
   const category = useAzkarCategory(categoryId);
   const units = useCategoryUnits(categoryId, locale);
   const period = useClockValue((now) => azkarPeriodKey(category?.progressPeriod ?? 'session', now));
@@ -73,40 +71,42 @@ export function AzkarCategoryScreen({ categoryId, testID = 'screen-azkar-categor
             sourceLine={sourceLine}
             title={title}
           />
-          <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
-            {cards.map((card, index) => (
-              <AzkarStaggeredRow index={index} key={card.entryKey} testID={`azkar-category-row-${index + 1}`}>
-                <AzkarItemCard
-                  done={card.done}
-                  number={index + 1}
-                  onPress={() => router.push(azkarHref.read(categoryId, card.unitKey))}
-                  onToggleDone={() => toggleCard(card)}
-                  preview={card.preview}
-                  quranReference={quranReference(card.quranRefs)}
-                  requiredCount={card.requiredCount}
-                  testID={`azkar-category-card-${index + 1}`}
-                />
-              </AzkarStaggeredRow>
-            ))}
-          </ScrollView>
-          <View style={{ gap: theme.space[2], paddingBottom: insets.bottom + theme.space[4] }}>
-            <V2PillButton
-              fullWidth
-              label={progress.done > 0 ? t('azkar.browse.continue') : t('azkar.browse.start')}
-              onPress={() => router.push(azkarHref.read(categoryId))}
-              testID="azkar-category-start"
-              tone={theme.name === 'dark' ? 'gold' : 'brand'}
-            />
-            {units.length > 0 ? (
+          <View style={{ flex: 1 }}>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
+              {cards.map((card, index) => (
+                <AzkarStaggeredRow index={index} key={card.entryKey} testID={`azkar-category-row-${index + 1}`}>
+                  <AzkarItemCard
+                    done={card.done}
+                    number={index + 1}
+                    onPress={() => router.push(azkarHref.read(categoryId, card.unitKey))}
+                    onToggleDone={() => toggleCard(card)}
+                    preview={card.preview}
+                    quranReference={quranReference(card.quranRefs)}
+                    requiredCount={card.requiredCount}
+                    testID={`azkar-category-card-${index + 1}`}
+                  />
+                </AzkarStaggeredRow>
+              ))}
+            </ScrollView>
+            <PinnedFooter>
               <V2PillButton
-                chevron={false}
                 fullWidth
-                label={allDone ? t('azkar.browse.unmarkAll') : t('azkar.browse.markAll')}
-                onPress={allDone ? () => setClearOpen(true) : markAll}
-                testID="azkar-category-mark-all"
-                tone="plain"
+                label={progress.done > 0 ? t('azkar.browse.resume') : t('azkar.browse.start')}
+                onPress={() => router.push(azkarHref.read(categoryId))}
+                testID="azkar-category-start"
+                tone={theme.name === 'dark' ? 'gold' : 'brand'}
               />
-            ) : null}
+              {units.length > 0 ? (
+                <V2PillButton
+                  chevron={false}
+                  fullWidth
+                  label={allDone ? t('azkar.browse.unmarkAll') : t('azkar.browse.markAll')}
+                  onPress={allDone ? () => setClearOpen(true) : markAll}
+                  testID="azkar-category-mark-all"
+                  tone="plain"
+                />
+              ) : null}
+            </PinnedFooter>
           </View>
         </View>
       </ContentColumn>

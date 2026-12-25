@@ -12,7 +12,8 @@ export const ICON_BUTTON_SIZE = size.touchTarget;
 // `raised`: a surfaceRaised disc with a hairline, the header search button (screens/, #Main).
 export type IconButtonVariant = 'plain' | 'filled' | 'track' | 'surface' | 'glass' | 'raised';
 // `brand` draws the glyph in the brand colour, for an on state that is not a selected fill (the «أدعيتي» bell).
-export type IconButtonTone = 'ink' | 'muted' | 'brand';
+// `gold` draws it in the readable gold, for a finished mark (a dhikr done).
+export type IconButtonTone = 'ink' | 'muted' | 'brand' | 'gold';
 
 export function IconButton({
   icon,
@@ -50,7 +51,8 @@ export function IconButton({
 }) {
   const theme = useTheme();
   const colors = useContrastColors();
-  const glyph = pressed || tone === 'brand' ? theme.colors.brand : tone === 'muted' ? colors.inkMuted : theme.colors.ink;
+  const toneColor = { ink: theme.colors.ink, muted: colors.inkMuted, brand: theme.colors.brand, gold: theme.colors.goldInk }[tone];
+  const glyph = pressed ? theme.colors.brand : toneColor;
   const resting = {
     filled: theme.colors.fillSecondary,
     track: theme.colors.fillTrack,

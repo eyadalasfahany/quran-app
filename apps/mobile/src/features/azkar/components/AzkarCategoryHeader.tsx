@@ -54,9 +54,9 @@ export function AzkarCategoryHeader({
       />
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
         <View style={{ flex: 1 }}>
-          <V2ProgressBar accessible height={3} progress={fraction} testID={`${testID}-bar`} />
+          <V2ProgressBar accessible height={4} progress={fraction} testID={`${testID}-bar`} />
         </View>
-        <UiText tone="muted" variant="caption" weight={600}>
+        <UiText variant="caption" weight={600}>
           {progressText}
         </UiText>
       </View>

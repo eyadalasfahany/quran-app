@@ -19,7 +19,9 @@ import { AzkarCountChip } from './AzkarCountChip';
 
 const CHECK = { ios: 'checkmark', android: 'check' } as const;
 const TOGGLE_OFF = { ios: 'circle', android: 'radio_button_unchecked' } as const;
-const TOGGLE_ON = { ios: 'checkmark.circle.fill', android: 'check_circle' } as const;
+const TOGGLE_ON = { ios: 'checkmark.circle.fill', android: 'check_circle', androidFilled: true } as const;
+/** The 44 pt touch target reaches into the card's padding, so the circle lines up with the frame's. */
+const TOGGLE_OUTSET = -10;
 /** A dhikr already done stays readable but steps back (frame «AzkarCategoryV2»). */
 const DONE_OPACITY = 0.6;
 
@@ -140,13 +142,14 @@ export function AzkarItemCard({
         </View>
       ) : null}
       {action === undefined && onToggleDone ? (
-        <View style={{ alignSelf: 'center' }}>
+        <View style={{ alignSelf: 'center', marginEnd: TOGGLE_OUTSET }}>
           <IconButton
             icon={done ? TOGGLE_ON : TOGGLE_OFF}
+            iconSize={24}
             label={toggleLabel}
             onPress={onToggleDone}
             testID={`${testID}-toggle`}
-            tone={done ? 'brand' : 'muted'}
+            tone={done ? 'gold' : 'muted'}
           />
         </View>
       ) : null}

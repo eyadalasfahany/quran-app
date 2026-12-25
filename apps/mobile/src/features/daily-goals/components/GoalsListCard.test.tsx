@@ -1,7 +1,7 @@
 import { Text } from 'react-native';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
-import { renderUi } from '../../../../jest/render-ui';
+import { flatStyle, renderUi } from '../../../../jest/render-ui';
 
 import { GoalsListCard } from './GoalsListCard';
 
@@ -16,7 +16,10 @@ describe('GoalsListCard', () => {
       </GoalsListCard>,
     );
 
-    expect(view.getAllByTestId('v2-list-divider')).toHaveLength(2);
+    const dividers = view.getAllByTestId('v2-list-divider');
+    expect(dividers).toHaveLength(2);
+    // The rows have no icon, so the hairline runs the whole width.
+    expect(flatStyle(dividers[0]!.props.style).marginStart).toBe(0);
   });
 
   it('holds its rows in order', async () => {

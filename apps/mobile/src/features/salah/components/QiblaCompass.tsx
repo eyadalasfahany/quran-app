@@ -7,6 +7,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { arabizeDigits } from '@/core/i18n/numbers';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
+import { gradientStop } from '@/shared/ui/gradient-stop';
 import { dialAnchor, dialPlacement } from '../data/dial-placement';
 import { needleAngleFor } from '../data/qibla-math';
 import { useFollowTarget } from '../hooks/useFollowTarget';
@@ -100,7 +101,7 @@ export function QiblaCompass({
             <Svg height={384} width={384}>
               <Defs>
                 <RadialGradient id="qibla-aligned-halo" cx="50%" cy="50%" r="50%">
-                  <Stop offset="0%" stopColor={theme.colors.qiblaAlignedHalo} />
+                  <Stop offset="0%" {...gradientStop(theme.colors.qiblaAlignedHalo)} />
                   <Stop offset="62%" stopColor={theme.colors.qiblaAlignedHalo} stopOpacity={0} />
                 </RadialGradient>
               </Defs>

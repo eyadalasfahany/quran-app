@@ -2,6 +2,7 @@ import { I18nManager, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/core/theme';
+import { gradientStop } from '@/shared/ui/gradient-stop';
 
 import { dialAnchor, dialPlacement } from '../data/dial-placement';
 
@@ -38,7 +39,7 @@ export function QiblaKaabaMarker({ testID = 'qibla-compass-marker' }: { testID?:
           <Svg height={64} style={dialAnchor(64, 64)} width={64}>
             <Defs>
               <RadialGradient id="qibla-marker-halo" cx="50%" cy="50%" r="50%">
-                <Stop offset="0%" stopColor={theme.colors.qiblaGoldHalo} />
+                <Stop offset="0%" {...gradientStop(theme.colors.qiblaGoldHalo)} />
                 <Stop offset="65%" stopColor={theme.colors.qiblaGoldHalo} stopOpacity={0} />
               </RadialGradient>
             </Defs>

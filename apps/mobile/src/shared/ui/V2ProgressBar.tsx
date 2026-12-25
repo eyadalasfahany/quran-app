@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { I18nManager, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
@@ -27,7 +27,8 @@ export function V2ProgressBar({
   const fraction = Math.min(Math.max(progress, 0), 1);
   const fillStyle =
     tone === 'gold'
-      ? { backgroundImage: `linear-gradient(90deg, ${colors.goldBright}, ${colors.gold})` }
+      ? // CSS angles do not mirror, so the bright end is put on the start edge by hand.
+        { backgroundImage: `linear-gradient(${I18nManager.isRTL ? 270 : 90}deg, ${colors.goldBright}, ${colors.gold})` }
       : { backgroundColor: colors.brand };
 
   return (

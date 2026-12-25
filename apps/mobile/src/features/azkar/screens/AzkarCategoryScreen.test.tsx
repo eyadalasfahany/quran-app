@@ -122,7 +122,7 @@ describe('AzkarCategoryScreen', () => {
 
     expect(screen.getByText('٢ من ٣')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'إلغاء إتمام الذكر ١' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'تابع' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'متابعة' })).toBeOnTheScreen();
   });
 
   it('starts from the first card and opens the reader at its unit', async () => {

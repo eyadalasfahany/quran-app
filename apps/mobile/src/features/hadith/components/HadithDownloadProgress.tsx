@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { I18nManager, Pressable, View } from 'react-native';
 
 import { formatPercent } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
@@ -41,7 +41,7 @@ export function HadithDownloadProgress({
       >
         <View
           style={{
-            backgroundImage: `linear-gradient(90deg, ${theme.colors.goldBright}, ${theme.colors.gold})`,
+            backgroundImage: `linear-gradient(${I18nManager.isRTL ? 270 : 90}deg, ${theme.colors.goldBright}, ${theme.colors.gold})`,
             borderRadius: theme.radius.progress,
             height: theme.size.progressHeight,
             width: `${value}%`,

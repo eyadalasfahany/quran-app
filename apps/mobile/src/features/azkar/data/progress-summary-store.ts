@@ -1,8 +1,8 @@
 import { getTableConfig } from 'drizzle-orm/sqlite-core';
-import { addDatabaseChangeListener } from 'expo-sqlite';
 
 import { openUserDb } from '@/core/db/user/open';
 import { azkarProgress } from '@/core/db/user/schema';
+import { watchTable } from '@/core/db/user/watch-table';
 
 import { liveProgressSummaryQuery } from './live-queries';
 import type { ScopeSummary } from './progress';
@@ -74,7 +74,7 @@ export function createSharedSummaries(source: SummarySource): SharedSummaries {
   };
 }
 
-/** The production source: `azkar_progress` in user.db, re-read on each change to that table. */
+/** The production source: `azkar_progress` in user.db, re-read once after each burst of changes to that table. */
 const userDbSummarySource: SummarySource = {
   async load() {
     const { db } = openUserDb();
@@ -87,13 +87,7 @@ const userDbSummarySource: SummarySource = {
     }));
   },
   watch(onChange) {
-    const tableName = getTableConfig(azkarProgress).name;
-    const listener = addDatabaseChangeListener(({ tableName: changed }) => {
-      if (changed === tableName) {
-        onChange();
-      }
-    });
-    return () => listener.remove();
+    return watchTable(getTableConfig(azkarProgress).name, onChange);
   },
 };
 
