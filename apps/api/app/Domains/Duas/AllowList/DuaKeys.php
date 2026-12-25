@@ -38,4 +38,9 @@ final class DuaKeys
     {
         return 'hadeethenc:'.$id;
     }
+
+    public static function hadith(string $collection, string $number): string
+    {
+        return 'hadith:'.$collection.':'.$number;
+    }
 }

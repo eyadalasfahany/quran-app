@@ -7,7 +7,7 @@ function partLength(part: GuidePart, fiqhCount: number): number {
   return part === 'fiqh' ? fiqhCount : GUIDE_STEPS[part].length;
 }
 
-/** The step before. Null on the first wudu step and the first fiqh topic; the first salah step goes back to the last wudu step. */
+/** The step before. Null on the first wudu step, the first nafl step and the first fiqh topic; the first salah step goes back to the last wudu step. */
 export function previousPosition({ part, index }: GuidePosition): GuidePosition | null {
   if (index > 0) {
     return { part, index: index - 1 };
@@ -19,8 +19,8 @@ export function previousPosition({ part, index }: GuidePosition): GuidePosition 
 }
 
 /**
- * The step after. The last wudu step leads to the first salah step; null after the last salah step and the last fiqh
- * topic (the guide ends). Fiqh never chains into or out of the wudu and salah steps.
+ * The step after. The last wudu step leads to the first salah step; null after the last salah step, the last nafl step
+ * and the last fiqh topic (the guide ends). Nafl and fiqh never chain into or out of the other parts (ADR 0154).
  */
 export function nextPosition({ part, index }: GuidePosition, fiqhCount = 0): GuidePosition | null {
   if (index < partLength(part, fiqhCount) - 1) {

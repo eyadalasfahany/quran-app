@@ -8,6 +8,7 @@ use App\Domains\Duas\Enums\AllowListDecision;
 use App\Domains\Duas\Enums\AllowListGroup;
 use App\Domains\Duas\Exceptions\DuasAllowListException;
 use App\Domains\Duas\Exceptions\DuasSourceException;
+use App\Domains\Duas\Sources\HadithDuaReader;
 use App\Domains\Duas\Sources\MasnunSnapshotReader;
 use App\Domains\Duas\Sources\SunnahHisnReader;
 use App\Support\QuranText\ChapterVerseCounts;
@@ -26,6 +27,7 @@ final class AllowListValidator
         private readonly TanzilWordCounts $tanzilWords,
         private readonly SunnahHisnReader $hisn,
         private readonly MasnunSnapshotReader $masnun,
+        private readonly HadithDuaReader $hadith,
     ) {}
 
     public function validate(AllowList $list, ?string $hadeethencDate = null): AllowListReport
@@ -54,6 +56,7 @@ final class AllowListValidator
                 AllowListGroup::Masnun => $this->checkMasnunItem($item, $issues),
                 AllowListGroup::Hisn => $this->checkHisnItem($item, $issues),
                 AllowListGroup::HadeethEnc => null,
+                AllowListGroup::Hadith => $this->checkHadithItem($item, $issues),
             };
         }
 
@@ -254,6 +257,43 @@ final class AllowListValidator
             if ($item->excerpt !== null) {
                 $this->checkExcerpt($item, $item->excerpt, $this->hisn->arabicText($item->sunnahHisnNumber), $sourceMatched, $issues);
             }
+        } catch (DuasSourceException) {
+            $this->add($issues, AllowListIssue::ERROR, 'source_missing', $item->id);
+        }
+    }
+
+    /**
+     * @param  list<AllowListIssue>  $issues
+     */
+    private function checkHadithItem(AllowListItem $item, array &$issues): void
+    {
+        if ($item->excerpt === null) {
+            $this->add($issues, AllowListIssue::ERROR, 'missing_field:excerpt', $item->id);
+
+            return;
+        }
+
+        $reviewed = array_values(array_filter($item->refs, static fn (AllowListRef $ref): bool => $ref->status === 'reviewed'));
+
+        if (count($reviewed) !== 1 || 'hd-'.$reviewed[0]->collection.'-'.$reviewed[0]->number !== $item->id) {
+            $this->add($issues, AllowListIssue::ERROR, 'ref_invalid', $item->id);
+        }
+
+        try {
+            if (! $this->hadith->has($item->id)) {
+                $this->add($issues, AllowListIssue::ERROR, 'source_missing', $item->id);
+
+                return;
+            }
+
+            $hashOk = $this->hashFormatOk($item, $issues);
+            $sourceMatched = $hashOk && hash_equals((string) $item->sourceTextSha256, $this->hadith->sourceTextSha256($item->id));
+
+            if ($hashOk && ! $sourceMatched) {
+                $this->add($issues, AllowListIssue::WARNING, 'stale', $item->id);
+            }
+
+            $this->checkExcerpt($item, $item->excerpt, $this->hadith->arabicText($item->id), $sourceMatched, $issues);
         } catch (DuasSourceException) {
             $this->add($issues, AllowListIssue::ERROR, 'source_missing', $item->id);
         }

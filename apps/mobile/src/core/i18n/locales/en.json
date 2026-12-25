@@ -1608,6 +1608,8 @@
       "home": "Home",
       "masjid": "The masjid",
       "prayer": "Prayer",
+      "istikhara": "Istikhara",
+      "hajah": "The prayer of need",
       "distress": "Distress",
       "fear": "Fear",
       "waswasa": "Whispers",
@@ -3006,6 +3008,7 @@
       "label": "Part",
       "wudu": "Wudu",
       "salah": "Prayer",
+      "nafl": "Voluntary",
       "fiqh": "Rulings"
     },
     "fiqh": {
@@ -3161,6 +3164,14 @@
         "title": "After the prayer",
         "body": "After the prayer, it is recommended to say:"
       },
+      "istikhara": {
+        "title": "Istikhara prayer",
+        "body": "When you intend to do something, pray two rak'ahs that are not an obligatory prayer, then say this dua, and name your matter when you say «this affair»:"
+      },
+      "hajah": {
+        "title": "The prayer of need",
+        "body": "Make wudu and do it well, pray two rak'ahs, then make this dua:"
+      },
       "sunnahRecitations": {
         "title": "Sunnah recitations",
         "body": "What is reported from the Prophet ﷺ about recitation in particular prayers. Tap a surah to open it in the Mushaf, or a source to read the hadith."
@@ -3182,7 +3193,8 @@
         "muslim": "Sahih Muslim",
         "nasai": "Sunan an-Nasa'i",
         "abudawud": "Sunan Abu Dawud",
-        "tirmidhi": "Jami at-Tirmidhi"
+        "tirmidhi": "Jami at-Tirmidhi",
+        "ibnmajah": "Sunan Ibn Majah"
       },
       "ref": "{{collection}} · {{number}}",
       "openHadith": "Open the hadith in {{collection}}, number {{number}}",

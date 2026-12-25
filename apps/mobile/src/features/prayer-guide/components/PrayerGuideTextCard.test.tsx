@@ -33,6 +33,21 @@ describe('PrayerGuideTextCard', () => {
     expect(screen.getByText('Hisn al-Muslim · 33')).toBeOnTheScreen();
   });
 
+  it('skips a missing transliteration in English and keeps the translation', async () => {
+    await renderUi(<PrayerGuideTextCard text={{ ...SAMPLE, transliteration: null }} />, { locale: 'en' });
+
+    expect(screen.queryByTestId('prayer-guide-text-card-transliteration')).toBeNull();
+    expect(screen.getByText(SAMPLE.translation)).toBeOnTheScreen();
+    expect(screen.queryByText('Arabic source text')).toBeNull();
+  });
+
+  it('shows the Arabic-source note in English when there is neither a transliteration nor a translation', async () => {
+    await renderUi(<PrayerGuideTextCard text={{ ...SAMPLE, transliteration: null, translation: null }} />, { locale: 'en' });
+
+    expect(screen.queryByTestId('prayer-guide-text-card-translation')).toBeNull();
+    expect(screen.getByText('Arabic source text')).toBeOnTheScreen();
+  });
+
   it('hides the count when the source gives none, and the source line when there is no number', async () => {
     await renderUi(<PrayerGuideTextCard text={{ ...SAMPLE, times: null, hisnNumber: null }} />);
 

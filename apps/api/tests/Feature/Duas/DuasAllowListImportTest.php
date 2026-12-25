@@ -22,6 +22,7 @@ const DUAS_V2_HISN1_TEXT = 'نص تجريبي ٣ — ليس ذكرًا';
 const DUAS_V2_HISN2_TEXT = 'نص تجريبي ٤ — ليس ذكرًا طويلًا';
 const DUAS_V2_HADITH1 = 'FIXTURE hadith 1 — not a dua';
 const DUAS_V2_HADITH2 = 'FIXTURE hadith 2 — not a dua, longer text';
+const DUAS_V2_HADITH3 = 'FIXTURE hadith 3 — not a dua, for the excerpt';
 
 beforeEach(function (): void {
     Bus::fake();
@@ -586,4 +587,74 @@ it('never leaves an item pointing at a group that was not written', function ():
         ->whereNotNull('i.group_id')->whereNull('g.id')->count();
 
     expect($orphans)->toBe(0);
+});
+
+/**
+ * The default world plus one hadith keep item whose excerpt is the first six characters of the placeholder hadith (ADR 0154).
+ */
+function duasImportV2WithHadith(): void
+{
+    $dir = (string) $GLOBALS['duasV2Dir'];
+    duasV2WriteHadith($dir, [['collection' => 'ibnmajah', 'hadith_number' => '1385', 'reference' => 'FIXTURE hadith reference', 'arabic_text' => DUAS_V2_HADITH3]]);
+    duasV2PinHadith($dir);
+
+    duasImportV2World([...duasImportV2DefaultItems(), duasV2Item([
+        'group' => 'hadith', 'id' => 'hd-ibnmajah-1385', 'source_text_sha256' => hash('sha256', DUAS_V2_HADITH3),
+        'excerpt' => duasV2HisnExcerpt(DUAS_V2_HADITH3, 0, 6),
+    ])]);
+}
+
+it('stores a hadith excerpt byte for byte as an ungrouped sourced dua with its reviewed ref and reference', function (): void {
+    duasImportV2WithHadith();
+
+    $report = duasImportV2Run();
+    $item = DB::table('dua_items')->where('dua_key', 'hadith:ibnmajah:1385')->first();
+    $row = DB::table('dua_sourced_texts')->where('source_key', 'hd-ibnmajah-1385')->first();
+
+    expect($report->status)->toBe(ImportReport::STATUS_IMPORTED)
+        ->and($item->group_id)->toBeNull()
+        ->and($row->origin)->toBe('hadith')
+        ->and($row->text_ar_raw)->toBe(mb_substr(DUAS_V2_HADITH3, 0, 6, 'UTF-8'))
+        ->and($row->reference)->toBe('FIXTURE hadith reference')
+        ->and(DB::table('dua_collection_refs')->where('item_id', $item->id)->pluck('hadith_number')->all())->toBe(['1385'])
+        ->and(DB::table('dua_collection_refs')->where('item_id', $item->id)->pluck('review_status')->all())->toBe(['reviewed']);
+});
+
+it('lets dua_topic_overrides win over the sub-category map for a masnun dua', function (): void {
+    duasImportV2World();
+    config([
+        'azkar_topics.topics' => ['fixture-a' => ['ar' => 'FIXTURE', 'en' => 'FIXTURE'], 'fixture-b' => ['ar' => 'FIXTURE', 'en' => 'FIXTURE']],
+        'duas.masnun_topic_map' => [5 => ['fixture-b']],
+        'duas.dua_topic_overrides' => ['masnun:1' => ['fixture-a']],
+    ]);
+
+    duasImportV2Run();
+
+    $topics = DB::table('dua_topic_links')->where('target_kind', 'dua')->where('target_key', 'masnun:1')->orderBy('position')->pluck('topic_id')->all();
+
+    expect($topics)->toBe(['fixture-a']);
+});
+
+it('links the ungrouped hadith dua to its override topics', function (): void {
+    duasImportV2WithHadith();
+    config([
+        'azkar_topics.topics' => ['hajah' => ['ar' => 'FIXTURE', 'en' => 'FIXTURE'], 'prayer' => ['ar' => 'FIXTURE', 'en' => 'FIXTURE']],
+        'duas.dua_topic_overrides' => ['hadith:ibnmajah:1385' => ['hajah', 'prayer']],
+    ]);
+
+    $report = duasImportV2Run();
+    $topics = DB::table('dua_topic_links')->where('target_kind', 'dua')->where('target_key', 'hadith:ibnmajah:1385')->orderBy('position')->pluck('topic_id')->all();
+
+    expect($topics)->toBe(['hajah', 'prayer'])
+        ->and(duasImportV2Issues($report))->not->toContain('hadith_topic_missing');
+});
+
+it('warns and links nothing for a hadith dua with no override topic', function (): void {
+    duasImportV2WithHadith();
+    config(['duas.dua_topic_overrides' => []]);
+
+    $report = duasImportV2Run();
+
+    expect(DB::table('dua_topic_links')->where('target_key', 'hadith:ibnmajah:1385')->count())->toBe(0)
+        ->and(duasImportV2Issues($report))->toContain('hadith_topic_missing');
 });

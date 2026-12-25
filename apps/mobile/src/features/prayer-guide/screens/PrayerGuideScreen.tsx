@@ -12,6 +12,7 @@ import { Screen, SegmentedControl } from '@/shared/ui';
 import { PrayerFiqhItemCard } from '../components/PrayerFiqhItemCard';
 import { PrayerFiqhSource } from '../components/PrayerFiqhSource';
 import { PrayerFiqhUnavailableState } from '../components/PrayerFiqhUnavailableState';
+import { PrayerGuideHadithRef } from '../components/PrayerGuideHadithRef';
 import { PrayerGuideKhuffList } from '../components/PrayerGuideKhuffList';
 import { PrayerGuideNav } from '../components/PrayerGuideNav';
 import { PrayerGuideRakahsTable } from '../components/PrayerGuideRakahsTable';
@@ -32,7 +33,7 @@ import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /**
- * How to pray (screens/frames/prayer-guide, ADR 0101, ADR 0111): a segmented switch between wudu, salah and أحكام, one
+ * How to pray (screens/frames/prayer-guide, ADR 0101, ADR 0111, ADR 0154): a segmented switch between wudu, salah, النوافل and أحكام, one
  * step (or fiqh topic) per page, and a fixed bottom row. أحكام uses the same strip, header and bottom row as the other
  * parts; its topics come from the installed pack. Composition only: the parts are in components/, the order in
  * data/navigation.
@@ -102,6 +103,7 @@ export function PrayerGuideScreen() {
               options={[
                 { key: 'wudu', label: t('prayerGuide.parts.wudu') },
                 { key: 'salah', label: t('prayerGuide.parts.salah') },
+                { key: 'nafl', label: t('prayerGuide.parts.nafl') },
                 { key: 'fiqh', label: t('prayerGuide.parts.fiqh') },
               ]}
               testID="prayer-guide-parts"
@@ -168,6 +170,17 @@ export function PrayerGuideScreen() {
               </View>
             )}
             {step?.texts === undefined ? null : <PrayerGuideSaySection texts={step.texts} />}
+            {step?.refs === undefined ? null : (
+              <View style={{ paddingHorizontal: theme.space[4] }}>
+                {step.refs.map((hadith) => (
+                  <PrayerGuideHadithRef
+                    hadith={hadith}
+                    key={`${hadith.collection}-${hadith.hadithNumber}`}
+                    testID={`prayer-guide-ref-${hadith.collection}-${hadith.hadithNumber}`}
+                  />
+                ))}
+              </View>
+            )}
             {step?.list === 'sunnahRecitations' ? <PrayerGuideSunnahList /> : null}
             {step?.list === 'khuff' ? <PrayerGuideKhuffList /> : null}
           </ScrollView>

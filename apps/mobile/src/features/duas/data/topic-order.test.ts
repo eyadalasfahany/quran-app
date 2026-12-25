@@ -12,4 +12,16 @@ describe('DUA_TOPIC_ORDER', () => {
     expect(ar.azkar.categories.eid).toBe('العيد');
     expect(en.azkar.categories.eid).toBe('Eid');
   });
+
+  it('lists the istikhara and prayer-of-need topics right after the prayer topic (ADR 0154)', () => {
+    const at = DUA_TOPIC_ORDER.indexOf('prayer');
+    expect(DUA_TOPIC_ORDER.slice(at, at + 3)).toEqual(['prayer', 'istikhara', 'hajah']);
+  });
+
+  it('has a label for the istikhara and prayer-of-need topics in both interface languages', () => {
+    expect(ar.azkar.categories.istikhara).toBe('الاستخارة');
+    expect(en.azkar.categories.istikhara).toBe('Istikhara');
+    expect(ar.azkar.categories.hajah).toBe('صلاة الحاجة');
+    expect(en.azkar.categories.hajah).toBe('The prayer of need');
+  });
 });

@@ -32,11 +32,15 @@ function duasV2Workspace(): string
     config([
         'duas.masnun.storage_root' => $dir.'/masnun',
         'duas.sunnah_hisn.output' => $dir.'/sunnah-hisn.json',
+        'duas.hadith_duas.output' => $dir.'/hadith.json',
         'content_sources.cache_root' => $dir.'/sources',
         'duas.hadeethenc.snapshot_date' => '2026-11-03',
         'duas.allow_list.path' => $dir.'/allow-list.json',
         'duas.allow_list.sha256' => null,
     ]);
+
+    duasV2WriteHadith($dir, []);
+    duasV2PinHadith($dir);
 
     File::put($dir.'/tanzil-simple.txt', "1|1|a b c\n1|2|a b c d\n");
     app()->instance(TanzilWordCounts::class, new TanzilWordCounts($dir.'/tanzil-simple.txt'));
@@ -84,6 +88,25 @@ function duasV2WriteHisn(string $dir, array $rows): void
 }
 
 /**
+ * @param  list<array<string, string>>  $rows  collection, hadith_number, reference, arabic_text (placeholders)
+ */
+function duasV2WriteHadith(string $dir, array $rows): void
+{
+    File::put($dir.'/hadith.json', (string) json_encode(
+        ['source' => 'FIXTURE source', 'commit' => 'FIXTURE commit', 'rows' => $rows],
+        JSON_UNESCAPED_UNICODE,
+    ));
+}
+
+/**
+ * Pins the hadith extract of the workspace to its file hash (the config pin, ADR 0154).
+ */
+function duasV2PinHadith(string $dir): void
+{
+    config(['duas.hadith_duas.sha256' => hash_file('sha256', $dir.'/hadith.json')]);
+}
+
+/**
  * @param  array<int, string>  $records  HadeethEnc id => hadeeth text
  */
 function duasV2WriteHadeethEnc(string $dir, string $date, array $records): void
@@ -115,6 +138,9 @@ function duasV2Item(array $overrides = []): array
             'sunnah_hisn_number' => '1', 'source_text_sha256' => $hash],
         'hadeethenc' => ['id' => 'he-1', 'group' => 'hadeethenc', 'decision' => 'keep', 'decided_by' => 'FIXTURE',
             'hadeethenc_id' => 1, 'snapshot' => '2026-11-03', 'source_text_sha256' => $hash, 'whole_hadith' => true],
+        'hadith' => ['id' => 'hd-ibnmajah-1385', 'group' => 'hadith', 'decision' => 'keep', 'decided_by' => 'FIXTURE',
+            'source_text_sha256' => $hash, 'refs' => [['collection' => 'ibnmajah', 'number' => '1385', 'status' => 'reviewed']],
+            'excerpt' => duasV2HisnExcerpt(duasV2Placeholder(), 0, 5)],
         default => ['id' => 'q-1-1-1', 'group' => 'quran', 'decision' => 'keep', 'decided_by' => 'FIXTURE',
             'quran' => ['surah' => 1, 'verse_from' => 1, 'verse_to' => 1]],
     };

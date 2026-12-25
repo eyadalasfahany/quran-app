@@ -10,4 +10,5 @@ enum AllowListGroup: string
     case Masnun = 'b';
     case Hisn = 'hisn';
     case HadeethEnc = 'hadeethenc';
+    case Hadith = 'hadith';
 }

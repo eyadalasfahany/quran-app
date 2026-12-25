@@ -1,6 +1,6 @@
 # 0101 — How to pray: a wudu and salah guide with line sketches
 
-Date: 2026-11-29 · Status: **accepted** (developer, 29 Nov 2026; frames `PrayerGuide*` approved up front). Amends ADR 0099 §2 (a card added to العبادة).
+Date: 2026-11-29 · Status: **accepted** (developer, 29 Nov 2026; frames `PrayerGuide*` approved up front). Amends ADR 0099 §2 (a card added to العبادة). Amended by ADR 0154 (the «النوافل» tab).
 
 ## Context
 

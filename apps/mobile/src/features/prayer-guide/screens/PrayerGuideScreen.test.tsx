@@ -205,6 +205,48 @@ describe('PrayerGuideScreen', () => {
     expect(screen.getByRole('button', { name: 'تم' })).toBeOnTheScreen();
     mockFiqhAvailable = true;
   });
+
+  it('shows the four parts in order, with النوافل between الصلاة and أحكام', async () => {
+    await renderUi(<PrayerGuideScreen />);
+
+    const tabs = within(screen.getByTestId('prayer-guide-parts')).getAllByRole('tab');
+    expect(tabs.map((tab) => tab.props.testID)).toEqual([
+      'prayer-guide-parts-wudu',
+      'prayer-guide-parts-salah',
+      'prayer-guide-parts-nafl',
+      'prayer-guide-parts-fiqh',
+    ]);
+    expect(screen.getByRole('tab', { name: 'النوافل' })).toBeOnTheScreen();
+  });
+
+  it('opens النوافل on istikhara, with its text and the Bukhari 1166 reference that opens the reader', async () => {
+    await renderUi(<PrayerGuideScreen />);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'النوافل' }));
+    expect(screen.getByRole('header', { name: 'صلاة الاستخارة' })).toBeOnTheScreen();
+    expect(within(screen.getByTestId('prayer-guide-say-istikhara')).getByText(GUIDE_TEXTS.istikhara.arabic)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('prayer-guide-ref-bukhari-1166'));
+    expect(router.push).toHaveBeenLastCalledWith('/hadith/bukhari/hadith/1166');
+  });
+
+  it('shows the prayer of need after istikhara, with its Ibn Majah 1385 reference', async () => {
+    await renderUi(<PrayerGuideScreen />);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'النوافل' }));
+    await pressNext(1);
+    expect(screen.getByRole('header', { name: 'صلاة الحاجة' })).toBeOnTheScreen();
+    expect(within(screen.getByTestId('prayer-guide-say-hajah')).getByText(GUIDE_TEXTS.hajah.arabic)).toBeOnTheScreen();
+    expect(screen.getByText('سنن ابن ماجه · ١٣٨٥')).toBeOnTheScreen();
+  });
+
+  it('shows the Arabic-source note in English when the prayer of need has no translation', async () => {
+    await renderUi(<PrayerGuideScreen />, { locale: 'en' });
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Voluntary' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+    expect(screen.getByRole('header', { name: 'The prayer of need' })).toBeOnTheScreen();
+    expect(screen.getByText('Arabic source text')).toBeOnTheScreen();
+  });
 });
 
 describe('PrayerGuideScreen guide use', () => {

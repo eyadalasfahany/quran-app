@@ -10,6 +10,8 @@ export const DUA_TOPIC_ORDER: readonly string[] = [
   'home',
   'masjid',
   'prayer',
+  'istikhara',
+  'hajah',
   'distress',
   'fear',
   'waswasa',

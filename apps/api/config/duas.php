@@ -62,6 +62,12 @@ return [
         'sha256' => '2fcf1f27bb63d096307adb4a520bb215707f5035506b442338b981e1a3598726', // pinned 1 Dec 2026 (developer OK)
     ],
 
+    // Reviewed hadith excerpts for Duas (ADR 0154), pinned 25 Dec 2026.
+    'hadith_duas' => [
+        'output' => base_path('database/data/duas-v2/hadith.json'),
+        'sha256' => '7d53ae956573d243c5a7f3c654a6d48b02459521cd74b19529f703c71f55edf4',
+    ],
+
     // English for the hisn whole items, from the same dump (ADR 0105). Not pinned yet: the importer warns when it is missing.
     'sunnah_hisn_en' => [
         'output' => base_path('database/data/duas-v2/sunnah-hisn-en.json'),
@@ -70,8 +76,8 @@ return [
 
     'allow_list' => [
         'path' => base_path('database/data/duas-v2/allow-list.json'),
-        // SHA-256 of the committed file (ADR 0105). Pinned by the developer 1 Dec 2026. Production fails on a mismatch.
-        'sha256' => 'ac4f8fdcbe7352dc5a9f4f4e5f7ad2c27cfe7fc132752f646817ae8dad99bff3',
+        // SHA-256 of the committed file (ADR 0105). Re-pinned by the developer 25 Dec 2026 (ADR 0154). Production fails on a mismatch.
+        'sha256' => '2bfac1de8d969eab75b5c01ecaa162e8fc94408b10fe57f23331e5ab67c872f4',
         // On since the developer pinned the file (1 Dec 2026): the importer reads only the allow-list.
         'enabled' => true,
     ],
@@ -96,6 +102,13 @@ return [
     // the chapter is linked to every listed topic (27: morning-and-evening adhkar under both «الصباح» and «المساء»).
     'hisn_topic_overrides' => [
         27 => ['morning-topic', 'evening-topic'],
+    ],
+
+    // Single duas that take topics by key, winning over the chapter and sub-category maps (developer, 25 Dec 2026, ADR 0154).
+    'dua_topic_overrides' => [
+        'sunnah-hisn:74' => ['istikhara', 'prayer'],
+        'masnun:283' => ['istikhara', 'prayer'],
+        'hadith:ibnmajah:1385' => ['hajah', 'prayer'],
     ],
 
     // IslamicAPI (masnun) duas under the home topics (developer, 1 Dec 2026: «fold islamicapi duas into the topics»).

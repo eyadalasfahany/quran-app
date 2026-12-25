@@ -26,14 +26,19 @@ export function PrayerGuideTextCard({ text, testID = 'prayer-guide-text-card' }:
       {text.times === null ? null : (
         <PrayerGuideChip label={t('prayerGuide.times', { count: formatNumber(text.times, locale) })} />
       )}
-      {english ? (
+      {english && text.transliteration !== null ? (
         <UiText align="center" style={{ fontStyle: 'italic' }} testID={`${testID}-transliteration`} tone="muted" variant="subhead">
           {text.transliteration}
         </UiText>
       ) : null}
-      {english ? (
+      {english && text.translation !== null ? (
         <UiText align="center" testID={`${testID}-translation`} tone="muted" variant="subhead">
           {text.translation}
+        </UiText>
+      ) : null}
+      {english && text.transliteration === null && text.translation === null ? (
+        <UiText align="center" tone="muted" variant="caption">
+          {t('worshipGuide.arabicSourceNote')}
         </UiText>
       ) : null}
       {text.hisnNumber === null ? null : (

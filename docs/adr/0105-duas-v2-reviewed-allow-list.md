@@ -1,6 +1,6 @@
 # 0105 — Duas v2: new sources, shipped only from a developer-approved allow-list
 
-Date: 1 Dec 2026 · Status: **Proposed** (nothing here is decided until the developer accepts it; the decisions are listed in «Decisions that need the developer») · Would amend ADR 0044-duas (the five parts, the Sources table, decisions 3 and 5), ADR 0091 and 0092 (what the Duas home lists), and the content plan «Duas» table. Does not change ADR 0055 (audio rules), ADR 0014, ADR 0031 or ADR 0090-madinah. Plan: `docs/plans/duas-v2.md`.
+Date: 1 Dec 2026 · Status: **Proposed** (nothing here is decided until the developer accepts it; the decisions are listed in «Decisions that need the developer») · Would amend ADR 0044-duas (the five parts, the Sources table, decisions 3 and 5), ADR 0091 and 0092 (what the Duas home lists), and the content plan «Duas» table. Does not change ADR 0055 (audio rules), ADR 0014, ADR 0031 or ADR 0090-madinah. Plan: `docs/plans/duas-v2.md`. Amended by ADR 0154 (the `hadith` group and per-dua topics).
 
 Numbering: the highest ADR file is 0104. Duplicate numbers already exist (0016, 0042, 0043, 0044, 0046, 0047, 0049, 0050, 0060, 0090, 0091). This file takes **0105**; nobody should reuse a duplicated number.
 

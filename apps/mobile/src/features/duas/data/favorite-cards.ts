@@ -42,12 +42,15 @@ type ReferenceFormatter = (ref: QuranPreviewRef | null) => string | null;
 type ReferencesFormatter = (refs: readonly QuranPreviewRef[]) => string | null;
 
 /** The favourite category of a sourced item's origin (ADR 0105): its group title as received. */
-function sourcedCategory(origin: SourcedOrigin, title: string | null): DuaFavoriteCategory {
+function sourcedCategory(origin: SourcedOrigin, title: string | null): DuaFavoriteCategory | null {
   if (origin === 'masnun') {
     return { kind: 'masnun', title };
   }
   if (origin === 'sunnah_hisn') {
     return { kind: 'sunnahhisn', title };
+  }
+  if (origin === 'hadith') {
+    return null;
   }
   return { kind: 'hadeethenc', title };
 }

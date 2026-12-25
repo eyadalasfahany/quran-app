@@ -333,6 +333,21 @@ it('refuses a pack with sunnah_hisn sourced rows until sunnahcom is granted', fu
     expect(DB::table('dua_sourced_texts')->where('resource_id', $text->resource_id)->count())->toBe(1);
 });
 
+it('builds a pack with hadith rows while fawazahmed0 is not_required, and refuses it when pending or denied', function (): void {
+    $text = DuaSourcedTextFactory::new()->create(['origin' => 'hadith']);
+
+    foreach ([PermissionStatus::Pending, PermissionStatus::Denied] as $status) {
+        duasV2SetSource('fawazahmed0', $status->value);
+        expect(fn () => app(DuasPackReadiness::class)->assertReady($text->resource_id))
+            ->toThrow(PackBuildException::class);
+    }
+
+    duasV2SetSource('fawazahmed0', PermissionStatus::NotRequired->value);
+    app(DuasPackReadiness::class)->assertReady($text->resource_id);
+
+    expect(DB::table('dua_sourced_texts')->where('resource_id', $text->resource_id)->count())->toBe(1);
+});
+
 it('does not refuse a duas pack with no sourced rows, even when masnun-dua is pending', function (): void {
     $item = DuaItemFactory::new()->quran()->create();
     duasV2SetSource('masnun-dua', PermissionStatus::Pending->value);

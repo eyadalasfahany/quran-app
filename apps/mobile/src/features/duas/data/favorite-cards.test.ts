@@ -93,6 +93,18 @@ describe('listDuaFavoriteCards', () => {
     expect(card).toMatchObject({ category: { kind: 'hadeethenc', title: GROUP_TITLE } });
   });
 
+  it('gives an excerpt of one hadith (origin hadith, no group) no category line', () => {
+    executor.run(
+      `INSERT INTO dua_items (resource_id, id, dua_key, kind, group_id, position) VALUES (50, 20, 'hadith-excerpt:1', 'sourced', NULL, 3)`,
+    );
+    executor.run(
+      `INSERT INTO dua_sourced_texts (resource_id, item_id, origin, text_ar, text_search) VALUES (50, 20, 'hadith', 'نص تجريبي ١ — ليس ذكرًا', 'fixture')`,
+    );
+
+    const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'hadith-excerpt:1' }], reference);
+    expect(card).toMatchObject({ kind: 'sourced', category: null });
+  });
+
   it('keeps the order given and skips a favourite whose row is gone', () => {
     const cards = listDuaFavoriteCards(
       executor,

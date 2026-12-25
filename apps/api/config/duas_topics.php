@@ -97,7 +97,7 @@ return [
         'hadithchapter:bukhari:80:45' => ['topic' => 'provision', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],
         'hadithchapter:bukhari:80:46' => ['topic' => 'provision', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],
         'hadithchapter:bukhari:80:47' => ['topic' => 'children', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],
-        'hadithchapter:bukhari:80:48' => ['topic' => 'prayer', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],
+        'hadithchapter:bukhari:80:48' => ['topic' => 'istikhara', 'status' => 'reviewed', 'evidence' => 'developer:2026-12-25'],
         'hadithchapter:bukhari:80:50' => ['topic' => 'travel', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],
         'hadithchapter:bukhari:80:51' => ['topic' => 'travel', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],
         'hadithchapter:bukhari:80:52' => ['topic' => 'marriage', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],
