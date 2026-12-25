@@ -75,7 +75,7 @@ function londonDay(date: Date): string {
 /** A stand-in for the OS pending list: schedule adds, cancel removes, getAll reads back. */
 type Pending = {
   identifier: string;
-  content: { data?: Record<string, unknown>; sound?: unknown };
+  content: { title?: string | null; data?: Record<string, unknown>; sound?: unknown };
   trigger: unknown;
 };
 let pending: Pending[] = [];
@@ -259,7 +259,7 @@ describe('prayer notifications', () => {
   describe('iqamahNotificationContent', () => {
     it('uses iqamah copy, default sound and kind in Arabic', async () => {
       await i18n.changeLanguage('ar');
-      const content = iqamahNotificationContent('fajr');
+      const content = iqamahNotificationContent('fajr', NOW);
 
       expect(content.title).toBe('اقتربت إقامة صلاة الفجر');
       expect(content.body).toBe('استعد للصلاة');
@@ -270,7 +270,7 @@ describe('prayer notifications', () => {
     it('titles and bodies in English when the reader chose English', async () => {
       await i18n.changeLanguage('en');
       try {
-        const content = iqamahNotificationContent('maghrib');
+        const content = iqamahNotificationContent('maghrib', NOW);
         expect(content.title).toBe('Maghrib iqamah is near');
         expect(content.body).toBe('Get ready to pray');
       } finally {
@@ -282,7 +282,7 @@ describe('prayer notifications', () => {
   describe('prayerNotificationContent', () => {
     it('titles the notification with the prayer name in Arabic, routed to الصلاة', async () => {
       await i18n.changeLanguage('ar');
-      const content = prayerNotificationContent('fajr');
+      const content = prayerNotificationContent('fajr', NOW);
 
       expect(content.title).toBe('حان وقت صلاة الفجر');
       expect(content.body).toBe('');
@@ -295,7 +295,7 @@ describe('prayer notifications', () => {
       for (const locale of ['ar', 'en']) {
         await i18n.changeLanguage(locale);
         for (const prayer of prayers) {
-          const { title, body } = prayerNotificationContent(prayer);
+          const { title, body } = prayerNotificationContent(prayer, NOW);
           expect(title).toContain(i18n.t(`home.salah.${prayer}`));
           expect(body).not.toMatch(/^notifications\./);
         }
@@ -305,18 +305,18 @@ describe('prayer notifications', () => {
 
     it('includes the manual city in the body when set, otherwise omits the place clause', async () => {
       await i18n.changeLanguage('ar');
-      expect(prayerNotificationContent('fajr').body).toBe('');
+      expect(prayerNotificationContent('fajr', NOW).body).toBe('');
 
       storage.set(storageKeys.salah.locationSource, 'manual');
       storage.set(storageKeys.salah.manualCityId, 'dubai');
-      expect(prayerNotificationContent('fajr').body).toBe('حسب توقيت دبي');
+      expect(prayerNotificationContent('fajr', NOW).body).toBe('حسب توقيت دبي');
 
       await i18n.changeLanguage('en');
       saveLocale('en');
-      expect(prayerNotificationContent('maghrib').body).toBe('By Dubai time');
+      expect(prayerNotificationContent('maghrib', NOW).body).toBe('By Dubai time');
 
       storage.set(storageKeys.salah.locationSource, 'automatic');
-      expect(prayerNotificationContent('maghrib').body).toBe('');
+      expect(prayerNotificationContent('maghrib', NOW).body).toBe('');
 
       await i18n.changeLanguage('ar');
       saveLocale('ar');
@@ -325,7 +325,7 @@ describe('prayer notifications', () => {
     it('titles it in English when the reader has chosen English', async () => {
       await i18n.changeLanguage('en');
       try {
-        expect(prayerNotificationContent('maghrib').title).toBe('Time for Maghrib prayer');
+        expect(prayerNotificationContent('maghrib', NOW).title).toBe('Time for Maghrib prayer');
       } finally {
         await i18n.changeLanguage('ar');
       }
@@ -380,6 +380,21 @@ describe('prayer notifications', () => {
       const scheduleOrder = jest.mocked(Notifications.scheduleNotificationAsync).mock.invocationCallOrder[0] ?? 0;
       expect(cancelOrder).toBeLessThan(scheduleOrder);
       expect(pending.map((request) => request.identifier)).toContain('daily');
+    });
+
+    it('names Dhuhr الجمعة only on the Friday it fires', async () => {
+      setBells('dhuhr');
+      await syncPrayerNotifications({ now: NOW, coords: LONDON });
+
+      const fires = prayerPending().map((request) => ({
+        friday: (request.trigger as { date: Date }).date.getDay() === 5,
+        title: request.content.title,
+      }));
+      expect(fires.filter((fire) => fire.friday)).toHaveLength(1);
+      for (const fire of fires) {
+        expect(fire.title).toBe(fire.friday ? 'حان وقت صلاة الجمعة' : 'حان وقت صلاة الظهر');
+      }
+      expect(iqamahNotificationContent('dhuhr', dayOffset(NOW, 6)).title).toBe('اقتربت إقامة صلاة الجمعة');
     });
 
     it('does not duplicate when run twice: the pending set is the same size after a second sync', async () => {
@@ -1081,17 +1096,17 @@ describe('prayer notifications', () => {
     it('gives each of the five sounds its content sound', () => {
       expect(PRAYER_SOUND_IDS).toHaveLength(5);
       for (const id of PRAYER_SOUND_IDS) {
-        expect(prayerNotificationContent('isha', id).sound).toBe(soundFor(id));
+        expect(prayerNotificationContent('isha', NOW, id).sound).toBe(soundFor(id));
       }
-      expect(prayerNotificationContent('isha', 'makkah').sound).toBe('adhan_makkah.wav');
-      expect(prayerNotificationContent('isha', 'system').sound).toBe('default');
-      expect(prayerNotificationContent('isha', 'silent').sound).toBe(false);
+      expect(prayerNotificationContent('isha', NOW, 'makkah').sound).toBe('adhan_makkah.wav');
+      expect(prayerNotificationContent('isha', NOW, 'system').sound).toBe('default');
+      expect(prayerNotificationContent('isha', NOW, 'silent').sound).toBe(false);
     });
 
     it('uses the stored sound when none is passed', () => {
       storage.set(storageKeys.salah.prayerSound, 'madinah');
 
-      expect(prayerNotificationContent('asr').sound).toBe('adhan_madinah.wav');
+      expect(prayerNotificationContent('asr', NOW).sound).toBe('adhan_madinah.wav');
     });
 
     it('gives the Android trigger the channel of each sound, and iOS no channel', async () => {
@@ -1177,7 +1192,7 @@ describe('prayer notifications', () => {
 
     it('defaults to the takbir voice on a fresh install', () => {
       expect(DEFAULT_PRAYER_SOUND).toBe('allahu_akbar_short');
-      expect(prayerNotificationContent('fajr').sound).toBe('allahu_akbar_short.wav');
+      expect(prayerNotificationContent('fajr', NOW).sound).toBe('allahu_akbar_short.wav');
     });
   });
 

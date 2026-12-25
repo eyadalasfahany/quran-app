@@ -49,7 +49,7 @@ describe('sendTestIqamahNotification', () => {
       delaySeconds: TEST_IQAMAH_DELAY_SECONDS,
     });
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
-    const expected = iqamahNotificationContent('asr');
+    const expected = iqamahNotificationContent('asr', new Date());
     const call = jest.mocked(Notifications.scheduleNotificationAsync).mock.calls[0]?.[0];
     expect(call?.content.title).toBe(expected.title);
     expect(call?.content.body).toBe(expected.body);
@@ -103,7 +103,7 @@ describe('sendTestIqamahNotification', () => {
     expect(outcome).toMatchObject({ sent: true, paired: false, offsetMinutes: 0 });
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
     const iqCall = jest.mocked(Notifications.scheduleNotificationAsync).mock.calls[0]?.[0];
-    const expectedIqamah = iqamahNotificationContent('maghrib');
+    const expectedIqamah = iqamahNotificationContent('maghrib', new Date());
     expect(iqCall?.content.title).toBe(expectedIqamah.title);
     expect(iqCall?.content.data).toEqual({ route: '/salah', kind: 'iqamah' });
     expect(iqCall?.trigger).toEqual(expect.objectContaining({ seconds: 5 }));
@@ -120,7 +120,7 @@ describe('sendTestIqamahNotification', () => {
   it('uses asr when no bells are on and prayer is omitted', async () => {
     await sendTestIqamahNotification();
 
-    const expected = iqamahNotificationContent('asr');
+    const expected = iqamahNotificationContent('asr', new Date());
     const call = jest.mocked(Notifications.scheduleNotificationAsync).mock.calls[0]?.[0];
     expect(call?.content.body).toBe(expected.body);
   });

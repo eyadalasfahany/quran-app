@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/core/i18n';
 import { prayerClock } from '@/core/i18n/clock';
 import { minutesUntil, remainingLabel } from '@/core/i18n/durations';
+import { prayerNameKey } from '@/features/salah/data/prayer-name';
 import { useNextPrayer, usePrayerLocation, useTodayTimes } from '@/features/salah/hooks';
 
 /** A computed prayer time that exists. Polar latitudes can yield no time, and minutesUntil needs a real Date. */
@@ -37,7 +38,7 @@ export function useNextPrayerCard(now: Date): NextPrayerCard {
     }
     return {
       kind: 'prayer',
-      name: t(`home.salah.${next.name}`),
+      name: t(prayerNameKey(next.name, next.time)),
       remaining: remainingLabel(minutesUntil(next.time, now), locale, t),
       time: prayerClock(next.time, locale),
     };

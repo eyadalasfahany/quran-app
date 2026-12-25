@@ -61,10 +61,13 @@ enum WidgetHelpers {
     return formatter.string(from: NSNumber(value: Double(percent) / 100)) ?? "\(percent)%"
   }
 
-  static func prayerName(key: String, labels: TaybahSnapshot.Labels) -> String {
+  /// The name for the prayer's own instant `at` (ms): Dhuhr on a Friday is «الجمعة».
+  static func prayerName(key: String, at: Double, labels: TaybahSnapshot.Labels) -> String {
+    // Weekday 6 is Friday (Sunday is 1).
+    let isFriday = Calendar.current.component(.weekday, from: Date(timeIntervalSince1970: at / 1000)) == 6
     switch key {
     case "fajr": return labels.prayerFajr
-    case "dhuhr": return labels.prayerDhuhr
+    case "dhuhr": return isFriday ? labels.prayerJumuah ?? labels.prayerDhuhr : labels.prayerDhuhr
     case "asr": return labels.prayerAsr
     case "maghrib": return labels.prayerMaghrib
     case "isha": return labels.prayerIsha

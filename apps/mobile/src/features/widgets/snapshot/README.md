@@ -67,7 +67,8 @@ Top-level keys (widgets ignore any key they do not know):
 The label keys are: `nextPrayer`, `noLocation`, `openApp`, `stale`, `progressTitle`, `progressEmpty`,
 `continueReading`, `resume`, `ayahLabel`, `pageLabel`, `wirdTitle`, `wirdUnit`, `of`, `misbaha`, `misbahaNoTarget`,
 `countAction`, `azkarTitle`, `azkarEmpty`, `complete`, `prayerFajr`, `prayerDhuhr`, `prayerAsr`, `prayerMaghrib`,
-`prayerIsha`. The source is `WIDGET_LABEL_KEYS` in `types.ts`; a test keeps `labels.ts` in step with it.
+`prayerIsha`, `prayerJumuah` (Dhuhr's name when its instant is on a Friday; absent on older snapshots, where a reader
+uses `prayerDhuhr`). The source is `WIDGET_LABEL_KEYS` in `types.ts`; a test keeps `labels.ts` in step with it.
 
 Numerals inside `value` strings are produced by the app (Arabic-Indic in Arabic). A native target never formats numbers
 for display; it draws the strings it was given.

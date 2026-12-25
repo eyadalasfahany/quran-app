@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { CONTENT_COLUMN_MAX_WIDTH, useWindowClass } from '@/core/layout';
+import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { readHref } from '@/core/navigation/read-href';
 import { useTheme } from '@/core/theme';
 import { BackButton } from '@/shared/ui/BackButton';
@@ -111,7 +112,7 @@ export function RewardsScreen() {
 
   const header = (
     <View style={{ gap: theme.size.blockGap, paddingTop: insets.top + theme.space[4] }} testID="rewards-header">
-      <ScreenHeader hint={t('rewards.screen.intention')} leading={<BackButton onPress={() => router.back()} />} title={t('rewards.screen.title')} />
+      <ScreenHeader hint={t('rewards.screen.intention')} leading={<BackButton onPress={() => goBackOr(MENU_TAB)} />} title={t('rewards.screen.title')} />
       {streakCards === null ? null : <View style={{ flexDirection: 'row', gap: 12 }}>{streakCards}</View>}
       {view === null ? (
         <SkeletonGroup testID="rewards-loading">

@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
+import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { BackButton, ScreenHeader, Screen, type V2Tone } from '@/shared/ui';
 
@@ -53,7 +53,7 @@ export function DiscoverScreen({ openSheet = false }: { openSheet?: boolean }) {
         testID="discover-scroll"
       >
         <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: theme.space[3] }}>
-          <BackButton onPress={() => router.back()} />
+          <BackButton onPress={() => goBackOr(MENU_TAB)} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <ScreenHeader title={t('discover.title')} />
           </View>

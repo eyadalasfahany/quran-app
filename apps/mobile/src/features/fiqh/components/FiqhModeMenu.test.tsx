@@ -10,20 +10,20 @@ const ANCHOR = { x: 250, y: 100, width: 80, height: 36 };
 
 describe('menuPlacement', () => {
   it('opens below the chip, aligned with its start edge: the right edge in Arabic', () => {
-    expect(menuPlacement(ANCHOR, 390, true, 8)).toEqual({ top: 144, width: 290, right: 60 });
+    expect(menuPlacement(ANCHOR, 390, true, 8)).toEqual({ top: 144, width: 290, start: 60 });
   });
 
   it('aligns with the left edge in English', () => {
-    expect(menuPlacement({ ...ANCHOR, x: 20 }, 390, false, 8)).toEqual({ top: 144, width: 290, left: 20 });
+    expect(menuPlacement({ ...ANCHOR, x: 20 }, 390, false, 8)).toEqual({ top: 144, width: 290, start: 20 });
   });
 
   it('moves in to stay inside the window, never closer than 16 pt to an edge', () => {
-    expect(menuPlacement({ ...ANCHOR, x: 300 }, 390, false, 8)).toMatchObject({ left: 84 });
-    expect(menuPlacement({ ...ANCHOR, x: 382, width: 4 }, 390, true, 8)).toMatchObject({ right: 16 });
+    expect(menuPlacement({ ...ANCHOR, x: 300 }, 390, false, 8)).toMatchObject({ start: 84 });
+    expect(menuPlacement({ ...ANCHOR, x: 382, width: 4 }, 390, true, 8)).toMatchObject({ start: 16 });
   });
 
   it('narrows to the window on a small one', () => {
-    expect(menuPlacement(ANCHOR, 300, true, 8)).toMatchObject({ width: 268, right: 16 });
+    expect(menuPlacement(ANCHOR, 300, true, 8)).toMatchObject({ width: 268, start: 16 });
   });
 });
 

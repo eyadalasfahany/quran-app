@@ -35,6 +35,8 @@ struct TaybahSnapshot: Codable {
     let complete: String
     let prayerFajr: String
     let prayerDhuhr: String
+    /// Dhuhr's name on a Friday; absent on older snapshots.
+    let prayerJumuah: String?
     let prayerAsr: String
     let prayerMaghrib: String
     let prayerIsha: String

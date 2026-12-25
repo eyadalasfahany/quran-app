@@ -30,6 +30,14 @@ describe('HomePrayerTimeline', () => {
     expect(view.getByLabelText('العشاء ٧:٠٠ م')).toBeOnTheScreen();
   });
 
+  it('names Dhuhr الجمعة on a Friday', async () => {
+    mockSky.times = { ...times, dhuhr: new Date(2026, 11, 18, 11, 54) };
+    const view = await renderUi(<HomePrayerTimeline testID="tl" />);
+
+    expect(view.getByLabelText(/^الجمعة ١١:٥٤/)).toBeOnTheScreen();
+    expect(view.queryByLabelText(/^الظهر/)).toBeNull();
+  });
+
   it('grows the gold track to the last done prayer', async () => {
     const view = await renderUi(<HomePrayerTimeline testID="tl" />);
 

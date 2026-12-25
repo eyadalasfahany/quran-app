@@ -28,7 +28,10 @@ let mockInsets = { bottom: 0, left: 0, right: 0, top: 0 };
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, push: mockPush }) }));
+jest.mock('expo-router', () => ({
+  router: { back: () => mockBack(), canGoBack: () => true },
+  useRouter: () => ({ push: mockPush }),
+}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => mockInsets }));
 jest.mock('@/core/db/content/open', () => ({ openContentDb: () => ({ executor: mockContentExecutor }) }));
 jest.mock('@/core/db/user/open', () => ({ openUserDb: () => ({ executor: mockUserExecutor }) }));

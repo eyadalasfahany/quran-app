@@ -12,6 +12,7 @@ import Animated, {
 import { prayerClock } from '@/core/i18n/clock';
 import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
+import { prayerNameKey } from '@/features/salah/data/prayer-name';
 import { UiText } from '@/shared/ui';
 
 import { arcDot, arcDotEnd, mosque, mosqueDoor, mosqueLit, skyAsrBare, skyNight } from '../art/home-v2-art';
@@ -201,7 +202,7 @@ export function HomeSunPath({
             testID={`${testID}-noon-label`}
             variant="caption"
           >
-            {t('home.salah.dhuhr')}
+            {t(prayerNameKey('dhuhr', times?.dhuhr ?? now))}
           </UiText>
         ) : null}
         {nextMark && nextMark.key !== 'dhuhr' ? (

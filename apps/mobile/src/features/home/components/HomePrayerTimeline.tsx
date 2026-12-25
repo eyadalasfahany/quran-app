@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { prayerClock } from '@/core/i18n/clock';
 import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
+import { prayerNameKey } from '@/features/salah/data/prayer-name';
 import { PrayerTimelineChip, type PrayerTimelinePrayer } from '@/shared/ui';
 
 import { useHomeSky } from '../hooks/useHomeSky';
@@ -54,7 +55,7 @@ export function HomePrayerTimeline({ testID = 'home-prayer-timeline' }: { testID
           {ORDER.map((prayer, index) => (
             <PrayerTimelineChip
               key={prayer}
-              label={t(`home.salah.${prayer}`)}
+              label={t(prayerNameKey(prayer, times[prayer]))}
               prayer={prayer}
               state={states[index] ?? 'later'}
               testID={`${testID}-${prayer}`}

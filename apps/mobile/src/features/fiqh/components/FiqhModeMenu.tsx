@@ -21,13 +21,13 @@ export type FiqhMenuAnchor = { x: number; y: number; width: number; height: numb
 
 /**
  * The menu's place: below the chip, its start edge on the chip's start edge (right in Arabic, left in English), moved in
- * only as far as needed to stay inside the window.
+ * only as far as needed to stay inside the window. It is placed by `start`: React Native swaps `left` and `right` in RTL.
  */
 export function menuPlacement(anchor: FiqhMenuAnchor, windowWidth: number, rtl: boolean, gap: number) {
   const width = Math.min(MENU_WIDTH, windowWidth - 2 * MENU_OFFSET);
   const startInset = rtl ? windowWidth - (anchor.x + anchor.width) : anchor.x;
   const inset = Math.max(MENU_OFFSET, Math.min(startInset, windowWidth - width - MENU_OFFSET));
-  return { top: anchor.y + anchor.height + gap, width, ...(rtl ? { right: inset } : { left: inset }) };
+  return { top: anchor.y + anchor.height + gap, width, start: inset };
 }
 
 /**

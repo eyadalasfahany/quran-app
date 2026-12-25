@@ -10,10 +10,11 @@ import { useTheme } from '@/core/theme';
 import { UiText, displayText } from '@/shared/ui';
 
 import type { WidgetPreviewVariant } from '../data/widget-add-catalog';
+import { prayerName } from '../android/prayer-text';
 import { withAlpha, type HexColor } from '../android/theme';
 import { readWidgetSnapshot } from '../snapshot/store';
 import { prayerStateAt } from '../snapshot/select';
-import type { PrayerKey, WidgetLabels } from '../snapshot/types';
+import type { PrayerKey } from '../snapshot/types';
 
 /** Aspect ratio of a small home-screen widget preview in the add confirm card. */
 const PREVIEW_ASPECT = 1;
@@ -178,7 +179,7 @@ function NextPrayerPreview({
     );
   }
 
-  const name = prayerLabel(labels, state.key);
+  const name = prayerName(labels, state.key, state.at);
   const time = prayerClock(new Date(state.at), locale);
   const remaining = formatPlaybackClock(state.at - nowMs, locale);
 
@@ -518,21 +519,4 @@ function PrayerPreviewDots({
       })}
     </View>
   );
-}
-
-function prayerLabel(labels: WidgetLabels, key: PrayerKey): string {
-  switch (key) {
-    case 'fajr':
-      return labels.prayerFajr;
-    case 'dhuhr':
-      return labels.prayerDhuhr;
-    case 'asr':
-      return labels.prayerAsr;
-    case 'maghrib':
-      return labels.prayerMaghrib;
-    case 'isha':
-      return labels.prayerIsha;
-    default:
-      return key;
-  }
 }

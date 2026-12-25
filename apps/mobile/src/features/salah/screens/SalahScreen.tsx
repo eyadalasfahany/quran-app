@@ -29,6 +29,7 @@ import { markDiscovered } from '@/features/discover/store';
 
 import { setAutoLocation, setManualLocation } from '../data/location';
 import { requestLocationAndArmBells } from '../data/notifications';
+import { prayerNameKey } from '../data/prayer-name';
 import { prevPrayer, qiblaBearing, type NextPrayerName, type PrayerTimesOutput } from '../data/prayer-times';
 import { seasonalTimes } from '../data/seasonal-times';
 import { formatPrayerTime } from '../data/time-format';
@@ -109,7 +110,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
               bell={row.prayer === null ? undefined : <PrayerBell prayer={row.prayer} testID={`salah-bell-${row.prayer}`} />}
               key={row.key}
               muted={row.key === 'sunrise'}
-              name={t(`home.salah.${row.key}`)}
+              name={t(prayerNameKey(row.key, times[row.key]))}
               past={times[row.key].getTime() <= now.getTime() && next?.name !== row.key}
               prayerKey={row.key}
               testID={`salah-row-${row.key}`}
@@ -152,7 +153,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
                 city={source === 'manual' ? cityName?.[locale] : undefined}
                 night={sun?.phase === 'night'}
                 nextTime={next.time}
-                prayerName={t(`home.salah.${next.name}`)}
+                prayerName={t(prayerNameKey(next.name, next.time))}
                 previousTime={previous.time}
                 sourceLabel={sourceLabel}
                 time={formatPrayerTime(next.time, locale)}

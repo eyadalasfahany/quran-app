@@ -24,12 +24,12 @@ struct TodayPrayersPage: View {
   private func rows(schedule: PrayerSchedule) -> some View {
     let next = schedule.next
     let labels = schedule.today.map { entry in
-      "\(PrayerSchedule.prayerName(key: entry.key, labels: snapshot.labels)), \(WatchStrings.clockTime(PrayerSchedule.date(entry), locale: snapshot.locale))"
+      "\(PrayerSchedule.prayerName(key: entry.key, at: entry.at, labels: snapshot.labels)), \(WatchStrings.clockTime(PrayerSchedule.date(entry), locale: snapshot.locale))"
     }
     return VStack(spacing: 1) {
       ForEach(schedule.today, id: \.at) { entry in
         PrayerRow(
-          name: PrayerSchedule.prayerName(key: entry.key, labels: snapshot.labels),
+          name: PrayerSchedule.prayerName(key: entry.key, at: entry.at, labels: snapshot.labels),
           time: PrayerSchedule.date(entry),
           locale: snapshot.locale,
           isNext: entry.at == next?.at

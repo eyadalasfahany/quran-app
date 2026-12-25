@@ -1,17 +1,19 @@
 import { formatPlaybackClock, prayerClock } from '@/core/i18n/clock';
 
-import type { PrayerKey } from '../snapshot/types';
+import { isJumuah } from '@/features/salah/data/prayer-name';
+
+import type { PrayerKey, WidgetLabels } from '../snapshot/types';
 
 import type { WidgetContext } from './context';
 
-/** A prayer's name in the snapshot's language. */
-export function prayerName(ctx: WidgetContext, key: PrayerKey): string {
-  const labels = ctx.labels;
+/** A prayer's name in the snapshot's language, for its instant `at`: Dhuhr on a Friday is «الجمعة». */
+export function prayerName(labels: WidgetLabels, key: PrayerKey, at: number): string {
   switch (key) {
     case 'fajr':
       return labels.prayerFajr;
     case 'dhuhr':
-      return labels.prayerDhuhr;
+      // A snapshot stored by an older app version has no Friday label.
+      return (isJumuah(key, new Date(at)) ? (labels.prayerJumuah as string | undefined) : undefined) ?? labels.prayerDhuhr;
     case 'asr':
       return labels.prayerAsr;
     case 'maghrib':

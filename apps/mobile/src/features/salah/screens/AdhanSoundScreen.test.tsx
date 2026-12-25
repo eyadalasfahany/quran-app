@@ -100,6 +100,7 @@ describe('AdhanSoundScreen', () => {
   });
 
   it('goes back when the back button is pressed', async () => {
+    jest.mocked(router.canGoBack).mockReturnValueOnce(true);
     const view = await renderUi(screen());
 
     await act(async () => {
@@ -107,6 +108,16 @@ describe('AdhanSoundScreen', () => {
     });
 
     expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the Salah screen when there is nothing to go back to', async () => {
+    const view = await renderUi(screen());
+
+    await act(async () => {
+      fireEvent.press(view.getByRole('button', { name: 'رجوع' }));
+    });
+
+    expect(router.replace).toHaveBeenCalledWith('/salah');
   });
 
   it.each(locales)('renders the header and the list in %s', async (locale) => {

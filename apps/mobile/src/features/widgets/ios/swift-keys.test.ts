@@ -29,6 +29,14 @@ describe('Snapshot.swift CodingKeys drift guard', () => {
     expect(swift).toMatch(/struct Misbaha[\s\S]*let widgetTapsTotal: Int\?/);
   });
 
+  it.each(['widget/_shared', 'watch/Common', 'watch-widgets/Common'])(
+    'declares the Friday label as optional in %s, so an older snapshot still decodes',
+    (dir) => {
+      const swift = fs.readFileSync(path.join(__dirname, '../../../../targets', dir, 'Snapshot.swift'), 'utf8');
+      expect(swift).toMatch(/let prayerJumuah: String\?/);
+    },
+  );
+
   it('parses golden fixture keys the TS schema uses', () => {
     const swift = fs.readFileSync(SWIFT_PATH, 'utf8');
     for (const key of ['prayer', 'progress', 'reading', 'wird', 'misbaha', 'azkar', 'labels']) {

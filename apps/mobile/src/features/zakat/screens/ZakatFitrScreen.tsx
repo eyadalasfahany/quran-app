@@ -7,6 +7,7 @@ import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { storage, storageKeys } from '@/core/storage/mmkv';
+import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import {
   BackButton,
@@ -117,7 +118,7 @@ export function ZakatFitrScreen() {
           <View style={{ alignSelf: 'center', gap: 14, maxWidth: WIDE_COLUMN_MAX_WIDTH, width: '100%' }}>
             <ScreenHeader
               hint={t('zakatFitr.subtitle')}
-              leading={<BackButton onPress={() => router.back()} />}
+              leading={<BackButton onPress={() => goBackOr(MENU_TAB)} />}
               testID="zakat-fitr-header"
               title={t('zakatFitr.title')}
             />

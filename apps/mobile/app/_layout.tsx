@@ -159,6 +159,7 @@ export default function RootLayout() {
         <Stack.Screen name="ayah/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="ayah-share/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/details/[entryKey]" options={sheetScreenOptions} />
+        <Stack.Screen name="azkar/player" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/reminders" options={sheetScreenOptions} />
         <Stack.Screen name="zakat-currency" options={sheetScreenOptions} />
         <Stack.Screen name="tafsir/[verseKey]" options={sheetScreenOptions} />
@@ -172,6 +173,15 @@ export default function RootLayout() {
         <Stack.Screen name="azkar/entry/[entryKey]" options={modalLikeOptions} />
         <Stack.Screen name="duas/index" options={pushOptions} />
         <Stack.Screen name="duas/favorites" options={pushOptions} />
+        <Stack.Screen name="duas/search" options={pushOptions} />
+        <Stack.Screen name="duas/category/[id]" options={pushOptions} />
+        <Stack.Screen name="duas/category/[id]/[index]" options={pushOptions} />
+        <Stack.Screen name="duas/hadith/index" options={pushOptions} />
+        <Stack.Screen name="duas/hadith/[duaKey]" options={pushOptions} />
+        <Stack.Screen name="duas/quran/index" options={pushOptions} />
+        <Stack.Screen name="duas/quran/[duaKey]" options={pushOptions} />
+        <Stack.Screen name="duas/sourced/[duaKey]" options={pushOptions} />
+        <Stack.Screen name="duas/sourced/[duaKey]/hadith" options={pushOptions} />
         <Stack.Screen name="duas/mine/index" options={pushOptions} />
         <Stack.Screen name="duas/mine/[id]" options={pushOptions} />
         <Stack.Screen name="duas/mine/edit" options={sheetScreenOptions} />
@@ -191,6 +201,7 @@ export default function RootLayout() {
         <Stack.Screen name="quiz/index" options={pushOptions} />
         <Stack.Screen name="quiz/play" options={pushOptions} />
         <Stack.Screen name="quiz/answers" options={pushOptions} />
+        <Stack.Screen name="quiz/socket-check" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/index" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/answers" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/create" options={pushOptions} />
@@ -217,6 +228,21 @@ export default function RootLayout() {
         <Stack.Screen name="rewards/index" options={pushOptions} />
         <Stack.Screen name="rewards/streak" options={pushOptions} />
         <Stack.Screen name="rewards/badge/[id]" options={sheetScreenOptions} />
+        {/* The mushaf turns pages sideways, so only a swipe from the edge leaves the reader. */}
+        <Stack.Screen name="read/[verseKey]" options={{ ...pushOptions, fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="listen/index" options={pushOptions} />
+        <Stack.Screen name="listen/reciter/[id]" options={pushOptions} />
+        <Stack.Screen name="salah/index" options={pushOptions} />
+        <Stack.Screen name="salah/qibla" options={pushOptions} />
+        <Stack.Screen name="adhan-sound" options={pushOptions} />
+        <Stack.Screen name="search" options={pushOptions} />
+        <Stack.Screen name="discover" options={pushOptions} />
+        <Stack.Screen name="zakat" options={pushOptions} />
+        <Stack.Screen name="zakat-fitr" options={pushOptions} />
+        <Stack.Screen name="settings/index" options={pushOptions} />
+        <Stack.Screen name="settings/downloads" options={pushOptions} />
+        <Stack.Screen name="settings/sources" options={pushOptions} />
+        <Stack.Screen name="settings/widgets" options={pushOptions} />
       </Stack>
       )}
       {/* Asks for exact-alarm access once the default prayer bells turn on (ADR 0064). */}

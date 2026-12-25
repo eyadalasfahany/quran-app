@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { sendTestIqamahNotification } from '@/features/salah/data/test-iqamah';
+import { prayerNameKey } from '@/features/salah/data/prayer-name';
 import type { NextPrayerName } from '@/features/salah/data/prayer-times';
 import { ReminderPermissionDialog } from '@/features/reminders/components/ReminderPermissionDialog';
 import { Button, UiText } from '@/shared/ui';
@@ -43,7 +44,7 @@ export function TestIqamahButton({ testID = 'iqamah-test' }: { testID?: string }
     });
   };
 
-  const prayerName = result === null ? '' : t(`home.salah.${result.prayer}`);
+  const prayerName = result === null ? '' : t(prayerNameKey(result.prayer, new Date()));
 
   return (
     <View style={{ gap: theme.space[2] }}>

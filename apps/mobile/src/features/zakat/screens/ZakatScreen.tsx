@@ -8,6 +8,7 @@ import { useLocale } from '@/core/i18n';
 import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { storage, storageKeys } from '@/core/storage/mmkv';
+import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { getHijriAdjustDays } from '@/features/hijri/data/adjustment';
 import {
@@ -285,7 +286,7 @@ export function ZakatScreen() {
           <View style={{ alignSelf: 'center', gap: 14, maxWidth: WIDE_COLUMN_MAX_WIDTH, width: '100%' }}>
             <ScreenHeader
               hint={t('zakat.subtitle')}
-              leading={<BackButton onPress={() => router.back()} />}
+              leading={<BackButton onPress={() => goBackOr(MENU_TAB)} />}
               testID="zakat-header"
               title={t('zakat.title')}
             />

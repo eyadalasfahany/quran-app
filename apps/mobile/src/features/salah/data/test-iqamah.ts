@@ -67,7 +67,7 @@ export async function sendTestIqamahNotification(options?: {
     await ensurePrayerChannel(sound);
     await ensureNotificationChannel(NOTIFICATION_CHANNELS.prayer);
 
-    const adhanContent = prayerNotificationContent(prayer, sound);
+    const adhanContent = prayerNotificationContent(prayer, new Date(), sound);
     await Notifications.scheduleNotificationAsync({
       content: {
         title: adhanContent.title,
@@ -79,7 +79,7 @@ export async function sendTestIqamahNotification(options?: {
     });
 
     const iqamahSeconds = delaySeconds + offsetMinutes;
-    const iqContent = iqamahNotificationContent(prayer);
+    const iqContent = iqamahNotificationContent(prayer, new Date());
     await Notifications.scheduleNotificationAsync({
       content: {
         title: iqContent.title,
@@ -94,7 +94,7 @@ export async function sendTestIqamahNotification(options?: {
   }
 
   await ensureNotificationChannel(NOTIFICATION_CHANNELS.prayer);
-  const iqContent = iqamahNotificationContent(prayer);
+  const iqContent = iqamahNotificationContent(prayer, new Date());
   await Notifications.scheduleNotificationAsync({
     content: {
       title: iqContent.title,

@@ -64,7 +64,7 @@ struct WatchComplicationView: View {
   private func inline(snapshot: TaybahSnapshot, state: WatchWidgetHelpers.PrayerState) -> some View {
     if case .next(let key, let at) = state {
       HStack(spacing: 4) {
-        Text(WatchWidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+        Text(WatchWidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels))
         Text(Date(timeIntervalSince1970: at / 1000), style: .time)
       }
       .font(.system(size: 13, weight: .semibold))
@@ -83,7 +83,7 @@ struct WatchComplicationView: View {
           .font(.system(size: 11))
           .foregroundStyle(WatchColors.inkMuted)
         HStack(spacing: 4) {
-          Text(WatchWidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+          Text(WatchWidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels))
           Text("·")
           Text(Date(timeIntervalSince1970: at / 1000), style: .time)
         }
@@ -103,7 +103,7 @@ struct WatchComplicationView: View {
   private func circularPrayer(snapshot: TaybahSnapshot, state: WatchWidgetHelpers.PrayerState) -> some View {
     if case .next(let key, let at) = state {
       VStack(spacing: 0) {
-        Text(WatchWidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+        Text(WatchWidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels))
           .font(.watchAmiriBold(15))
           .lineLimit(1)
           .minimumScaleFactor(0.7)

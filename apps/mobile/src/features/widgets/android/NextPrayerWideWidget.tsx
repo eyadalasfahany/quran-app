@@ -47,7 +47,7 @@ export function NextPrayerWideWidget(ctx: WidgetContext) {
     ], { accessibilityLabel: `${labels.nextPrayer}: ${message}`, click });
   }
 
-  const name = prayerName(ctx, state.key);
+  const name = prayerName(labels, state.key, state.at);
   const time = prayerTime(ctx, state.at);
   const remaining = prayerRemaining(ctx, state.at);
   const place = prayer.place === null ? '' : ` · ${prayer.place}`;
@@ -70,7 +70,7 @@ export function NextPrayerWideWidget(ctx: WidgetContext) {
           paddingVertical: 6,
         }}
       >
-        {label(prayerName(ctx, entry.key), { align: 'center', color, font: isNext ? WIDGET_FONTS.bold : WIDGET_FONTS.medium, size: 12 }, rtl)}
+        {label(prayerName(labels, entry.key, entry.at), { align: 'center', color, font: isNext ? WIDGET_FONTS.bold : WIDGET_FONTS.medium, size: 12 }, rtl)}
         {label(prayerTime(ctx, entry.at), { align: 'center', color, font: isNext ? WIDGET_FONTS.semiBold : WIDGET_FONTS.regular, size: 13 }, rtl)}
       </FlexWidget>
     );

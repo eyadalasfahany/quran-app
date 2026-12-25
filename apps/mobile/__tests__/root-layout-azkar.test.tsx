@@ -2,6 +2,8 @@ import { act, renderRouter } from "expo-router/testing-library";
 import { I18nManager, Platform } from "react-native";
 import * as reanimated from "react-native-reanimated";
 import type { ReactNode } from "react";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 
 import { i18n } from "@/core/i18n";
 import { storage, storageKeys } from "@/core/storage/mmkv";
@@ -218,6 +220,31 @@ describe("root layout Azkar screens", () => {
     await renderAt();
 
     expect(registeredScreens().get("azkar/reminders")).toEqual(sheetScreenOptions);
+  });
+
+  // An unregistered route falls back to Android's system transition, which ignores the reading direction and Reduce Motion.
+  it("registers every root route, so each one opens in the reading direction", async () => {
+    I18nManager.isRTL = true;
+    await renderAt();
+
+    const routes = readdirSync(join(__dirname, "../app"), { encoding: "utf8", recursive: true })
+      .map((file) => file.replaceAll("\\", "/"))
+      .filter((file) => /^[^(_].*\.tsx$/.test(file) && file !== "index.tsx")
+      .map((file) => file.replace(/\.tsx$/, ""));
+    const screens = registeredScreens();
+
+    expect(routes.length).toBeGreaterThan(0);
+    expect(routes.filter((route) => !screens.has(route))).toEqual([]);
+    for (const route of ["zakat", "salah/index", "listen/index", "settings/index", "search", "read/[verseKey]"]) {
+      expect(screens.get(route)?.animation).toBe("slide_from_left");
+    }
+  });
+
+  it("keeps the full-screen back swipe off the reader, whose pages turn sideways", async () => {
+    setPlatform("ios");
+    await renderAt();
+
+    expect(registeredScreens().get("read/[verseKey]")).toMatchObject({ fullScreenGestureEnabled: false, gestureEnabled: true });
   });
 
   it("leaves the sheet registrations unchanged", async () => {

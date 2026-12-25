@@ -38,6 +38,7 @@ import {
 } from './location';
 import { prayerCountryCode } from './country';
 import { resolvePrayerCoordinates } from './prayer-coordinates';
+import { prayerNameKey } from './prayer-name';
 import { type NextPrayerName, type PrayerTimesOutput, timesFor } from './prayer-times';
 import { seasonalFires, type SeasonalFire } from './seasonal-fires';
 import { formatPrayerTime } from './time-format';
@@ -51,14 +52,6 @@ import { formatPrayerTime } from './time-format';
 
 /** The route a prayer notification opens: the الصلاة screen (ADR 0030 §4). */
 export const PRAYER_ROUTE = '/salah';
-
-const PRAYER_NAME_KEYS = {
-  fajr: 'home.salah.fajr',
-  dhuhr: 'home.salah.dhuhr',
-  asr: 'home.salah.asr',
-  maghrib: 'home.salah.maghrib',
-  isha: 'home.salah.isha',
-} as const satisfies Record<NextPrayerName, string>;
 
 export interface PrayerFire {
   prayer: NextPrayerName;
@@ -184,12 +177,13 @@ function manualCityPlaceName(): string | undefined {
   return getLocale() === 'ar' ? city.ar : city.en;
 }
 
-/** Title «حان وقت صلاة الفجر»; a manual city adds «حسب توقيت …» as the body, current location has none; tap opens الصلاة. */
+/** Title «حان وقت صلاة الفجر», named for the day it fires (`at`); a manual city adds «حسب توقيت …» as the body, current location has none; tap opens الصلاة. */
 export function prayerNotificationContent(
   prayer: NextPrayerName,
+  at: Date,
   sound: PrayerSoundId = getPrayerSound(),
 ): PrayerNotificationContent {
-  const name = i18n.t(PRAYER_NAME_KEYS[prayer]);
+  const name = i18n.t(prayerNameKey(prayer, at));
   const place = manualCityPlaceName();
   const body = place === undefined ? '' : i18n.t('notifications.prayer.bodyWithPlace', { name, place });
   return {
@@ -201,8 +195,8 @@ export function prayerNotificationContent(
 }
 
 /** System-sound iqamah heads-up; tap opens الصلاة (ADR 0056). */
-export function iqamahNotificationContent(prayer: NextPrayerName): IqamahNotificationContent {
-  const name = i18n.t(PRAYER_NAME_KEYS[prayer]);
+export function iqamahNotificationContent(prayer: NextPrayerName, at: Date): IqamahNotificationContent {
+  const name = i18n.t(prayerNameKey(prayer, at));
   return {
     title: i18n.t('notifications.iqamah.title', { name }),
     body: i18n.t('notifications.iqamah.body', { name }),
@@ -350,7 +344,7 @@ function scheduleSettings(): string {
     manualLng: storage.getNumber(storageKeys.salah.manualLng) ?? null,
     country: prayerCountryCode() ?? null,
     // Bump when the notification text changes, so pending alerts are rescheduled with the new copy.
-    copy: 2,
+    copy: 3,
   });
 }
 
@@ -386,13 +380,13 @@ export async function syncPrayerNotifications({ now, coords }: { now: Date; coor
     }
     for (const fire of adhanFires) {
       await Notifications.scheduleNotificationAsync({
-        content: prayerNotificationContent(fire.prayer, sound),
+        content: prayerNotificationContent(fire.prayer, fire.date, sound),
         trigger: prayerTrigger(fire.date, sound),
       });
     }
     for (const fire of iqamahFires) {
       await Notifications.scheduleNotificationAsync({
-        content: iqamahNotificationContent(fire.prayer),
+        content: iqamahNotificationContent(fire.prayer, fire.date),
         trigger: systemSoundTrigger(fire.date),
       });
     }

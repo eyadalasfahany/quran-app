@@ -99,6 +99,8 @@ export const WIDGET_LABEL_KEYS = [
   'complete',
   'prayerFajr',
   'prayerDhuhr',
+  /** Dhuhr's name on a Friday. Snapshots from older app versions lack it. */
+  'prayerJumuah',
   'prayerAsr',
   'prayerMaghrib',
   'prayerIsha',

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { localDateKey } from '@/features/rewards/data/activity-repository';
+import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Chip } from '@/shared/ui/Chip';
@@ -85,7 +86,7 @@ export function QuizAnswersScreen() {
   const nothingYet = history.length === 0;
   const header = (
     <View style={{ gap: theme.space[4], paddingTop: theme.space[4] }}>
-      <ScreenHeader leading={<BackButton onPress={() => router.back()} />} hint={nothingYet ? undefined : summary} title={t('quiz.answers.title')} />
+      <ScreenHeader leading={<BackButton onPress={() => goBackOr(quizHref.home)} />} hint={nothingYet ? undefined : summary} title={t('quiz.answers.title')} />
       {nothingYet ? null : (
         <>
           <SearchField onChangeText={setQuery} onSubmit={() => undefined} placeholder={t('quiz.answers.search')} testID="quiz-answers-search" value={query} />

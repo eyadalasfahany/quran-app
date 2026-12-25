@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn, WIDE_COLUMN_MAX_WIDTH, useIsShortWindow, useWindowClass } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
+import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -73,7 +74,7 @@ export function QuizPlayScreen() {
       <Screen railInset={false} testID="quiz-play-screen">
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <EmptyState
-            action={{ label: t('quiz.play.close'), onPress: () => router.back() }}
+            action={{ label: t('quiz.play.close'), onPress: () => goBackOr(quizHref.home) }}
             body={t('quiz.unavailable.body')}
             title={t('quiz.unavailable.title')}
           />
@@ -110,7 +111,7 @@ export function QuizPlayScreen() {
 
   const header = (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-      <IconButton icon={CLOSE} label={t('quiz.play.close')} onPress={() => router.back()} testID="quiz-play-close" variant="raised" />
+      <IconButton icon={CLOSE} label={t('quiz.play.close')} onPress={() => goBackOr(quizHref.home)} testID="quiz-play-close" variant="raised" />
       <View style={{ flex: 1 }}>
         <UiText accessibilityRole="header" variant="displayMd">
           {t('quiz.run.question', { formatted: formatNumber(climb.number, locale) })}

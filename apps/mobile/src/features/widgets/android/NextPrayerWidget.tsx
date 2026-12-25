@@ -31,7 +31,7 @@ export function NextPrayerWidget(ctx: WidgetContext) {
   const click = openPath(ctx, widgetPaths.prayer);
 
   if (state.kind === 'next') {
-    const name = prayerName(ctx, state.key);
+    const name = prayerName(labels, state.key, state.at);
     const time = prayerTime(ctx, state.at);
     const remaining = prayerRemaining(ctx, state.at);
     const mosque = (

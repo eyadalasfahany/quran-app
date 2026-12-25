@@ -18,7 +18,7 @@ struct NextPrayerPage: View {
   private func content(next: TaybahSnapshot.PrayerEntry, now: Date) -> some View {
     let locale = snapshot.locale
     let at = PrayerSchedule.date(next)
-    let name = PrayerSchedule.prayerName(key: next.key, labels: snapshot.labels)
+    let name = PrayerSchedule.prayerName(key: next.key, at: next.at, labels: snapshot.labels)
     let remaining = WatchStrings.text("watch_remaining", locale: locale)
     let separator = locale == "en" ? ", " : "، "
     let label = [

@@ -18,6 +18,7 @@ export const TEST_LABELS: WidgetLabels = {
   openApp: 'LABEL openApp',
   prayerAsr: 'PRAYER asr',
   prayerDhuhr: 'PRAYER dhuhr',
+  prayerJumuah: 'PRAYER jumuah',
   prayerFajr: 'PRAYER fajr',
   prayerIsha: 'PRAYER isha',
   prayerMaghrib: 'PRAYER maghrib',

@@ -21,6 +21,7 @@ export function buildWidgetLabels(t: TFunction): WidgetLabels {
     openApp: t('widgets.openApp'),
     prayerAsr: t('widgets.prayers.asr'),
     prayerDhuhr: t('widgets.prayers.dhuhr'),
+    prayerJumuah: t('widgets.prayers.jumuah'),
     prayerFajr: t('widgets.prayers.fajr'),
     prayerIsha: t('widgets.prayers.isha'),
     prayerMaghrib: t('widgets.prayers.maghrib'),

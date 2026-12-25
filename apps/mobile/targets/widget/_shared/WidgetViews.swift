@@ -103,7 +103,7 @@ struct NextPrayerWidgetView: View {
         .foregroundStyle(palette.heroAccent)
         .lineLimit(1)
       // 30 pt, not Amiri's 1.76 em box at 34: the stack has to leave room for the foot.
-      Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+      Text(WidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels))
         .font(.amiriBold(30))
         .foregroundStyle(palette.heroInk)
         .minimumScaleFactor(0.8)
@@ -167,7 +167,7 @@ struct NextPrayerWidgetView: View {
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(palette.heroAccent)
                 .lineLimit(1)
-              Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+              Text(WidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels))
                 .font(.amiriBold(26))
                 .foregroundStyle(palette.heroInk)
                 .minimumScaleFactor(0.8)
@@ -220,7 +220,7 @@ struct NextPrayerWidgetView: View {
         let isNext = item.key == nextKey && item.at == nextAt
         let isDone = item.at < nowMs
         VStack(spacing: 4) {
-          Text(WidgetHelpers.prayerName(key: item.key, labels: snapshot.labels))
+          Text(WidgetHelpers.prayerName(key: item.key, at: item.at, labels: snapshot.labels))
             .font(.system(size: 11, weight: isNext ? .bold : .medium))
             .foregroundStyle(palette.heroInk.opacity(isNext || isDone ? 1 : 0.7))
             .lineLimit(1)
@@ -799,7 +799,7 @@ struct LockScreenInlineView: View {
       prayer: snapshot.prayer,
       nowMs: entry.date.timeIntervalSince1970 * 1000
     ) {
-      Text("\(WidgetHelpers.prayerName(key: key, labels: snapshot.labels)) \(Date(timeIntervalSince1970: at / 1000), style: .time)")
+      Text("\(WidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels)) \(Date(timeIntervalSince1970: at / 1000), style: .time)")
         .snapshotLocale(snapshot.locale)
         .widgetAccentable()
     } else {
@@ -821,7 +821,7 @@ struct LockScreenRectangularView: View {
           .font(.system(size: 11))
           .foregroundStyle(.secondary)
         HStack(spacing: 4) {
-          Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+          Text(WidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels))
           Text("·")
           Text(Date(timeIntervalSince1970: at / 1000), style: .time)
         }
@@ -875,7 +875,7 @@ struct LockScreenPrayerCircularView: View {
       nowMs: entry.date.timeIntervalSince1970 * 1000
     ) {
       VStack(spacing: 0) {
-        Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+        Text(WidgetHelpers.prayerName(key: key, at: at, labels: snapshot.labels))
           .font(.amiriBold(20))
           .lineLimit(1)
           .minimumScaleFactor(0.7)
