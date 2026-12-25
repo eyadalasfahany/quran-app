@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useScaleIn, useTheme } from '@/core/theme';
 import { ArchPanel, Button, Icon, IndexHero, V2PillButton, V2Ring, type IconName } from '@/shared/ui';
 
@@ -34,6 +35,7 @@ export function AzkarCompletion({
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const sideClear = useSideClear();
   // The finished state grows in (ADR 0031 §6; Reduce Motion: a fade).
   const entering = useScaleIn();
   const tone = theme.name === 'dark' ? 'gold' : 'brand';
@@ -61,34 +63,36 @@ export function AzkarCompletion({
           onBack={onBack}
           testID={`${testID}-hero`}
         />
-        <View
-          style={{
-            alignSelf: 'center',
-            flexGrow: 1,
-            gap: theme.space[3],
-            justifyContent: 'flex-end',
-            maxWidth: CONTENT_COLUMN_MAX_WIDTH,
-            paddingBottom: insets.bottom + theme.space[4],
-            paddingHorizontal: theme.size.gutterHome,
-            paddingTop: theme.space[4],
-            width: '100%',
-          }}
-          testID={`${testID}-actions`}
-        >
-          <V2PillButton
-            fullWidth
-            label={t('azkar.reader.completionBack')}
-            onPress={onBack}
-            testID="azkar-completion-back"
-            tone={tone}
-          />
-          <Button
-            label={t('azkar.reader.restart')}
-            onPress={onRestart}
-            stretch
-            testID="azkar-completion-restart"
-            variant="secondary"
-          />
+        <View style={[sideClear, { flexGrow: 1 }]}>
+          <View
+            style={{
+              alignSelf: 'center',
+              flexGrow: 1,
+              gap: theme.space[3],
+              justifyContent: 'flex-end',
+              maxWidth: CONTENT_COLUMN_MAX_WIDTH,
+              paddingBottom: insets.bottom + theme.space[4],
+              paddingHorizontal: theme.size.gutterHome,
+              paddingTop: theme.space[4],
+              width: '100%',
+            }}
+            testID={`${testID}-actions`}
+          >
+            <V2PillButton
+              fullWidth
+              label={t('azkar.reader.completionBack')}
+              onPress={onBack}
+              testID="azkar-completion-back"
+              tone={tone}
+            />
+            <Button
+              label={t('azkar.reader.restart')}
+              onPress={onRestart}
+              stretch
+              testID="azkar-completion-restart"
+              variant="secondary"
+            />
+          </View>
         </View>
       </ScrollView>
     </Animated.View>

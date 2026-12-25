@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { processColor } from 'react-native';
 
 import { GradientFill } from './GradientFill';
@@ -33,6 +33,16 @@ describe('GradientFill', () => {
     const tree = serialized(view.toJSON());
     expect(tree).toContain('"x2":"1"');
     expect(tree).toContain('"y2":"0"');
+  });
+
+  it('takes the measured size, so it still fills the box after a rotation', async () => {
+    const view = await render(<GradientFill colors={['#000000', '#ffffff']} testID="fill" />);
+    for (const width of [180, 420]) {
+      await act(async () => {
+        fireEvent(view.getByTestId('fill-box'), 'layout', { nativeEvent: { layout: { height: 146, width } } });
+      });
+      expect(serialized(view.toJSON())).toMatch(new RegExp(`"width":"?${width}"?`));
+    }
   });
 
   it('runs a vertical gradient from top to bottom', async () => {

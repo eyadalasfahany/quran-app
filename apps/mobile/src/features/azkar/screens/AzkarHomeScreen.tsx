@@ -8,6 +8,7 @@ import { ContentColumn, WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { storageKeys } from '@/core/storage/mmkv';
 import { useViewMode } from '@/core/storage/useViewMode';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useTheme } from '@/core/theme';
 import {
   ArchTile,
@@ -51,6 +52,7 @@ const UNAVAILABLE_ICON = { ios: 'book.closed', android: 'book' } as const;
 export function AzkarHomeScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const sideClear = useSideClear();
   const locale = useLocale();
   const { ready } = useContentDb();
   const available = useAzkarAvailable();
@@ -145,7 +147,7 @@ export function AzkarHomeScreen() {
   );
 
   return (
-    <Screen testID="screen-azkar-home" topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID="screen-azkar-home" topInset={false}>
       <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         <IndexHero
           archTop={77}
@@ -184,20 +186,22 @@ export function AzkarHomeScreen() {
             ) : undefined
           }
         />
-        <ContentColumn gutter={theme.size.gutterHome} maxWidth={WIDE_COLUMN_MAX_WIDTH}>
-          <View style={{ gap: theme.space[3] }}>
-            {available ? (
-              <SearchPill label={t('azkar.search.placeholder')} onPress={() => router.push(azkarHref.search)} testID="azkar-home-search" />
-            ) : null}
-            {/* The Discover tour's azkar step (ADR 0053): a count in any session completes it. */}
-            <DiscoverTipCard id="worship.azkar" />
-            {!ready ? <AzkarHomeSkeleton /> : null}
-            {ready && !available ? (
-              <EmptyState body={t('azkar.unavailable.body')} icon={UNAVAILABLE_ICON} testID="azkar-unavailable" title={t('azkar.unavailable.title')} />
-            ) : null}
-            {ready && available ? content : null}
-          </View>
-        </ContentColumn>
+        <View style={sideClear}>
+          <ContentColumn gutter={theme.size.gutterHome} maxWidth={WIDE_COLUMN_MAX_WIDTH}>
+            <View style={{ gap: theme.space[3] }}>
+              {available ? (
+                <SearchPill label={t('azkar.search.placeholder')} onPress={() => router.push(azkarHref.search)} testID="azkar-home-search" />
+              ) : null}
+              {/* The Discover tour's azkar step (ADR 0053): a count in any session completes it. */}
+              <DiscoverTipCard id="worship.azkar" />
+              {!ready ? <AzkarHomeSkeleton /> : null}
+              {ready && !available ? (
+                <EmptyState body={t('azkar.unavailable.body')} icon={UNAVAILABLE_ICON} testID="azkar-unavailable" title={t('azkar.unavailable.title')} />
+              ) : null}
+              {ready && available ? content : null}
+            </View>
+          </ContentColumn>
+        </View>
       </ScrollView>
     </Screen>
   );

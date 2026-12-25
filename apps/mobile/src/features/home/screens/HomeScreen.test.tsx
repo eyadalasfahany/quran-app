@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { act, fireEvent, within } from '@testing-library/react-native';
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, I18nManager, Platform } from 'react-native';
 
 import { tabContentClearance } from '@/core/layout/tab-bar-clearance';
 import { MINI_PLAYER_TABS_FOOTPRINT } from '@/features/audio/mini-player-metrics';
@@ -15,6 +15,7 @@ import { pause } from '@/features/audio/player';
 import { usePlayerStore } from '@/features/audio/playerStore';
 import { playRecentListen } from '@/features/audio/reciter-playback';
 import { storage, storageKeys } from '@/core/storage/mmkv';
+import { themes } from '@/core/theme';
 import { getChapter, type ChapterRecord } from '@/features/reader/data/chapters';
 import { getVerseByKey, type VerseRecord } from '@/features/reader/data/verses';
 import { seerahHref } from '@/features/seerah/routes';
@@ -23,11 +24,12 @@ import { renderUi } from '../../../../jest/render-ui';
 
 import { HomeScreen } from './HomeScreen';
 
+const mockInsets = { bottom: 0, left: 0, right: 0, top: 0 };
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
   return {
     ...actual,
-    useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+    useSafeAreaInsets: () => mockInsets,
   };
 });
 
@@ -207,6 +209,20 @@ describe('HomeScreen', () => {
       expect(view.getByTestId('home-recent-listens-loading').props.accessibilityState).toEqual({ busy: true });
     } finally {
       mockContentDb.ready = true;
+    }
+  });
+
+  it('runs the sky under a landscape notch and keeps only the content clear of it', async () => {
+    mockInsets.left = 44;
+    try {
+      const view = await renderUi(<HomeScreen />, { locale: 'en' });
+
+      expect(view.getByTestId('screen-home')).toHaveStyle({ paddingEnd: 0, paddingStart: 0 });
+      const side = I18nManager.isRTL ? 'paddingEnd' : 'paddingStart';
+      expect(view.getByTestId('home-hero')).toHaveStyle({ [side]: themes.light.size.gutterHome + 44 });
+      expect(view.getByTestId('home-body-sheet')).toHaveStyle({ [side]: 44 });
+    } finally {
+      mockInsets.left = 0;
     }
   });
 

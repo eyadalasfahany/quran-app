@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useTheme } from '@/core/theme';
 
 import { UiText } from './UiText';
-import { rtlStartOffset, useStartAlignedScroll } from './useStartAlignedScroll';
+import { useCentredSelection } from './useCentredSelection';
 
 /** Segment min-height on the frames (screens/: min-height 40px). */
 export const SEGMENT_MIN_HEIGHT = 40;
@@ -13,8 +13,6 @@ export const SEGMENT_MIN_HEIGHT = 40;
 export const SEGMENT_HIT_SLOP = 2;
 /** Gap between a segment's leading glyph and its label (frame: gap 6px). */
 export const SEGMENT_GAP = 6;
-
-export { rtlStartOffset };
 
 export type SegmentedOption<K extends string> = {
   key: K;
@@ -48,7 +46,11 @@ export function SegmentedControl<K extends string>({
   // In the dark theme fillSecondary and segmentSelected are one colour, so the selected segment vanished. The darker
   // track (Figma «Index 3 · Dark») and a brand edge make it stand out on every surface.
   const dark = theme.name === 'dark';
-  const startAligned = useStartAlignedScroll();
+  // Used by the scrollable track only. With nothing selected it shows the first segment.
+  const { onItemLayout, scrollProps } = useCentredSelection(
+    Math.max(0, options.findIndex((option) => option.key === value)),
+    bleed,
+  );
 
   const select = (key: K) => {
     if (key === value) {
@@ -71,7 +73,7 @@ export function SegmentedControl<K extends string>({
       }}
       testID={testID}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = option.key === value;
         const disabled = option.disabled ?? false;
         return (
@@ -81,6 +83,7 @@ export function SegmentedControl<K extends string>({
             accessibilityState={disabled ? { disabled, selected } : { selected }}
             disabled={disabled || undefined}
             hitSlop={{ bottom: SEGMENT_HIT_SLOP, top: SEGMENT_HIT_SLOP }}
+            onLayout={scrollable ? onItemLayout(index) : undefined}
             onPress={() => (disabled ? undefined : select(option.key))}
             style={({ pressed }) => ({
               alignItems: 'center',
@@ -132,7 +135,8 @@ export function SegmentedControl<K extends string>({
       keyboardShouldPersistTaps="handled"
       showsHorizontalScrollIndicator={false}
       style={{ marginHorizontal: -bleed }}
-      {...startAligned}
+      testID={testID ? `${testID}-scroll` : undefined}
+      {...scrollProps}
     >
       {track}
     </ScrollView>

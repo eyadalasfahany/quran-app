@@ -10,6 +10,12 @@ import type { HadithBookOutlineItem } from '../types';
 
 import { HadithChapterList } from './HadithChapterList';
 
+// A landscape phone's notch on the left.
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
+  return { ...actual, useSafeAreaInsets: () => ({ bottom: 0, left: 44, right: 0, top: 0 }) };
+});
+
 const TEST_ID = 'hadith-chapter-list';
 
 function chapterItem(over: Parameters<typeof chapterFixture>[0] = {}): HadithBookOutlineItem {

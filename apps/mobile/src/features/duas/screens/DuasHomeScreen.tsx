@@ -9,6 +9,7 @@ import { ContentColumn, WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { storageKeys } from '@/core/storage/mmkv';
 import { useViewMode } from '@/core/storage/useViewMode';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useTheme } from '@/core/theme';
 import { ArchPanel, ArchTile, ArchTileGrid, EmptyState, IconButton, Screen, SearchPill, ViewModeSwitch } from '@/shared/ui';
 import { IndexCard } from '@/shared/ui/IndexCard';
@@ -40,6 +41,7 @@ const ARCH_CONTENT_HALF = 46;
 export function DuasHomeScreen({ testID = 'screen-duas-home' }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const sideClear = useSideClear();
   const locale = useLocale();
   const { ready } = useContentDb();
   const myDuas = useMyDuas();
@@ -63,7 +65,7 @@ export function DuasHomeScreen({ testID = 'screen-duas-home' }: { testID?: strin
   });
 
   return (
-    <Screen testID={testID} topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
       <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         <IndexHero
           archTop={ARCH_TOP}
@@ -84,74 +86,76 @@ export function DuasHomeScreen({ testID = 'screen-duas-home' }: { testID?: strin
             ) : undefined
           }
         />
-        <ContentColumn gutter={theme.size.gutterHome} maxWidth={WIDE_COLUMN_MAX_WIDTH} testID="duas-home-column">
-          <View style={{ gap: 12 }}>
-            {showChrome ? (
-              <SearchPill label={t('duas.home.searchPlaceholder')} onPress={() => router.push(duasHref.search)} testID="duas-home-search" />
-            ) : null}
-            {!ready ? <DuasHomeSkeleton /> : null}
-            {ready && !available ? (
-              <EmptyState
-                body={t('duas.home.unavailableBody')}
-                icon={UNAVAILABLE_ICON}
-                testID="duas-unavailable"
-                title={t('duas.home.unavailableTitle')}
-              />
-            ) : null}
-            {body ? (
-              <>
-                <DuasMineCard count={myDuas.length} onPress={() => router.push(duasHref.mine)} />
-                {groups.quran.length > 0 ? (
-                  <View style={{ gap: 12, marginTop: 8 }} testID="duas-quran-group">
-                    <AzkarSectionTitle testID="duas-quran-heading" title={t('duas.home.quranHeading')} />
-                    {groups.quran.map((tile) => (
-                      <IndexCard
-                        accessibilityLabel={t('common.a11yPair', { label: t('duas.home.quranTitle'), title: categoryCountText(tile.count, locale, t) })}
-                        chevron
-                        key={tile.id}
-                        leading={null}
-                        meta={categoryCountText(tile.count, locale, t)}
-                        metaSize={12}
-                        onPress={() => openTopic(tile.id)}
-                        testID={`duas-categories-tile-${tile.id}`}
-                        title={t('duas.home.quranTitle')}
-                        titleSize={21}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-                {groups.hadithBooks.length > 0 ? (
-                  <View style={{ gap: 12, marginTop: 8 }} testID="duas-hadith-books-group">
-                    <AzkarSectionTitle testID="duas-hadith-books-heading" title={t('duas.home.hadithBooksHeading')} />
-                    <DuaBookRail bleed={theme.size.gutterHome} items={groups.hadithBooks.map(bookItem)} />
-                  </View>
-                ) : null}
-                {groups.topics.length > 0 ? (
-                  <View style={{ gap: 12, marginTop: 8 }} testID="duas-topics-group">
-                    <AzkarSectionTitle testID="duas-topics-heading" title={t('duas.home.topicsHeading')} />
-                    <ViewModeSwitch mode={viewMode} onChange={setViewMode} testID="duas-view-switch" />
-                    <ArchTileGrid
-                      items={groups.topics}
-                      keyOf={(tile) => tile.id}
-                      mode={viewMode}
-                      renderItem={(tile, index) => (
-                        <ArchTile
-                          accessibilityLabel={t('common.a11yPair', { label: tile.name, title: categoryCountText(tile.count, locale, t) })}
+        <View style={sideClear}>
+          <ContentColumn gutter={theme.size.gutterHome} maxWidth={WIDE_COLUMN_MAX_WIDTH} testID="duas-home-column">
+            <View style={{ gap: 12 }}>
+              {showChrome ? (
+                <SearchPill label={t('duas.home.searchPlaceholder')} onPress={() => router.push(duasHref.search)} testID="duas-home-search" />
+              ) : null}
+              {!ready ? <DuasHomeSkeleton /> : null}
+              {ready && !available ? (
+                <EmptyState
+                  body={t('duas.home.unavailableBody')}
+                  icon={UNAVAILABLE_ICON}
+                  testID="duas-unavailable"
+                  title={t('duas.home.unavailableTitle')}
+                />
+              ) : null}
+              {body ? (
+                <>
+                  <DuasMineCard count={myDuas.length} onPress={() => router.push(duasHref.mine)} />
+                  {groups.quran.length > 0 ? (
+                    <View style={{ gap: 12, marginTop: 8 }} testID="duas-quran-group">
+                      <AzkarSectionTitle testID="duas-quran-heading" title={t('duas.home.quranHeading')} />
+                      {groups.quran.map((tile) => (
+                        <IndexCard
+                          accessibilityLabel={t('common.a11yPair', { label: t('duas.home.quranTitle'), title: categoryCountText(tile.count, locale, t) })}
+                          chevron
+                          key={tile.id}
+                          leading={null}
                           meta={categoryCountText(tile.count, locale, t)}
-                          mode={viewMode}
-                          number={index + 1}
+                          metaSize={12}
                           onPress={() => openTopic(tile.id)}
                           testID={`duas-categories-tile-${tile.id}`}
-                          title={tile.name}
+                          title={t('duas.home.quranTitle')}
+                          titleSize={21}
                         />
-                      )}
-                    />
-                  </View>
-                ) : null}
-              </>
-            ) : null}
-          </View>
-        </ContentColumn>
+                      ))}
+                    </View>
+                  ) : null}
+                  {groups.hadithBooks.length > 0 ? (
+                    <View style={{ gap: 12, marginTop: 8 }} testID="duas-hadith-books-group">
+                      <AzkarSectionTitle testID="duas-hadith-books-heading" title={t('duas.home.hadithBooksHeading')} />
+                      <DuaBookRail bleed={theme.size.gutterHome} items={groups.hadithBooks.map(bookItem)} />
+                    </View>
+                  ) : null}
+                  {groups.topics.length > 0 ? (
+                    <View style={{ gap: 12, marginTop: 8 }} testID="duas-topics-group">
+                      <AzkarSectionTitle testID="duas-topics-heading" title={t('duas.home.topicsHeading')} />
+                      <ViewModeSwitch mode={viewMode} onChange={setViewMode} testID="duas-view-switch" />
+                      <ArchTileGrid
+                        items={groups.topics}
+                        keyOf={(tile) => tile.id}
+                        mode={viewMode}
+                        renderItem={(tile, index) => (
+                          <ArchTile
+                            accessibilityLabel={t('common.a11yPair', { label: tile.name, title: categoryCountText(tile.count, locale, t) })}
+                            meta={categoryCountText(tile.count, locale, t)}
+                            mode={viewMode}
+                            number={index + 1}
+                            onPress={() => openTopic(tile.id)}
+                            testID={`duas-categories-tile-${tile.id}`}
+                            title={tile.name}
+                          />
+                        )}
+                      />
+                    </View>
+                  ) : null}
+                </>
+              ) : null}
+            </View>
+          </ContentColumn>
+        </View>
       </ScrollView>
     </Screen>
   );

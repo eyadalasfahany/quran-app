@@ -21,7 +21,7 @@ import { getChapter, listChapters, type ChapterRecord } from '@/features/reader/
 import { getVerseByKey } from '@/features/reader/data/verses';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 import { readHref } from '@/core/navigation/read-href';
-import { useTabRailSideInset } from '@/core/layout/TabRailContext';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useTheme } from '@/core/theme';
 import { KeyboardAvoider, Screen, SearchField, SkeletonGroup, UiText, V2PillButton } from '@/shared/ui';
 
@@ -47,8 +47,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const insets = useSafeAreaInsets();
   const gutter = theme.size.gutterHome;
   // The scene runs under the tab rail; the rows, search and hero text clear it.
-  const railSide = useTabRailSideInset();
-  const railClear: ViewStyle = { paddingStart: railSide };
+  const sideClear = useSideClear();
   const column: ViewStyle = { alignSelf: 'center', maxWidth: CONTENT_COLUMN_MAX_WIDTH, paddingHorizontal: gutter, width: '100%' };
 
   const { continueReading, chapters, juzStarts, hizbStarts } = useMemo(() => {
@@ -88,7 +87,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
       if (item.kind === 'surah') {
         const { chapter } = item;
         return (
-          <View style={railClear}>
+          <View style={sideClear}>
           <View style={[column, { paddingBottom: 10 }]}>
             <SurahCard chapter={chapter} onPress={() => openVerse(`${chapter.id}:1`)} testID={`surah-row-${chapter.id}`} />
           </View>
@@ -106,7 +105,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         surah: locale === 'ar' ? start.chapterNameArabic : start.chapterNameSimple,
       });
       return (
-        <View style={railClear}>
+        <View style={sideClear}>
         <View style={[column, { paddingBottom: 10 }]}>
           <IndexCard
             accessibilityLabel={t('common.a11yPair', { label: title, title: trailing === undefined ? meta : `${trailing}، ${meta}` })}
@@ -123,7 +122,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
     },
     // column is rebuilt each render from the gutter, which does not change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, openVerse, railSide, t],
+    [locale, openVerse, sideClear.paddingEnd, sideClear.paddingStart, t],
   );
 
   const keyExtractor = useCallback((item: IndexItem) => (item.kind === 'surah' ? `surah-${item.chapter.id}` : item.kind === 'juz' ? `juz-${item.start.juz}` : `hizb-${item.start.hizb}`), []);
@@ -138,7 +137,6 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
       <View onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}>
       <IndexHero
         caption={t('library.index.count', { n: formatNumber(114, locale) })}
-        contentInsetStart={railSide}
         title={t('library.index.title')}
         lastRead={
           continueReading ? (
@@ -153,7 +151,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
       />
       </View>
       {/* ContentColumn also publishes the gutter for the floating notices (ADR 0085). */}
-      <View style={railClear}>
+      <View style={sideClear}>
       <ContentColumn gutter={gutter}>
         <View style={{ gap: 14, paddingBottom: 14 }}>
           <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2] }}>
@@ -177,7 +175,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   );
 
   return (
-    <Screen railInset={false} testID={testID} topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
       <KeyboardAvoider ios="none" style={{ flex: 1 }} testID="index-keyboard">
       <FlashList
         ref={listRef}
@@ -192,7 +190,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         keyExtractor={keyExtractor}
         ListEmptyComponent={
           ready ? (
-            <View style={railClear}>
+            <View style={sideClear}>
               <View style={column}>
                 <UiText align="center" tone="muted" variant="subhead">
                   {t('library.index.noResults')}
@@ -200,7 +198,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
               </View>
             </View>
           ) : (
-            <View style={railClear}>
+            <View style={sideClear}>
               <View style={column}>
                 <SkeletonGroup testID="index-loading">
                   {SKELETON_NAME_WIDTHS.map((width, index) => (

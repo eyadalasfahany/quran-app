@@ -62,15 +62,21 @@ describe('EventMiniMap', () => {
   });
 
   it('mounts the art a frame after the page, not with it', async () => {
-    await renderUi(<EventMiniMap {...base} />);
-    await act(async () => {
-      fireEvent(screen.getByTestId('seerah-event-minimap'), 'layout', { nativeEvent: { layout: { height: 168, width: 358, x: 0, y: 0 } } });
-    });
-    expect(screen.queryByTestId('seerah-event-minimap-art-svg')).toBeNull();
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-    expect(screen.getByTestId('seerah-event-minimap-art-svg')).toBeTruthy();
+    // Frames are held by hand: on a busy machine a real one could pass before the first check.
+    const frames: FrameRequestCallback[] = [];
+    const raf = jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => frames.push(callback));
+    try {
+      await renderUi(<EventMiniMap {...base} />);
+      await layOut();
+      expect(screen.queryByTestId('seerah-event-minimap-art-svg')).toBeNull();
+      await act(async () => {
+        frames.splice(0).forEach((frame) => frame(0));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+      expect(screen.getByTestId('seerah-event-minimap-art-svg')).toBeTruthy();
+    } finally {
+      raf.mockRestore();
+    }
   });
 
   it('draws nothing of the art before the strip has a width', async () => {

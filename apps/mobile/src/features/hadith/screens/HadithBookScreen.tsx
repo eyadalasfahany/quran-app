@@ -102,7 +102,7 @@ export function HadithBookScreen({
   }
 
   return (
-    <Screen railInset={false} testID={testID} topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
       <View style={{ flex: 1 }}>{body}</View>
     </Screen>
   );

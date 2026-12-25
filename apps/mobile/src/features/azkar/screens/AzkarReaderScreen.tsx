@@ -495,7 +495,7 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
   // The finished state is the completion page: the arch scene runs under the status bar, so the band and the top inset
   // are left out there. Every other state draws the band behind the reader's header.
   return (
-    <Screen surface="surfacePage" testID="azkar-reader-screen" topInset={!position.finished}>
+    <Screen sideInsets={!position.finished} surface="surfacePage" testID="azkar-reader-screen" topInset={!position.finished}>
       {position.finished ? null : <SceneBand />}
       <View style={{ flex: 1, flexDirection: 'row', gap: theme.space[4] }}>
         {showPanel && unit !== undefined ? (

@@ -7,6 +7,7 @@ import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { MENU_TAB } from '@/core/navigation/go-back';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useTheme } from '@/core/theme';
 import { KeyboardAwareScrollView, Screen, ViewModeSwitch } from '@/shared/ui';
 import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
@@ -28,6 +29,7 @@ import { goBackOr, namesHref } from '../routes';
 export function NamesListScreen({ testID = 'screen-names-list' }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const sideClear = useSideClear();
   const locale = useLocale();
   const available = useNamesAvailable();
   const listMeta = useNamesListMeta();
@@ -55,7 +57,7 @@ export function NamesListScreen({ testID = 'screen-names-list' }: { testID?: str
   const ready = available && summaries.length > 0;
 
   return (
-    <Screen testID={testID} topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
       <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         <IndexHero
           archTop={77}
@@ -70,25 +72,27 @@ export function NamesListScreen({ testID = 'screen-names-list' }: { testID?: str
           onBack={() => goBackOr(MENU_TAB)}
           testID="names-hero"
         />
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <View style={{ gap: 14 }}>
-            {!available ? (
-              <NamesUnavailableState />
-            ) : summaries.length === 0 ? (
-              <NamesEmptyState />
-            ) : (
-              <>
-                <NamesSearchField onChangeText={setQuery} value={query} />
-                <ViewModeSwitch mode={viewMode} onChange={setViewMode} testID="names-view-switch" />
-                {viewMode === 'grid' ? (
-                  <NamesGrid items={filtered} onFavouritePress={toggleFavourite} onOpen={openDetail} />
-                ) : (
-                  <NamesList items={filtered} onFavouritePress={toggleFavourite} onOpen={openDetail} />
-                )}
-              </>
-            )}
-          </View>
-        </ContentColumn>
+        <View style={sideClear}>
+          <ContentColumn gutter={theme.size.gutterHome}>
+            <View style={{ gap: 14 }}>
+              {!available ? (
+                <NamesUnavailableState />
+              ) : summaries.length === 0 ? (
+                <NamesEmptyState />
+              ) : (
+                <>
+                  <NamesSearchField onChangeText={setQuery} value={query} />
+                  <ViewModeSwitch mode={viewMode} onChange={setViewMode} testID="names-view-switch" />
+                  {viewMode === 'grid' ? (
+                    <NamesGrid items={filtered} onFavouritePress={toggleFavourite} onOpen={openDetail} />
+                  ) : (
+                    <NamesList items={filtered} onFavouritePress={toggleFavourite} onOpen={openDetail} />
+                  )}
+                </>
+              )}
+            </View>
+          </ContentColumn>
+        </View>
       </KeyboardAwareScrollView>
     </Screen>
   );

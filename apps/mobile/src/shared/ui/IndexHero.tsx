@@ -3,6 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useTheme } from '@/core/theme';
 
 import { BackButton } from './BackButton';
@@ -61,7 +62,8 @@ export const INDEX_HERO_OVERLAP = 32;
 
 /**
  * The top of the Mushaf index v2 (frame «IndexV2»): the calm arch-and-hills scene running under the status bar,
- * «الفهرس» and the surah count, and the last-read block centred in the arch.
+ * «الفهرس» and the surah count, and the last-read block centred in the arch. The scene runs full-bleed and the text clears
+ * the tab rail and a landscape notch itself, so its `Screen` takes `railInset={false} sideInsets={false}`.
  */
 export function IndexHero({
   lastRead,
@@ -72,7 +74,6 @@ export function IndexHero({
   leading,
   archTop = 67,
   contentHalfHeight = ARCH_CONTENT_HALF,
-  contentInsetStart = 0,
   rowMaxWidth = CONTENT_COLUMN_MAX_WIDTH,
   testID = 'index-hero',
 }: {
@@ -90,8 +91,6 @@ export function IndexHero({
   archTop?: number;
   /** Half the height of the arch content; a taller block than the frame's passes its own. */
   contentHalfHeight?: number;
-  /** Start-side room the text keeps clear (the tab rail) while the scene runs full-bleed under it. */
-  contentInsetStart?: number;
   /** The top row's widest, the same as the column under it, so their edges line up on an iPad. */
   rowMaxWidth?: number;
   testID?: string;
@@ -99,6 +98,7 @@ export function IndexHero({
   const theme = useTheme();
   const { height, width } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
+  const sideClear = useSideClear();
   const sceneHeight = indexSceneHeight(width, height);
   const scene = theme.name === 'dark' ? darkScene : lightScene;
   const art = { end: 0, position: 'absolute', start: 0, top: 0 } as const;
@@ -109,10 +109,10 @@ export function IndexHero({
   return (
     <View style={{ height: sceneHeight - INDEX_HERO_OVERLAP }} testID={testID}>
       <HomeArt height={sceneHeight} preserveAspectRatio="none" style={art} testID={`${testID}-backdrop`} width="100%" xml={scene.backdrop} />
-      <View pointerEvents="none" style={{ end: 0, position: 'absolute', start: contentInsetStart, top: 0 }}>
+      <View pointerEvents="none" style={{ end: sideClear.paddingEnd, position: 'absolute', start: sideClear.paddingStart, top: 0 }}>
         <HomeArt height={sceneHeight} preserveAspectRatio="xMidYMax meet" testID={`${testID}-arch`} width="100%" xml={scene.arch} />
       </View>
-      <View style={{ paddingStart: contentInsetStart }}>
+      <View style={sideClear}>
         <View
           style={{
             alignItems: 'center',
