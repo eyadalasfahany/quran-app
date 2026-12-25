@@ -6,6 +6,9 @@ import type { AzkarProgressPeriod } from './model';
 /** A tap within this many milliseconds of the previous accepted tap on the same unit is ignored. */
 export const TAP_GUARD_MS = 120;
 
+/** The nightly period, and the day's Azkar split, roll over at this local hour. */
+export const NIGHT_END_HOUR = 4;
+
 /**
  * The reserved item key of a session's «إتمام» marker: the whole session is complete for its scope and period.
  * It is never a unit's key. Summaries and counts leave it out, so it adds no unit to a total.
@@ -37,7 +40,7 @@ export function scopeKeyForEntry(entryKey: string): string {
 /**
  * The period a progress row belongs to. A UX bookkeeping key only; nothing here claims when a dhikr is due.
  * - `daily`: the local calendar date.
- * - `nightly`: the date of the evening; before 12:00 local, the previous date.
+ * - `nightly`: the date of the evening; before 04:00 local, the previous date.
  * - `per_prayer`: `YYYY-MM-DD:<prayer>` for the most recent prayer passed (Salah engine), or the local date
  *   without coordinates.
  * - `session`: kept until the user resets or completes.
@@ -50,7 +53,7 @@ export function periodKey(period: AzkarProgressPeriod, now: Date, context: Perio
       return toLocalDateString(now);
     case 'nightly': {
       const evening = new Date(now.getTime());
-      if (now.getHours() < 12) {
+      if (now.getHours() < NIGHT_END_HOUR) {
         evening.setDate(evening.getDate() - 1);
       }
       return toLocalDateString(evening);
@@ -61,6 +64,10 @@ export function periodKey(period: AzkarProgressPeriod, now: Date, context: Perio
         return toLocalDateString(now);
       }
       const prayer = prevPrayer(timesFor(now, coords), now, coords);
+      // A polar day has no prayer time: the key falls back to the local day, never a constant NaN date.
+      if (Number.isNaN(prayer.time.getTime())) {
+        return toLocalDateString(now);
+      }
       return `${toLocalDateString(prayer.time)}:${prayer.name}`;
     }
   }

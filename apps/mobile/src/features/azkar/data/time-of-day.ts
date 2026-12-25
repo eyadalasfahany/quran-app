@@ -1,8 +1,10 @@
+import { NIGHT_END_HOUR } from './progress';
+
 /** The prayer times the pick reads; either may be missing (no location, or a polar day with no time). */
 type DayTimes = { fajr?: Date | null; asr?: Date | null } | null;
 
 // Without prayer times, the day splits at these local hours.
-const FALLBACK_FAJR_HOUR = 4;
+const FALLBACK_FAJR_HOUR = NIGHT_END_HOUR;
 const FALLBACK_ASR_HOUR = 15;
 
 function validTime(value: Date | null | undefined): value is Date {

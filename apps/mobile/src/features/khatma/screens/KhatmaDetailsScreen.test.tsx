@@ -10,6 +10,7 @@ import { syncDailyReminder } from '@/features/notifications/reminder-service';
 import { endPlan } from '../data';
 import type { KhatmaPlan } from '../data/model';
 import type { KhatmaView } from '../khatma-views';
+import { markKhatmaPosition } from '../mark-position';
 import { resyncKhatmaReminders } from '../reminders/resync';
 
 import { KhatmaDetailsScreen } from './KhatmaDetailsScreen';
@@ -60,7 +61,12 @@ jest.mock('../khatma-range', () => ({
 }));
 
 jest.mock('../wird-range', () => ({
-  resolveWirdRange: () => ({ ayahCount: 173, from: { id: 29 }, to: { id: 78 } }),
+  resolveWirdRange: () => ({ ayahCount: 173, from: { id: 29, page: 2 }, to: { id: 78, page: 12 } }),
+}));
+
+// The position write is covered in its own suite; here the screen's call is what matters.
+jest.mock('../mark-position', () => ({
+  markKhatmaPosition: jest.fn(() => ({ completed: false, logged: true })),
 }));
 
 jest.mock('../components/LiveKhatmaReminders', () => {
@@ -216,5 +222,84 @@ describe('KhatmaDetailsScreen', () => {
     expect(view.getByRole('header')).toBeOnTheScreen();
     expect(view.queryByText('إنهاء الختمة')).toBeNull();
     expect(view.queryByTestId('khatma-daily-wird')).toBeNull();
+  });
+});
+
+describe('KhatmaDetailsScreen marking today’s wird by hand', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockPlan.mockReturnValue({ data: [] });
+  });
+
+  it('offers the mark for a started khatma whose wird is not done today', async () => {
+    mockViews.mockReturnValue([activeView(false)]);
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
+    expect(view.getByTestId('khatma-details-mark-wird')).toHaveTextContent('قرأتُ ورد اليوم');
+  });
+
+  it('hides the mark when today is already done', async () => {
+    mockViews.mockReturnValue([{ ...activeView(false), doneToday: true }]);
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
+    expect(view.queryByTestId('khatma-details-mark-wird')).toBeNull();
+  });
+
+  it('hides the mark for an upcoming khatma', async () => {
+    mockViews.mockReturnValue([activeView(true)]);
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
+    expect(view.queryByTestId('khatma-details-mark-wird')).toBeNull();
+  });
+
+  it('hides the mark for a khatma that has ended', async () => {
+    mockViews.mockReturnValue([]);
+    const completed = planOf({ completedAt: new Date(2026, 11, 2).getTime(), status: 'completed' });
+    mockPlan.mockReturnValue({ data: [completed] });
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
+    expect(view.queryByTestId('khatma-details-mark-wird')).toBeNull();
+  });
+
+  it('records the wird on confirm, with the pages the dialog named, and reschedules the reminder', async () => {
+    mockViews.mockReturnValue([activeView(false)]);
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
+
+    await fireEvent.press(view.getByTestId('khatma-details-mark-wird'));
+    expect(view.getByText('تسجيل ورد اليوم؟')).toBeOnTheScreen();
+    expect(view.getByText('سيُسجَّل أنك قرأت من آية 29 إلى آية 78، ولا يمكن التراجع عن ذلك.')).toBeOnTheScreen();
+    expect(markKhatmaPosition).not.toHaveBeenCalled();
+
+    await fireEvent.press(view.getByText('تسجيل'));
+    expect(markKhatmaPosition).toHaveBeenCalledTimes(1);
+    expect(markKhatmaPosition).toHaveBeenCalledWith({ page: 12, plan: activeView(false).plan, verseId: 78 });
+    expect(syncDailyReminder).toHaveBeenCalled();
+  });
+
+  it('changes nothing when the dialog is cancelled', async () => {
+    mockViews.mockReturnValue([activeView(false)]);
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
+
+    await fireEvent.press(view.getByTestId('khatma-details-mark-wird'));
+    await fireEvent.press(view.getByText('إلغاء'));
+    expect(markKhatmaPosition).not.toHaveBeenCalled();
+    expect(syncDailyReminder).not.toHaveBeenCalled();
+  });
+
+  it('warns that the last wird completes the khatma when it reaches the plan’s end verse', async () => {
+    mockViews.mockReturnValue([activeView(false, planOf({ endVerseId: 78 }))]);
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
+
+    await fireEvent.press(view.getByTestId('khatma-details-mark-wird'));
+    expect(view.getByText('هذا آخر ورد في الختمة، وتسجيله يُتمّها. لا يمكن التراجع عن ذلك.')).toBeOnTheScreen();
+    await fireEvent.press(view.getByText('تسجيل'));
+    expect(markKhatmaPosition).toHaveBeenCalledWith(expect.objectContaining({ verseId: 78 }));
+  });
+
+  it('shows the English wording in English', async () => {
+    mockViews.mockReturnValue([activeView(false)]);
+    const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />, { locale: 'en' });
+
+    await fireEvent.press(view.getByTestId('khatma-details-mark-wird'));
+    expect(view.getByText("Record today's portion?")).toBeOnTheScreen();
+    expect(view.getByText("This records that you read from آية 29 to آية 78. It can't be undone.")).toBeOnTheScreen();
+    await fireEvent.press(view.getByText('Record'));
+    expect(markKhatmaPosition).toHaveBeenCalledWith(expect.objectContaining({ verseId: 78, page: 12 }));
   });
 });

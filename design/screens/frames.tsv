@@ -1,8 +1,8 @@
 id	stack	size	theme	status	caption
-AzkarHomeV2	redesign-v2	compact	ar-light	source	Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026)
-AzkarHomeV2Dark	redesign-v2	compact	dark	source	Azkar home v2 · dark (موافَق 24 ديسمبر 2026)
-AzkarHomeV2Start	redesign-v2	compact	ar-light	source	Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026)
-AzkarHomeV2Done	redesign-v2	compact	ar-light	source	Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026)
+AzkarHomeV2	redesign-v2	compact	ar-light	source	Azkar home v2 · a session in progress with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)
+AzkarHomeV2Dark	redesign-v2	compact	dark	source	Azkar home v2 · dark with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)
+AzkarHomeV2Start	redesign-v2	compact	ar-light	source	Azkar home v2 · nothing in progress: the session of this time of day with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)
+AzkarHomeV2Done	redesign-v2	compact	ar-light	source	Azkar home v2 · this session is done with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)
 DuasHomeV2	redesign-v2	compact	ar-light	source	Duas home v2 · three groups (موافَق 24 ديسمبر 2026)
 DuasHomeV2Dark	redesign-v2	compact	dark	source	Duas home v2 · dark (موافَق 24 ديسمبر 2026)
 HadithHomeV2	redesign-v2	compact	ar-light	source	Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026)
@@ -15,7 +15,7 @@ HadithChaptersV2Dark	redesign-v2	compact	dark	source	Hadith chapters v2 · dark 
 HadithListV2	redesign-v2	compact	ar-light	source	Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026)
 HadithReaderV2	redesign-v2	compact	ar-light	source	Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026)
 HadithReaderV2Dark	redesign-v2	compact	dark	source	Hadith reader v2 · dark (موافَق 24 ديسمبر 2026)
-AzkarCategoryV2	redesign-v2	compact	ar-light	source	Azkar session v2 · its list (موافَق 24 ديسمبر 2026)
+AzkarCategoryV2	redesign-v2	compact	ar-light	source	Azkar session v2 · its list, with a check on each dhikr and «mark all», ADR 0156 (موافَق 25 ديسمبر 2026)
 AzkarReaderV2	redesign-v2	compact	ar-light	source	Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026)
 AzkarReaderV2Dark	redesign-v2	compact	dark	source	Azkar reader v2 · dark (موافَق 24 ديسمبر 2026)
 AzkarReaderV2Done	redesign-v2	compact	ar-light	source	Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026)
@@ -52,7 +52,7 @@ MenuZakatFitrV2	redesign-v2	watch	ar-light	source	القائمة v2 · صف زك
 ZakatFitrV2	redesign-v2	watch	ar-light	source	زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026)
 ZakatFitrV2Shafii	redesign-v2	watch	ar-light	source	زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026)
 HomeV2	redesign-v2	watch	ar-light	source	الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»)
-HomeV3	redesign-v2	watch	ar-light	source	الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم
+HomeV3	redesign-v2	watch	ar-light	source	الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم، وإتمام الأهداف يدويًا، ADR 0156 (موافَق 25 ديسمبر 2026)
 HomeV2Isha	redesign-v2	watch	ar-light	source	الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»)
 HomeV2Fajr	redesign-v2	watch	ar-light	source	الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»)
 HomeV2Dark	redesign-v2	watch	dark	source	الرئيسية v2 · داكن (بطاقة «العب مع الآخرين»)
@@ -297,7 +297,7 @@ SibhaLandscape	home	compact-short	ar-light	awaiting-approval	Misbaha · أفقي
 SibhaDark	home	compact	dark	source	Misbaha · counter · Dark
 SibhaResetDialog	home	compact	ar-light	source	Misbaha · reset confirmation
 SibhaResetDialogDark	home	compact	dark	source	Misbaha · reset confirmation, dark
-DailyGoalsSheet	home	compact	ar-light	source	Daily goals · sheet
+DailyGoalsSheet	home	compact	ar-light	source	Daily goals · sheet · with «أتممته اليوم» under the misbaha goal, ADR 0156 (موافَق 25 ديسمبر 2026)
 MuhasabaFriday	home	watch	ar-light	source	المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي
 Muhasaba	home	watch	ar-light	source	المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره
 MuhasabaWeek	home	watch	ar-light	source	المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم
@@ -317,7 +317,7 @@ Khatma	account	compact	ar-light	source	Khatma planner
 KhatmaWirdRange	account	compact	ar-light	source	Khatma · today’s ayah count and range (approved 22 Dec 2026)
 KhatmaList	account	compact	ar-light	source	All khatmas · today, upcoming, completed (approved 22 Dec 2026)
 KhatmaForm	account	compact	ar-light	source	New khatma · type, range, pace, reminders (approved 22 Dec 2026)
-KhatmaDetails	account	compact	ar-light	source	Khatma details (approved 22 Dec 2026)
+KhatmaDetails	account	compact	ar-light	source	Khatma details · with «قرأتُ ورد اليوم», ADR 0156 (موافَق 25 ديسمبر 2026)
 KhatmaReminderSheet	account	compact	ar-light	source	Khatma reminder sheet (approved 22 Dec 2026)
 KhatmaRangeSheet	account	compact	ar-light	source	Khatma range sheet (approved 22 Dec 2026)
 KhatmaMarkSheet	account	compact	ar-light	source	Reader · choose which khatma to mark (approved 22 Dec 2026)

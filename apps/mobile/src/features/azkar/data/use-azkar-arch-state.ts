@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import type { Locale } from '@/core/i18n';
-import { usePrayerLocation, useTodayTimes } from '@/features/salah/hooks';
 
 import { chooseAzkarArchState, categoryUnitProgress, type AzkarArchState } from './arch-state';
+import { useAzkarNow } from './azkar-clock';
 import { useAzkarCategories, useAzkarProgressSummaries, useContinueAzkar } from './hooks';
-import { timeOfDayAzkarCategory } from './time-of-day';
+import { useTimeOfDayAzkarCategory } from './use-time-of-day';
 
 /**
  * The index arch's Azkar state (ADR 0149 §2): the scope in progress, else this time of day's category. Hooks run in
@@ -13,9 +13,8 @@ import { timeOfDayAzkarCategory } from './time-of-day';
  */
 export function useAzkarArchState(locale: Locale): AzkarArchState | null {
   const { t } = useTranslation();
-  const { coords } = usePrayerLocation();
-  const now = new Date();
-  const times = useTodayTimes(coords, now);
+  const now = useAzkarNow();
+  const timeOfDay = useTimeOfDayAzkarCategory();
   const continueAzkar = useContinueAzkar(locale);
   const categories = useAzkarCategories(locale);
   const summaries = useAzkarProgressSummaries();
@@ -35,7 +34,6 @@ export function useAzkarArchState(locale: Locale): AzkarArchState | null {
           entryKey: continueAzkar.scope.entryKey,
         };
 
-  const timeOfDay = timeOfDayAzkarCategory(now, times);
   const found = continued === null ? categories.find((category) => category.id === timeOfDay) : undefined;
   const category = found
     ? { id: found.id, title: t(`azkar.categories.${found.id}` as never) as string, ...categoryUnitProgress(found, summaries, now) }

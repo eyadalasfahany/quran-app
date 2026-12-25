@@ -27,6 +27,21 @@ export function savedPrayerCoordinates(): SyncCoordinates | null {
 }
 
 /**
+ * The place a period key is read from, read without waiting: the manual place when one is set, else the saved prayer
+ * coordinates. Injected for tests where a recorder must not hold a tap.
+ */
+export function storedPrayerPlace(): { lat: number; lng: number } | null {
+  if (getStoredLocationSource() === 'manual') {
+    const lat = storage.getNumber(storageKeys.salah.manualLat);
+    const lng = storage.getNumber(storageKeys.salah.manualLng);
+    if (lat !== undefined && lng !== undefined) {
+      return { lat, lng };
+    }
+  }
+  return savedPrayerCoordinates();
+}
+
+/**
  * Prayer times move by about a minute over 20 km, so the phone is asked for its place only this often, not on every
  * open (developer, 23 Dec 2026: opening the app must not use the battery on location). A new time zone, or the person
  * asking for their place, reads it at once.

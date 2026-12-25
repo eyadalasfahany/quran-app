@@ -17,7 +17,7 @@ Home additions, misbaha, daily goals
 | `SibhaDark` | compact | dark | source | Misbaha · counter · Dark |
 | `SibhaResetDialog` | compact | ar-light | source | Misbaha · reset confirmation |
 | `SibhaResetDialogDark` | compact | dark | source | Misbaha · reset confirmation, dark |
-| `DailyGoalsSheet` | compact | ar-light | source | Daily goals · sheet |
+| `DailyGoalsSheet` | compact | ar-light | source | Daily goals · sheet · with «أتممته اليوم» under the misbaha goal, ADR 0156 (موافَق 25 ديسمبر 2026) |
 | `MuhasabaFriday` | watch | ar-light | source | المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي |
 | `Muhasaba` | watch | ar-light | source | المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره |
 | `MuhasabaWeek` | watch | ar-light | source | المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم |

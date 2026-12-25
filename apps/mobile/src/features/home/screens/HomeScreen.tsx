@@ -1,6 +1,7 @@
 import { type Href, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useMemo, useRef } from 'react';
+import type { TFunction } from 'i18next';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -44,6 +45,8 @@ import { seerahHref } from '@/features/seerah/routes';
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
 import { useRecentListenItems } from '@/features/home/data/recent-listen-items';
 import { useDailyProgress } from '@/features/home/hooks/useDailyProgress';
+import { type HomeWirdPreview, useMarkGoals } from '@/features/home/hooks/useMarkGoals';
+import { wirdMarkMessage } from '@/features/khatma/mark-today';
 import { useHomeHeroScroll } from '@/features/home/hooks/useHomeHeroScroll';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
@@ -59,9 +62,24 @@ import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
 import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { usePrayerLocation } from '@/features/salah/hooks';
 import { useStaleContent } from '@/core/sync/useStaleContent';
-import { Screen, StaleContentBanner, type IconName, V2SectionHeader } from '@/shared/ui';
+import { ConfirmDialog, Screen, StaleContentBanner, type IconName, V2SectionHeader } from '@/shared/ui';
 
 import { azkarTileIcon, duasTileIcon, hadithTileIcon, seerahTileIcon, sibhaTileIcon, surahsTileIcon } from '../art/home-v2-art';
+
+/** A pending Home mark: one wird row, or every open goal from the mark-all button; `wird` is set when the wird is among them. */
+type MarkPending = { mode: 'wird' | 'all'; keys: string[]; wird: HomeWirdPreview | null };
+
+/** The confirm text: the wird's own text for a wird row, else the goals line, then what recording the wird does (the last one completes the khatma). */
+function markMessage(pending: MarkPending, t: TFunction): string {
+  if (pending.mode === 'wird' && pending.wird !== null) {
+    return wirdMarkMessage(t, pending.wird);
+  }
+  const lines = [t('home.dailyProgress.markAllMessage')];
+  if (pending.wird !== null) {
+    lines.push(t(pending.wird.completesPlan ? 'khatma.details.markWirdLastMessage' : 'home.dailyProgress.markAllWird'));
+  }
+  return lines.join(' ');
+}
 
 // Home's tiles open the tabs they name. Only shipped features get a tile (ADR 0017).
 function tabHref(name: Destination['name']): Href {
@@ -119,6 +137,10 @@ export function HomeScreen() {
   const { cityName } = usePrayerLocation();
   const continueAzkar = useAzkarMenuPreview().resume;
   const progress = useDailyProgress();
+  const { markAll, markGoal, previewWird } = useMarkGoals();
+  // What the mark confirm names. Kept while the dialog closes, so its text does not change under it.
+  const [markOpen, setMarkOpen] = useState(false);
+  const [markPending, setMarkPending] = useState<MarkPending | null>(null);
   // The quiet notice that the content has not been checked for over seven days (spec §7, hop 3, item 6).
   const stale = useStaleContent();
   const selectedAzkar = useSelectedAzkarItems();
@@ -232,6 +254,24 @@ export function HomeScreen() {
     }, [pastHero, themeBarStyle]),
   );
 
+  // A wird row asks about the wird alone; the mark-all button asks once for every open goal.
+  const onMarkGoal = (key: string) => {
+    if (key !== 'wird') {
+      markGoal(key);
+      return;
+    }
+    const wird = previewWird();
+    if (wird !== null) {
+      setMarkPending({ keys: ['wird'], mode: 'wird', wird });
+      setMarkOpen(true);
+    }
+  };
+  const onMarkAll = () => {
+    const keys = progress.lines.filter((line) => !line.done).map((line) => line.key);
+    setMarkPending({ keys, mode: 'all', wird: keys.includes('wird') ? previewWird() : null });
+    setMarkOpen(true);
+  };
+
   return (
     <Screen railInset={false} sideInsets={false} testID="screen-home" topInset={false}>
       <View style={{ flex: 1 }} testID="home-parallax">
@@ -313,6 +353,8 @@ export function HomeScreen() {
                 <ContinueReadingSection />
                 <DailyProgressCard
                   lines={progress.lines}
+                  onMarkAll={onMarkAll}
+                  onMarkGoal={onMarkGoal}
                   onOpenGoals={() => router.push('/daily-goals' as Href)}
                   percent={progress.percent}
                 >
@@ -399,6 +441,21 @@ export function HomeScreen() {
           </View>
         </Animated.ScrollView>
       </View>
+      <ConfirmDialog
+        cancelLabel={t('common.cancel')}
+        confirmLabel={markPending?.mode === 'wird' ? t('khatma.details.markWirdConfirm') : t('home.dailyProgress.markAll')}
+        message={markPending === null ? '' : markMessage(markPending, t)}
+        onCancel={() => setMarkOpen(false)}
+        onConfirm={() => {
+          setMarkOpen(false);
+          if (markPending !== null) {
+            markAll(markPending.keys);
+          }
+        }}
+        testID="home-mark-goals-dialog"
+        title={markPending?.mode === 'wird' ? t('khatma.details.markWirdTitle') : t('home.dailyProgress.markAllTitle')}
+        visible={markOpen}
+      />
     </Screen>
   );
 }

@@ -14,6 +14,8 @@ export type CategoryCard = {
   requiredCount: number | null;
   /** True when every unit of the entry is completed in the current period. */
   done: boolean;
+  /** Every unit of the entry, for marking the card done by hand. */
+  units: { unitKey: string; requiredCount: number | null }[];
 };
 
 /**
@@ -42,6 +44,7 @@ export function buildCategoryCards(units: readonly ReaderUnit[], completed: Read
       quranRefs: quranRefs(first.body),
       requiredCount: first.requiredCount,
       done: entryUnits.every((unit) => completed.has(unit.unitKey)),
+      units: entryUnits.map((unit) => ({ unitKey: unit.unitKey, requiredCount: unit.requiredCount })),
     });
   }
   return cards;

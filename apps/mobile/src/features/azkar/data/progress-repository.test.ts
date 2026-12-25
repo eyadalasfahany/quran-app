@@ -8,10 +8,12 @@ import {
   isSessionComplete,
   lastActiveScope,
   listScopeSummaries,
+  completeUnits,
   markSessionComplete,
   recordTap,
   resetScope,
   resetUnit,
+  uncompleteUnits,
 } from './progress-repository';
 import { SESSION_UNIT_KEY, TAP_GUARD_MS } from './progress';
 
@@ -188,6 +190,50 @@ describe('progress repository', () => {
       const rows = getProgressRows(SCOPE, PERIOD, store);
       expect(rows).toHaveLength(1);
       expect(rows[0]?.updatedAt).toBe(9_000);
+    });
+  });
+
+  describe('marking units by hand', () => {
+    const UNITS = [
+      { unitKey: 'fixture:item-1', requiredCount: 3 },
+      { unitKey: 'fixture:item-2', requiredCount: null },
+    ];
+
+    it('completes counted and uncounted units, filling a count in full', () => {
+      const store = { db: opened.executor, now: () => 4_000 };
+      completeUnits(SCOPE, PERIOD, UNITS, store);
+
+      expect(getProgressRows(SCOPE, PERIOD, store)).toEqual([
+        { scopeKey: SCOPE, periodKey: PERIOD, itemKey: 'fixture:item-1', currentCount: 3, completedAt: 4_000, updatedAt: 4_000 },
+        { scopeKey: SCOPE, periodKey: PERIOD, itemKey: 'fixture:item-2', currentCount: 0, completedAt: 4_000, updatedAt: 4_000 },
+      ]);
+    });
+
+    it('keeps the time of a unit that is already completed', () => {
+      completeUnits(SCOPE, PERIOD, UNITS, { db: opened.executor, now: () => 4_000 });
+      completeUnits(SCOPE, PERIOD, UNITS, { db: opened.executor, now: () => 9_000 });
+
+      const rows = getProgressRows(SCOPE, PERIOD, { db: opened.executor });
+      expect(rows.map((row) => row.completedAt)).toEqual([4_000, 4_000]);
+    });
+
+    it('counts every unit in the scope summaries once all are completed', () => {
+      markSessionComplete(SCOPE, PERIOD, { db: opened.executor, now: () => 2_000 });
+      completeUnits(SCOPE, PERIOD, UNITS, { db: opened.executor, now: () => 4_000 });
+
+      const summary = listScopeSummaries({ db: opened.executor }).find((row) => row.scopeKey === SCOPE);
+      expect(summary?.completedUnits).toBe(UNITS.length);
+    });
+
+    it('clears the session marker and the named units, and leaves the other units', () => {
+      const store = { db: opened.executor, now: () => 4_000 };
+      completeUnits(SCOPE, PERIOD, UNITS, store);
+      markSessionComplete(SCOPE, PERIOD, store);
+
+      uncompleteUnits(SCOPE, PERIOD, ['fixture:item-1'], store);
+
+      expect(isSessionComplete(SCOPE, PERIOD, store)).toBe(false);
+      expect(getProgressRows(SCOPE, PERIOD, store).map((row) => row.itemKey)).toEqual(['fixture:item-2']);
     });
   });
 });

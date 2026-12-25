@@ -59,6 +59,7 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.hadith.searchRecent,
   storageKeys.sibha.state,
   storageKeys.sibha.today,
+  storageKeys.sibha.goalDone,
   storageKeys.dailyGoals,
   storageKeys.muhasaba,
   storageKeys.hijriAdjustDays,

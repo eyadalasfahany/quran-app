@@ -443,3 +443,41 @@ describe('azkar active resource', () => {
     expect(hasAzkarContent(executor)).toBe(false);
   });
 });
+
+describe('session categories reset by their own period (ADR 0156)', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    loadAzkarDevFixtures(executor);
+    // The published catalogue stores every session category as `session`.
+    database.exec(`UPDATE azkar_categories SET progress_period = 'session' WHERE resource_id = -1 AND kind = 'session'`);
+  });
+
+  afterEach(() => {
+    database.close();
+  });
+
+  it('gives a stored `session` period a reset period by category', () => {
+    const periodOf = (id: string) => getCategory(executor, id)?.progressPeriod;
+
+    expect(periodOf('morning')).toBe('daily');
+    expect(periodOf('evening')).toBe('nightly');
+    expect(periodOf('before_sleep')).toBe('nightly');
+    expect(periodOf('after_prayer')).toBe('per_prayer');
+    expect(periodOf('after_waking')).toBe('daily');
+  });
+
+  it('keeps a stored period that is not `session`', () => {
+    database.exec(`UPDATE azkar_categories SET progress_period = 'per_prayer' WHERE resource_id = -1 AND id = 'after_prayer'`);
+
+    expect(getCategory(executor, 'after_prayer')?.progressPeriod).toBe('per_prayer');
+  });
+
+  it('leaves browse categories on `session`', () => {
+    expect(getCategory(executor, 'travel')).toMatchObject({ kind: 'browse', progressPeriod: 'session' });
+  });
+});

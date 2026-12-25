@@ -1,13 +1,16 @@
-import { renderHook } from '@testing-library/react-native';
+import { act, cleanup, renderHook } from '@testing-library/react-native';
 import type { DatabaseSync } from 'node:sqlite';
 
 import { i18n } from '@/core/i18n';
+import { storage, storageKeys } from '@/core/storage/mmkv';
+import { timesFor } from '@/features/salah/data/prayer-times';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import type { ScopeSummary } from './progress';
 
 import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
 import { cachedCategorySummaries, useQuranReferenceLabel, useQuranReferencesLabel, useSessionCategoryProgress } from './hooks';
 import { loadAzkarDevFixtures } from './__fixtures__/dev-fixtures';
+import { azkarPeriodKey } from './azkar-period';
 import { periodKey } from './progress';
 
 // The content database and the progress summaries are injected per test. Names start with `mock` so the factories may use them.
@@ -100,7 +103,11 @@ describe('useSessionCategoryProgress across midnight', () => {
     jest.useFakeTimers({ now: new Date(2026, 10, 1, 23, 59, 0) });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+      cleanup();
+    });
     jest.useRealTimers();
     mockExecutor = null;
     mockRows = [];
@@ -246,5 +253,57 @@ describe('useQuranReferencesLabel', () => {
       ]),
     ).toBe('سورة البقرة');
     expect(result.current([{ surah: 99, verseFrom: 1, verseTo: 1 }])).toBeNull();
+  });
+});
+
+describe('after-prayer goal across a prayer', () => {
+  const MAKKAH = { lat: 21.4225, lng: 39.8262 };
+  const MIN = 60_000;
+  const times = timesFor(new Date(2026, 10, 1, 12, 0, 0), MAKKAH);
+  let database: DatabaseSync;
+
+  beforeEach(() => {
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    mockExecutor = opened.executor;
+    loadAzkarDevFixtures(opened.executor);
+    i18n.changeLanguage('ar');
+    storage.clearAll();
+    storage.set(storageKeys.salah.locationSource, 'manual');
+    storage.set(storageKeys.salah.manualLat, MAKKAH.lat);
+    storage.set(storageKeys.salah.manualLng, MAKKAH.lng);
+    jest.useFakeTimers({ now: new Date(times.dhuhr.getTime() + MIN) });
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+      cleanup();
+    });
+    jest.useRealTimers();
+    storage.clearAll();
+    mockExecutor = null;
+    mockRows = [];
+    database.close();
+  });
+
+  it('goes back to not done at the next prayer, by the timers alone', async () => {
+    mockRows = [
+      {
+        completedUnits: 1,
+        periodKey: azkarPeriodKey('per_prayer', new Date(times.dhuhr.getTime() + MIN)),
+        scopeKey: 'category:after_prayer',
+        updatedAt: 1,
+      },
+    ];
+    const { result } = await renderHook(() => useSessionCategoryProgress('ar'));
+    const afterPrayer = () => result.current.find((session) => session.id === 'after_prayer');
+    expect(afterPrayer()).toMatchObject({ completed: 1, done: true });
+
+    act(() => {
+      jest.advanceTimersByTime(times.asr.getTime() - times.dhuhr.getTime() + 2 * MIN);
+    });
+
+    expect(afterPrayer()).toMatchObject({ completed: 0, done: false });
   });
 });

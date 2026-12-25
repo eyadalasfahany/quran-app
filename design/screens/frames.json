@@ -677,42 +677,42 @@
     {
       "id": "AzkarHomeV2",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026)",
+      "caption": "Azkar home v2 · a session in progress with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2.html",
-      "bytes": 8739
+      "bytes": 9026
     },
     {
       "id": "AzkarHomeV2Dark",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · dark (موافَق 24 ديسمبر 2026)",
+      "caption": "Azkar home v2 · dark with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "compact",
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Dark.html",
-      "bytes": 8729
+      "bytes": 9016
     },
     {
       "id": "AzkarHomeV2Start",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026)",
+      "caption": "Azkar home v2 · nothing in progress: the session of this time of day with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Start.html",
-      "bytes": 8506
+      "bytes": 8793
     },
     {
       "id": "AzkarHomeV2Done",
       "stack": "redesign-v2",
-      "caption": "Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026)",
+      "caption": "Azkar home v2 · this session is done with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Done.html",
-      "bytes": 9603
+      "bytes": 9890
     },
     {
       "id": "DuasHomeV2",
@@ -837,12 +837,12 @@
     {
       "id": "AzkarCategoryV2",
       "stack": "redesign-v2",
-      "caption": "Azkar session v2 · its list (موافَق 24 ديسمبر 2026)",
+      "caption": "Azkar session v2 · its list, with a check on each dhikr and «mark all», ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarCategoryV2.html",
-      "bytes": 4926
+      "bytes": 6915
     },
     {
       "id": "AzkarReaderV2",
@@ -1207,12 +1207,12 @@
     {
       "id": "HomeV3",
       "stack": "redesign-v2",
-      "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم",
+      "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم، وإتمام الأهداف يدويًا، ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/HomeV3.html",
-      "bytes": 40941
+      "bytes": 41890
     },
     {
       "id": "HomeV2Isha",
@@ -3657,12 +3657,12 @@
     {
       "id": "DailyGoalsSheet",
       "stack": "home",
-      "caption": "Daily goals · sheet",
+      "caption": "Daily goals · sheet · with «أتممته اليوم» under the misbaha goal, ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/DailyGoalsSheet.html",
-      "bytes": 17240
+      "bytes": 18147
     },
     {
       "id": "MuhasabaFriday",
@@ -3857,12 +3857,12 @@
     {
       "id": "KhatmaDetails",
       "stack": "account",
-      "caption": "Khatma details (approved 22 Dec 2026)",
+      "caption": "Khatma details · with «قرأتُ ورد اليوم», ADR 0156 (موافَق 25 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/KhatmaDetails.html",
-      "bytes": 8148
+      "bytes": 8451
     },
     {
       "id": "KhatmaReminderSheet",

@@ -12,7 +12,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 // inside sheets and panels.
 export type ButtonSize = 'regular' | 'small';
 
-const labelTone: Record<ButtonVariant, TextTone> = {
+const variantTone: Record<ButtonVariant, TextTone> = {
   primary: 'onBrand',
   secondary: 'brand',
   ghost: 'brand',
@@ -27,6 +27,7 @@ export function Button({
   disabled = false,
   icon,
   mirrorIconInRtl = false,
+  labelTone,
   stretch = false,
   accessibilityLabel,
   accessibilityHint,
@@ -41,6 +42,8 @@ export function Button({
   icon?: IconName;
   // Directional glyphs (previous and next ayah) flip with the layout.
   mirrorIconInRtl?: boolean;
+  // The label's colour where a frame draws it apart from the variant's (Home's «أتممتُ أهداف اليوم كلها» is ink).
+  labelTone?: TextTone;
   // Fills the width of its container, as the full-width actions in empty states do.
   stretch?: boolean;
   // What VoiceOver and TalkBack read when the visible label alone is ambiguous on its screen (two «عرض الكل» buttons).
@@ -51,7 +54,7 @@ export function Button({
 }) {
   const theme = useTheme();
   const colors = useContrastColors();
-  const tone: TextTone = disabled ? 'muted' : labelTone[variant];
+  const tone: TextTone = disabled ? 'muted' : (labelTone ?? variantTone[variant]);
   const resting = {
     primary: theme.colors.brand,
     secondary: theme.colors.surfaceRaised,

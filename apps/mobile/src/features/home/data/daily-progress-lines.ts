@@ -52,11 +52,12 @@ export function dailyProgressLines(
         value: row.done ? t('home.dailyProgress.complete') : t('azkar.reader.progress', { current, total }),
       };
     }
+    // Marked done by hand before the taps reach the target: the word says so, the count stays the real one.
     return {
       done: row.done,
       key: row.key,
       label: t('home.dailyProgress.misbaha'),
-      value: t('azkar.reader.progress', { current, total }),
+      value: row.done && row.completed < row.total ? t('home.dailyProgress.complete') : t('azkar.reader.progress', { current, total }),
     };
   });
 }

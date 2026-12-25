@@ -8,6 +8,7 @@ import {
   arabicTextDirection,
   displayText,
   Icon,
+  IconButton,
   ArchNumberBadge,
   QuranText,
   UiText,
@@ -17,13 +18,17 @@ import {
 import { AzkarCountChip } from './AzkarCountChip';
 
 const CHECK = { ios: 'checkmark', android: 'check' } as const;
+const TOGGLE_OFF = { ios: 'circle', android: 'radio_button_unchecked' } as const;
+const TOGGLE_ON = { ios: 'checkmark.circle.fill', android: 'check_circle' } as const;
 /** A dhikr already done stays readable but steps back (frame «AzkarCategoryV2»). */
 const DONE_OPACITY = 0.6;
 
 /**
  * One dhikr on a category or favourites list (frames «AzkarCategoryV2» and «DuasCategoryV2»): the arch number badge, a
  * two-line preview of the Arabic text, and at the end the sourced count chip, the completed mark, or a custom action
- * (the favourites bookmark). A list preview may clamp to two lines (tail ellipsis); the reader never does.
+ * (the favourites bookmark). With `onToggleDone` the end holds a mark button instead of the plain done icon (the person
+ * marks a dhikr read outside the app); the card's own accessibility action toggles it too. A list preview may clamp to two
+ * lines (tail ellipsis); the reader never does.
  * - `quranText`: the stored verse text in the Quran face. It is never clamped or ellipsized.
  * - `quranReference`: «سورة البقرة · ٢٥٥» in the UI font, a muted caption under the text when there is one, alone otherwise.
  * - `category`: a small muted line under everything (the favourites list's Duas topic, or the Azkar occasion).
@@ -39,6 +44,7 @@ export function AzkarItemCard({
   done = false,
   action,
   onPress,
+  onToggleDone,
   label,
   testID = 'azkar-item-card',
 }: {
@@ -55,6 +61,8 @@ export function AzkarItemCard({
   done?: boolean;
   action?: ReactNode;
   onPress: () => void;
+  /** Marks the dhikr done, or not done, by hand. Omitted, the card shows its plain done icon. */
+  onToggleDone?: () => void;
   /** The card's accessibility label: the preview unless the caller names it. */
   label?: string;
   testID?: string;
@@ -68,11 +76,18 @@ export function AzkarItemCard({
     label ??
     `${formatNumber(number, locale)}${shown ? `, ${shown}` : ''}${category ? `, ${category}` : ''}${done ? `, ${t('azkar.browse.completed')}` : ''}`;
   const referenceIsCaption = preview !== null || quranText !== null;
+  const toggleLabel = t(done ? 'azkar.browse.markUndone' : 'azkar.browse.markDone', { number: formatNumber(number, locale) });
 
   return (
     <Pressable
+      accessibilityActions={onToggleDone ? [{ name: 'toggleDone', label: toggleLabel }] : undefined}
       accessibilityLabel={accessibleLabel}
       accessibilityRole="button"
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'toggleDone') {
+          onToggleDone?.();
+        }
+      }}
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'flex-start',
@@ -124,7 +139,18 @@ export function AzkarItemCard({
           <AzkarCountChip count={requiredCount} />
         </View>
       ) : null}
-      {action === undefined && done ? (
+      {action === undefined && onToggleDone ? (
+        <View style={{ alignSelf: 'center' }}>
+          <IconButton
+            icon={done ? TOGGLE_ON : TOGGLE_OFF}
+            label={toggleLabel}
+            onPress={onToggleDone}
+            testID={`${testID}-toggle`}
+            tone={done ? 'brand' : 'muted'}
+          />
+        </View>
+      ) : null}
+      {action === undefined && done && onToggleDone === undefined ? (
         <View style={{ alignSelf: 'center' }}>
           <Icon color={theme.colors.goldInk} name={CHECK} size={20} testID={`${testID}-done`} />
         </View>

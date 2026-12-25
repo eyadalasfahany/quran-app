@@ -1,9 +1,12 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { makeItem, makeUnit, press } from '../../../../jest/azkar-ui-fixtures';
 import { renderUi } from '../../../../jest/render-ui';
 import * as hooks from '../data/hooks';
+import * as repository from '../data/progress-repository';
+import { toLocalDateString } from '@/features/khatma/data/plan';
+import { reportAzkarCompletion } from '@/features/rewards/recording/azkar';
 import { AzkarCategoryScreen } from './AzkarCategoryScreen';
 
 jest.mock('react-native-safe-area-context', () => {
@@ -26,7 +29,17 @@ jest.mock('../data/hooks', () => ({
   useScopeProgress: jest.fn(),
 }));
 
+jest.mock('../data/progress-repository', () => ({
+  completeUnits: jest.fn(),
+  markSessionComplete: jest.fn(),
+  resetScope: jest.fn(),
+  uncompleteUnits: jest.fn(),
+}));
+
+jest.mock('@/features/rewards/recording/azkar', () => ({ reportAzkarCompletion: jest.fn() }));
+
 const mocked = hooks as jest.Mocked<typeof hooks>;
+const repo = repository as jest.Mocked<typeof repository>;
 
 // Two entries: the first has two units (a counted dhikr and its follow-up), the second one counted unit.
 const units = [
@@ -108,7 +121,7 @@ describe('AzkarCategoryScreen', () => {
     await renderUi(<AzkarCategoryScreen categoryId="morning" />);
 
     expect(screen.getByText('٢ من ٣')).toBeOnTheScreen();
-    expect(screen.getByTestId('azkar-category-card-1-done', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'إلغاء إتمام الذكر ١' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'تابع' })).toBeOnTheScreen();
   });
 
@@ -131,5 +144,88 @@ describe('AzkarCategoryScreen', () => {
 
     expect(screen.getByText('Hisn al-Muslim · 3 dhikr')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen();
+  });
+
+  describe('marking the azkar done by hand', () => {
+    const ENTRY_ONE = [
+      { unitKey: 'fixture:item-1', requiredCount: 3 },
+      { unitKey: 'fixture:item-2', requiredCount: 2 },
+    ];
+    const ALL = [...ENTRY_ONE, { unitKey: 'fixture:item-3', requiredCount: null }];
+    // The category is daily, so its period is today's date.
+    const DAY = toLocalDateString(new Date());
+
+    beforeEach(() => {
+      jest.mocked(reportAzkarCompletion).mockClear();
+    });
+
+    it('marks one card done and not done again, through its own mark button', async () => {
+      await renderUi(<AzkarCategoryScreen categoryId="morning" />);
+
+      await press(screen.getByTestId('azkar-category-card-1-toggle'));
+      expect(repo.completeUnits).toHaveBeenLastCalledWith('category:morning', DAY, ENTRY_ONE);
+      expect(repo.markSessionComplete).not.toHaveBeenCalled();
+      expect(reportAzkarCompletion).toHaveBeenLastCalledWith({
+        scopeKey: 'category:morning',
+        before: new Set(),
+        after: new Set(['fixture:item-1', 'fixture:item-2']),
+      });
+    });
+
+    it('marks a done card not done again, clearing its units', async () => {
+      mocked.useScopeProgress.mockReturnValue({
+        data: [rowFor('fixture:item-1', true), rowFor('fixture:item-2', true)],
+      } as never);
+      await renderUi(<AzkarCategoryScreen categoryId="morning" />);
+
+      await press(screen.getByRole('button', { name: 'إلغاء إتمام الذكر ١' }));
+      expect(repo.uncompleteUnits).toHaveBeenLastCalledWith('category:morning', DAY, ['fixture:item-1', 'fixture:item-2']);
+      expect(reportAzkarCompletion).not.toHaveBeenCalled();
+    });
+
+    it('marks every dhikr done with the mark-all button, and records the session', async () => {
+      await renderUi(<AzkarCategoryScreen categoryId="morning" />);
+
+      await press(screen.getByTestId('azkar-category-mark-all'));
+      expect(repo.completeUnits).toHaveBeenLastCalledWith('category:morning', DAY, ALL);
+      expect(repo.markSessionComplete).toHaveBeenLastCalledWith('category:morning', DAY);
+      expect(reportAzkarCompletion).toHaveBeenLastCalledWith({
+        scopeKey: 'category:morning',
+        before: new Set(),
+        after: new Set([...ALL.map((unit) => unit.unitKey), '__session__']),
+      });
+    });
+
+    it('clears all progress only after confirming, and not when cancelled', async () => {
+      mocked.useScopeProgress.mockReturnValue({
+        data: ALL.map((unit) => rowFor(unit.unitKey, true)),
+      } as never);
+      await renderUi(<AzkarCategoryScreen categoryId="morning" />);
+
+      await press(screen.getByTestId('azkar-category-mark-all'));
+      const dialog = within(screen.getByTestId('azkar-category-clear-dialog'));
+      expect(dialog.getByText('إلغاء إتمام الكل؟')).toBeOnTheScreen();
+      expect(repo.resetScope).not.toHaveBeenCalled();
+
+      await press(dialog.getByRole('button', { name: 'إلغاء' }));
+      expect(repo.resetScope).not.toHaveBeenCalled();
+
+      await press(screen.getByTestId('azkar-category-mark-all'));
+      await press(within(screen.getByTestId('azkar-category-clear-dialog')).getByRole('button', { name: 'إلغاء إتمام الكل' }));
+      expect(repo.resetScope).toHaveBeenCalledWith('category:morning', DAY);
+    });
+
+    it('hides the mark-all button when the category has no dhikr', async () => {
+      mocked.useCategoryUnits.mockReturnValue([]);
+      await renderUi(<AzkarCategoryScreen categoryId="morning" />);
+
+      expect(screen.queryByTestId('azkar-category-mark-all')).toBeNull();
+    });
+
+    it('labels the mark-all button in English', async () => {
+      await renderUi(<AzkarCategoryScreen categoryId="morning" />, { locale: 'en' });
+
+      expect(screen.getByRole('button', { name: 'Mark all as done' })).toBeOnTheScreen();
+    });
   });
 });

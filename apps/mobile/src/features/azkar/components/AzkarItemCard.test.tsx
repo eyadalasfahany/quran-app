@@ -178,3 +178,47 @@ describe('AzkarItemCard favourites anatomy', () => {
     expect(screen.queryByTestId('azkar-item-card-category')).toBeNull();
   });
 });
+
+describe('AzkarItemCard mark-done toggle', () => {
+  it('shows a mark button that toggles, labelled with its number, and leaves the card press alone', async () => {
+    const onToggleDone = jest.fn();
+    const onPress = jest.fn();
+    await renderUi(<AzkarItemCard number={2} onPress={onPress} onToggleDone={onToggleDone} preview={PREVIEW} requiredCount={null} />);
+
+    await press(screen.getByRole('button', { name: 'تحديد الذكر ٢ كمكتمل' }));
+    expect(onToggleDone).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('offers the not-done label once the card is done', async () => {
+    await renderUi(<AzkarItemCard done number={2} onPress={jest.fn()} onToggleDone={jest.fn()} preview={PREVIEW} requiredCount={null} />);
+
+    expect(screen.getByRole('button', { name: 'إلغاء إتمام الذكر ٢' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('azkar-item-card-done')).toBeNull();
+  });
+
+  it('exposes the toggle as an accessibility action on the card', async () => {
+    const onToggleDone = jest.fn();
+    await renderUi(<AzkarItemCard number={2} onPress={jest.fn()} onToggleDone={onToggleDone} preview={PREVIEW} requiredCount={null} />);
+
+    const card = screen.getByRole('button', { name: `٢, ${PREVIEW}` });
+    expect(card.props.accessibilityActions).toEqual([{ name: 'toggleDone', label: 'تحديد الذكر ٢ كمكتمل' }]);
+    card.props.onAccessibilityAction({ nativeEvent: { actionName: 'toggleDone' } });
+    expect(onToggleDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the plain done icon, and no toggle, without the prop', async () => {
+    await renderUi(<AzkarItemCard done number={2} onPress={jest.fn()} preview={PREVIEW} requiredCount={null} />);
+
+    expect(screen.getByTestId('azkar-item-card-done', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByTestId('azkar-item-card-toggle')).toBeNull();
+  });
+
+  it('labels the toggle in English', async () => {
+    await renderUi(<AzkarItemCard number={2} onPress={jest.fn()} onToggleDone={jest.fn()} preview={PREVIEW} requiredCount={null} />, {
+      locale: 'en',
+    });
+
+    expect(screen.getByRole('button', { name: 'Mark dhikr 2 as done' })).toBeOnTheScreen();
+  });
+});

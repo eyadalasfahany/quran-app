@@ -5,9 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useAzkarAvailable, useContinueAzkar } from '@/features/azkar/data';
 // Imported from its file, so screens that mock the data index keep it.
-import { timeOfDayAzkarCategory } from '@/features/azkar/data/time-of-day';
+import { useTimeOfDayAzkarCategory } from '@/features/azkar/data/use-time-of-day';
 import { azkarHref } from '@/features/azkar/routes';
-import { usePrayerLocation, useTodayTimes } from '@/features/salah/hooks';
 import type { IconName } from '@/shared/ui';
 
 import { MENU_ICON } from '../menu-icons';
@@ -42,10 +41,8 @@ export function useAzkarMenuPreview(): AzkarMenuState {
   const { t } = useTranslation();
   const locale = useLocale();
   const available = useAzkarAvailable();
-  const { coords } = usePrayerLocation();
-  const now = new Date();
-  const times = useTodayTimes(coords, now);
-  const continueAzkar = useContinueAzkar(locale, timeOfDayAzkarCategory(now, times));
+  const timeOfDay = useTimeOfDayAzkarCategory();
+  const continueAzkar = useContinueAzkar(locale, timeOfDay);
 
   return useMemo((): AzkarMenuState => {
     if (!available || continueAzkar === null) {

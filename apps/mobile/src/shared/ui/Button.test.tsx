@@ -98,6 +98,18 @@ describe('Button', () => {
     );
   });
 
+  it('draws the label in the given tone instead of the variant\'s', async () => {
+    const view = await renderUi(
+      <>
+        <Button label="افتراضي" onPress={() => undefined} />
+        <Button label="حبر" labelTone="ink" onPress={() => undefined} />
+      </>,
+    );
+
+    expect(flatStyle(view.getByText('افتراضي').props.style).color).toBe(colors.brand);
+    expect(flatStyle(view.getByText('حبر').props.style).color).toBe(colors.ink);
+  });
+
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('Button.tsx')).toEqual([]);
   });

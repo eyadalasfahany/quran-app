@@ -31,6 +31,7 @@ import {
   type AzkarItemDetail,
   type AzkarNote,
   type AzkarNoteKind,
+  type AzkarProgressPeriod,
   type AzkarRecording,
   type AzkarSegment,
   type AzkarVariation,
@@ -695,14 +696,24 @@ function loadRecordings(db: SqlExecutor, resourceId: number, entryId: number): A
     .map(asRecording);
 }
 
+// The catalogue marks every category `session`, which never resets. The day's sessions reset by their own period (ADR 0156).
+const SESSION_PERIODS: Partial<Record<string, AzkarProgressPeriod>> = {
+  evening: 'nightly',
+  before_sleep: 'nightly',
+  after_prayer: 'per_prayer',
+};
+
 function asCategory(row: CategoryRow): AzkarCategory {
+  const kind = asAzkarEnum(azkarCategoryKinds, row.kind, 'category kind');
+  const storedPeriod = asAzkarEnum(azkarProgressPeriods, row.progressPeriod, 'progress period');
   return {
     resourceId: row.resourceId,
     id: row.id,
-    kind: asAzkarEnum(azkarCategoryKinds, row.kind, 'category kind'),
+    kind,
     position: row.position,
     occasion: nullableEnum(azkarOccasions, row.occasion, 'occasion'),
-    progressPeriod: asAzkarEnum(azkarProgressPeriods, row.progressPeriod, 'progress period'),
+    progressPeriod:
+      kind === 'session' && storedPeriod === 'session' ? (SESSION_PERIODS[row.id] ?? 'daily') : storedPeriod,
   };
 }
 

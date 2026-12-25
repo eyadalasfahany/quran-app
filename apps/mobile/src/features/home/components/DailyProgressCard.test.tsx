@@ -86,3 +86,39 @@ describe('DailyProgressCard', () => {
     expect(rawColorLiteralsInFeature('src/features/home/components/DailyProgressCard.tsx')).toEqual([]);
   });
 });
+
+describe('DailyProgressCard marking goals by hand', () => {
+  it('marks a goal when its open row is pressed', async () => {
+    const onMarkGoal = jest.fn();
+    const view = await renderUi(
+      <DailyProgressCard lines={lines} onMarkGoal={onMarkGoal} onOpenGoals={() => undefined} percent={48} testID="card" />,
+    );
+
+    fireEvent.press(view.getByRole('checkbox', { name: 'وردك اليومي، ٠ من ٣٤ صفحة' }));
+    expect(onMarkGoal).toHaveBeenCalledWith('wird');
+  });
+
+  it('shows the mark-all button while a goal is open, and calls it', async () => {
+    const onMarkAll = jest.fn();
+    const view = await renderUi(
+      <DailyProgressCard lines={lines} onMarkAll={onMarkAll} onOpenGoals={() => undefined} percent={48} testID="card" />,
+    );
+
+    fireEvent.press(view.getByTestId('card-mark-all'));
+    expect(onMarkAll).toHaveBeenCalledTimes(1);
+    expect(view.getByText('أتممتُ أهداف اليوم كلها')).toBeOnTheScreen();
+  });
+
+  it('hides the mark-all button when every goal is done, and with no goals', async () => {
+    const allDone = lines.map((line) => ({ ...line, done: true }));
+    const done = await renderUi(
+      <DailyProgressCard lines={allDone} onMarkAll={() => undefined} onOpenGoals={() => undefined} percent={100} testID="card" />,
+    );
+    expect(done.queryByTestId('card-mark-all')).toBeNull();
+
+    const none = await renderUi(
+      <DailyProgressCard lines={[]} onMarkAll={() => undefined} onOpenGoals={() => undefined} percent={0} testID="card" />,
+    );
+    expect(none.queryByTestId('card-mark-all')).toBeNull();
+  });
+});

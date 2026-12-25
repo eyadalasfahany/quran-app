@@ -180,6 +180,7 @@ describe('clearLocalUserData', () => {
     storage.set(storageKeys.azkar.recentScopes, JSON.stringify([{ openedAt: 1, scopeKey: 'category:morning' }]));
     storage.set(storageKeys.sibha.state, JSON.stringify({ count: 3, label: '', target: 33 }));
     storage.set(storageKeys.sibha.today, JSON.stringify({ date: '2026-11-01', total: 3 }));
+    storage.set(storageKeys.sibha.goalDone, '2026-11-01');
     storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: 100, sessions: [], wird: true }));
 
     clearLocalUserData(executor);
@@ -202,6 +203,7 @@ describe('clearLocalUserData', () => {
     expect(storage.contains(storageKeys.azkar.recentScopes)).toBe(false);
     expect(storage.contains(storageKeys.sibha.state)).toBe(false);
     expect(storage.contains(storageKeys.sibha.today)).toBe(false);
+    expect(storage.contains(storageKeys.sibha.goalDone)).toBe(false);
     expect(storage.contains(storageKeys.dailyGoals)).toBe(false);
 
     database.close();

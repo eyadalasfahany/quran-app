@@ -66,6 +66,9 @@ jest.mock('../data/content-repository', () => ({
   listRecordingsForItems: jest.fn(() => []),
 }));
 
+const mockPeriod = jest.fn(() => 'session');
+jest.mock('../data/azkar-period', () => ({ azkarPeriodKey: () => mockPeriod() }));
+
 jest.mock('../data/progress-repository', () => ({
   recordTap: jest.fn(() => ({ accepted: true, completedNow: false })),
   markSessionComplete: jest.fn(),
@@ -156,6 +159,7 @@ describe('AzkarReaderScreen', () => {
     jest.clearAllMocks();
     mockWindowClass.mockReturnValue('compact');
     mockRows.mockReturnValue([]);
+    mockPeriod.mockReturnValue('session');
     mockReduceMotion.mockReturnValue(false);
     mockIsFavorite.mockReturnValue(false);
     mockEntry.mockReturnValue(entryWith([makeItem({ id: 1, requiredCount: 3 })]));
@@ -310,6 +314,20 @@ describe('AzkarReaderScreen', () => {
 
     await press(screen.getByRole('button', { name: 'السابق' }));
     expect(screen.getByRole('button', { name: 'عداد الذكر ١' })).toBeTruthy();
+  });
+
+  it('starts again at the first unit when the period rolls over while it is open', async () => {
+    mockPeriod.mockReturnValue('2026-11-01');
+    mockEntry.mockReturnValue(entryWith([makeItem({ id: 1, requiredCount: 3 }), makeItem({ id: 2, requiredCount: 3, position: 2 })]));
+    await renderReader();
+    await press(screen.getByRole('button', { name: 'التالي' }));
+    expect(screen.getByRole('button', { name: 'عداد الذكر ٢' })).toBeTruthy();
+
+    mockPeriod.mockReturnValue('2026-11-02');
+    await act(async () => mockProgressListeners.forEach((rerender) => rerender()));
+
+    await press(screen.getByRole('button', { name: 'عداد الذكر ١' }));
+    expect(progress.recordTap).toHaveBeenCalledWith(SCOPE, '2026-11-02', 'fixture:item-1', 3);
   });
 
   it('resumes at the first incomplete unit', async () => {
@@ -818,6 +836,7 @@ describe('the reader audio controls', () => {
     useAzkarPlayerStore.setState(initialAzkarPlayerState);
     mockWindowClass.mockReturnValue('compact');
     mockRows.mockReturnValue([]);
+    mockPeriod.mockReturnValue('session');
     mockReduceMotion.mockReturnValue(false);
     mockIsFavorite.mockReturnValue(false);
     mockEntry.mockReturnValue(entryWith([makeItem({ id: 1, requiredCount: 3 })]));

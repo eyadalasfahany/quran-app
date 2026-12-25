@@ -4,6 +4,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useAzkarAvailable, useSessionCategoryProgress } from '@/features/azkar/data';
 import { useActivePlans } from '@/features/khatma/data';
+import { toLocalDateString } from '@/features/khatma/data/plan';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { parseDailyGoals } from '../data/goals';
@@ -190,5 +191,47 @@ describe('DailyGoalsScreen', () => {
     expect(view.getByRole('button', { name: 'Open misbaha' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'Prayer notifications' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'Reminder أذكار الصباح' })).toBeOnTheScreen();
+  });
+
+  describe('the misbaha done-today toggle', () => {
+    const today = () => toLocalDateString(new Date());
+    const setTaps = (total: number) => storage.set(storageKeys.sibha.today, JSON.stringify({ date: today(), total }));
+
+    it('is hidden while the misbaha goal is off', async () => {
+      const view = await renderUi(<DailyGoalsScreen />);
+
+      expect(view.queryByTestId('goal-misbaha-done')).toBeNull();
+    });
+
+    it('marks the goal done for today and unmarks it, without adding a tap', async () => {
+      setTaps(40);
+      const view = await renderUi(<DailyGoalsScreen />);
+      await fireEvent(view.getByTestId('goal-misbaha'), 'valueChange', true);
+
+      expect(view.getByTestId('goal-misbaha-done')).toBeOnTheScreen();
+      await fireEvent(view.getByTestId('goal-misbaha-done'), 'valueChange', true);
+      expect(storage.getString(storageKeys.sibha.goalDone)).toBe(today());
+      expect(storage.getString(storageKeys.sibha.today)).toBe(JSON.stringify({ date: today(), total: 40 }));
+
+      await fireEvent(view.getByTestId('goal-misbaha-done'), 'valueChange', false);
+      expect(storage.getString(storageKeys.sibha.goalDone)).toBeUndefined();
+      expect(storage.getString(storageKeys.sibha.today)).toBe(JSON.stringify({ date: today(), total: 40 }));
+    });
+
+    it('is hidden once the taps reach the target, because nothing is left to mark', async () => {
+      setTaps(100);
+      const view = await renderUi(<DailyGoalsScreen />);
+      await fireEvent(view.getByTestId('goal-misbaha'), 'valueChange', true);
+
+      expect(view.queryByTestId('goal-misbaha-done')).toBeNull();
+    });
+
+    it('is labelled in English', async () => {
+      setTaps(40);
+      const view = await renderUi(<DailyGoalsScreen />, { locale: 'en' });
+      await fireEvent(view.getByTestId('goal-misbaha'), 'valueChange', true);
+
+      expect(view.getByText('Done today')).toBeOnTheScreen();
+    });
   });
 });

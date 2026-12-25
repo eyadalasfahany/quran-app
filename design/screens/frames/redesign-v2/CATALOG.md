@@ -6,10 +6,10 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
-| `AzkarHomeV2` | compact | ar-light | source | Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026) |
-| `AzkarHomeV2Dark` | compact | dark | source | Azkar home v2 · dark (موافَق 24 ديسمبر 2026) |
-| `AzkarHomeV2Start` | compact | ar-light | source | Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026) |
-| `AzkarHomeV2Done` | compact | ar-light | source | Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026) |
+| `AzkarHomeV2` | compact | ar-light | source | Azkar home v2 · a session in progress with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026) |
+| `AzkarHomeV2Dark` | compact | dark | source | Azkar home v2 · dark with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026) |
+| `AzkarHomeV2Start` | compact | ar-light | source | Azkar home v2 · nothing in progress: the session of this time of day with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026) |
+| `AzkarHomeV2Done` | compact | ar-light | source | Azkar home v2 · this session is done with the «الآن» mark, ADR 0156 (موافَق 25 ديسمبر 2026) |
 | `DuasHomeV2` | compact | ar-light | source | Duas home v2 · three groups (موافَق 24 ديسمبر 2026) |
 | `DuasHomeV2Dark` | compact | dark | source | Duas home v2 · dark (موافَق 24 ديسمبر 2026) |
 | `HadithHomeV2` | compact | ar-light | source | Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026) |
@@ -22,7 +22,7 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `HadithListV2` | compact | ar-light | source | Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026) |
 | `HadithReaderV2` | compact | ar-light | source | Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026) |
 | `HadithReaderV2Dark` | compact | dark | source | Hadith reader v2 · dark (موافَق 24 ديسمبر 2026) |
-| `AzkarCategoryV2` | compact | ar-light | source | Azkar session v2 · its list (موافَق 24 ديسمبر 2026) |
+| `AzkarCategoryV2` | compact | ar-light | source | Azkar session v2 · its list, with a check on each dhikr and «mark all», ADR 0156 (موافَق 25 ديسمبر 2026) |
 | `AzkarReaderV2` | compact | ar-light | source | Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026) |
 | `AzkarReaderV2Dark` | compact | dark | source | Azkar reader v2 · dark (موافَق 24 ديسمبر 2026) |
 | `AzkarReaderV2Done` | compact | ar-light | source | Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026) |
@@ -59,7 +59,7 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `ZakatFitrV2` | watch | ar-light | source | زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2Shafii` | watch | ar-light | source | زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (بطاقة «العب مع الآخرين») |
-| `HomeV3` | watch | ar-light | source | الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم |
+| `HomeV3` | watch | ar-light | source | الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم، وإتمام الأهداف يدويًا، ADR 0156 (موافَق 25 ديسمبر 2026) |
 | `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين») |
 | `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين») |
 | `HomeV2Dark` | watch | dark | source | الرئيسية v2 · داكن (بطاقة «العب مع الآخرين») |

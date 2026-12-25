@@ -10,6 +10,7 @@ function input(overrides: Partial<DailyProgressInput> = {}): DailyProgressInput 
   return {
     goals: allOn,
     misbahaToday: 0,
+    misbahaDone: false,
     sessions: [
       { completed: 0, done: false, id: 'morning', total: 24 },
       { completed: 0, done: false, id: 'evening', total: 24 },
@@ -98,5 +99,23 @@ describe('buildDailyProgress', () => {
 
     expect(progress.rows[0]).toMatchObject({ completed: 0, done: false, fraction: 0 });
     expect(progress.percent).toBe(0);
+  });
+});
+
+describe('a misbaha goal marked done by hand', () => {
+  const misbahaOnly: DailyGoals = { misbahaTarget: 100, sessions: [], wird: false };
+
+  it('is done with a full fraction, and keeps the real tap count', () => {
+    const progress = buildDailyProgress(input({ goals: misbahaOnly, misbahaDone: true, misbahaToday: 40, sessions: [], wird: null }));
+
+    expect(progress.rows).toEqual([{ completed: 40, done: true, fraction: 1, key: 'misbaha', kind: 'misbaha', total: 100 }]);
+    expect(progress.percent).toBe(100);
+  });
+
+  it('is not done, and the ring keeps the taps, when it is not marked', () => {
+    const progress = buildDailyProgress(input({ goals: misbahaOnly, misbahaDone: false, misbahaToday: 40, sessions: [], wird: null }));
+
+    expect(progress.rows[0]).toMatchObject({ completed: 40, done: false, fraction: 0.4 });
+    expect(progress.percent).toBe(40);
   });
 });

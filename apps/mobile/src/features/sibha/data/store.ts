@@ -4,6 +4,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import { reportMuhasabaTap } from '@/features/muhasaba/data/recording';
 import { reportActivity, reportOncePerDay } from '@/features/rewards/recording/buffer';
 import { METRICS } from '@/features/rewards/data/metrics';
+import { useClockValue } from '@/core/time/useClockValue';
 import { toLocalDateString } from '@/features/khatma/data/plan';
 
 import { countTap, parseSibhaState, todayTotalFor, type SibhaState, type SibhaToday } from './model';
@@ -65,13 +66,48 @@ function snapshot(): string | undefined {
   return storage.getString(storageKeys.sibha.today);
 }
 
+/** Whether the daily misbaha goal was marked done by hand today. Marking it never adds a tap. */
+export function readMisbahaGoalDone(now: Date): boolean {
+  return storage.getString(storageKeys.sibha.goalDone) === toLocalDateString(now);
+}
+
+/** Marks the daily misbaha goal done (or not done) for the local date of `now`. Taps are not touched. */
+export function setMisbahaGoalDone(done: boolean, now: Date): void {
+  if (done) {
+    storage.set(storageKeys.sibha.goalDone, toLocalDateString(now));
+  } else {
+    storage.remove(storageKeys.sibha.goalDone);
+  }
+}
+
+function subscribeGoalDone(onChange: () => void): () => void {
+  const listener = storage.addOnValueChangedListener((key) => {
+    if (key === storageKeys.sibha.goalDone) {
+      onChange();
+    }
+  });
+  return () => listener.remove();
+}
+
+function goalDoneSnapshot(): string | undefined {
+  return storage.getString(storageKeys.sibha.goalDone);
+}
+
+/** The misbaha goal's manual mark for today, live. It goes back to not done at midnight by itself. */
+export function useMisbahaGoalDone(): boolean {
+  const raw = useSyncExternalStore(subscribeGoalDone, goalDoneSnapshot, goalDoneSnapshot);
+  const today = useClockValue(toLocalDateString);
+  return raw === today;
+}
+
 /**
- * Today's misbaha total, live: it re-reads on every saved tap. The date is read on each render, so a new day shows zero
- * on the next render. Home's daily progress uses it.
+ * Today's misbaha total, live: it re-reads on every saved tap, and the day is checked each minute, so a new day shows zero
+ * without a tap. Home's daily progress uses it.
  */
 export function useSibhaTodayTotal(): number {
   const raw = useSyncExternalStore(subscribe, snapshot, snapshot);
-  return todayTotalFor(raw, toLocalDateString(new Date()));
+  const today = useClockValue(toLocalDateString);
+  return todayTotalFor(raw, today);
 }
 
 function subscribeState(onChange: () => void): () => void {

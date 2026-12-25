@@ -71,6 +71,8 @@ export const storageKeys = {
     state: 'sibha.state',
     // JSON: the local date and the taps counted on it.
     today: 'sibha.today',
+    // The local date the daily misbaha goal was marked done by hand.
+    goalDone: 'sibha.goalDone',
   },
 
   // SVG mushaf packs (ADR 0090). One JSON record per riwayah: the installed version, its checksum and its word-box flag.

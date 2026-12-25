@@ -1,8 +1,6 @@
 import { reportActivity, deferActivity } from '@/features/rewards/recording/buffer';
 import { markActivity } from '@/features/rewards/data/activity-repository';
-import { storage, storageKeys } from '@/core/storage/mmkv';
-import { getStoredLocationSource } from '@/features/salah/data/location';
-import { savedPrayerCoordinates } from '@/features/salah/data/prayer-coordinates';
+import { storedPrayerPlace } from '@/features/salah/data/prayer-coordinates';
 import { prevPrayer, timesFor } from '@/features/salah/data/prayer-times';
 
 import { dateOfKey, muhasabaDayKey } from './day-key';
@@ -10,17 +8,6 @@ import { everydayUnitMetric, isSalawatLabel, muhasabaMetric, POST_PRAYER_ITEM } 
 
 /** The saved place, read without waiting: a recorder never holds a tap. Injected for tests. */
 type Coords = { lat: number; lng: number } | null;
-
-function storedPlace(): Coords {
-  if (getStoredLocationSource() === 'manual') {
-    const lat = storage.getNumber(storageKeys.salah.manualLat);
-    const lng = storage.getNumber(storageKeys.salah.manualLng);
-    if (lat !== undefined && lng !== undefined) {
-      return { lat, lng };
-    }
-  }
-  return savedPrayerCoordinates();
-}
 
 /** Marks a deed on the muhasaba day of the moment it was done: Azkar of the night after midnight stay with their night. */
 function markDeed(itemKeyAt: (now: Date, coords: Coords) => string | null, readCoords: () => Coords): void {
@@ -38,7 +25,7 @@ function markDeed(itemKeyAt: (now: Date, coords: Coords) => string | null, readC
 }
 
 /** An Azkar session was finished. The after-prayer Azkar go to the last prayer; without a place, no prayer is guessed. */
-export function reportMuhasabaSession(categoryId: string, readCoords: () => Coords = storedPlace): void {
+export function reportMuhasabaSession(categoryId: string, readCoords: () => Coords = storedPrayerPlace): void {
   if (categoryId === 'before_sleep') {
     markDeed(() => 'sleeping-dhikr', readCoords);
   } else if (categoryId === 'after_prayer') {

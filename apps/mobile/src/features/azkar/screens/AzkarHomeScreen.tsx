@@ -28,12 +28,14 @@ import { AzkarHomeSkeleton } from '../components/AzkarHomeSkeleton';
 import { AzkarSectionTitle } from '../components/AzkarSectionTitle';
 import { AzkarSessionRow } from '../components/AzkarSessionRow';
 import { categoryUnitProgress } from '../data/arch-state';
+import { useAzkarNow } from '../data/azkar-clock';
 import {
   useAzkarAvailable,
   useAzkarCategories,
   useAzkarProgressSummaries,
 } from '../data/hooks';
 import { useAzkarArchState } from '../data/use-azkar-arch-state';
+import { useTimeOfDayAzkarCategory } from '../data/use-time-of-day';
 import type { AzkarCategoryListItem } from '../data/model';
 import { azkarHref, goBackOr } from '../routes';
 
@@ -60,7 +62,8 @@ export function AzkarHomeScreen() {
   const summaries = useAzkarProgressSummaries();
   const archState = useAzkarArchState(locale);
   const [viewMode, setViewMode] = useViewMode(storageKeys.azkarViewMode);
-  const now = new Date();
+  const now = useAzkarNow();
+  const current = useTimeOfDayAzkarCategory();
 
   const sessions = categories.filter((category) => category.kind === 'session');
   const browse = categories.filter((category) => category.kind === 'browse');
@@ -103,6 +106,7 @@ export function AzkarHomeScreen() {
           return (
             <AzkarSessionRow
               completed={total > 0 && completed >= total}
+              current={category.id === current}
               fraction={total === 0 ? 0 : completed / total}
               key={category.id}
               number={index + 1}

@@ -4,6 +4,7 @@ import type { Locale } from '@/core/i18n/locale';
 import { getCategory, getEntry, listCategoryUnits } from './content-repository';
 import type { AzkarOccasion } from './model';
 import { buildReaderUnits } from './reader-units';
+import { azkarPeriodKey } from './azkar-period';
 import { periodKey, scopeKeyForCategory, scopeKeyForEntry } from './progress';
 
 const CATEGORY_PREFIX = 'category:';
@@ -39,7 +40,7 @@ export function resolveAzkarScope(db: SqlExecutor, locale: Locale, now: Date): (
         }
         return {
           scopeKey: scopeKeyForCategory(categoryId),
-          periodKey: periodKey(category.progressPeriod, now),
+          periodKey: azkarPeriodKey(category.progressPeriod, now),
           total,
           categoryId,
           entryKey: null,

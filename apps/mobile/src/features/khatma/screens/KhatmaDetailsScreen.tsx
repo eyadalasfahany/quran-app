@@ -9,9 +9,10 @@ import { formatDate, formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn, HIDDEN_SCROLL_INDICATORS } from '@/core/layout';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
+import { useClockValue } from '@/core/time/useClockValue';
 import { syncDailyReminder } from '@/features/notifications/reminder-service';
 import { idToVerseKey } from '@/features/reader/data/verses';
-import { BackButton, Button, ConfirmDialog, IconButton, Screen, UiText } from '@/shared/ui';
+import { BackButton, Button, ConfirmDialog, IconButton, Screen, UiText, V2PillButton } from '@/shared/ui';
 
 import { DailyWirdCard } from '../components/DailyWirdCard';
 import { KhatmaProgressGrid } from '../components/KhatmaProgressGrid';
@@ -20,12 +21,16 @@ import { LiveKhatmaReminders } from '../components/LiveKhatmaReminders';
 import { endPlan, toLocalDateString, usePlan } from '../data';
 import { useKhatmaViews } from '../hooks/useKhatmaViews';
 import { khatmaName } from '../khatma-name';
-import { rangeLabel, versePlace } from '../khatma-range';
+import { rangeLabel } from '../khatma-range';
+import { markWird, resolveTodayWird, type TodayWird, wirdMarkMessage, wirdPlaces } from '../mark-today';
 import { resyncKhatmaReminders } from '../reminders/resync';
-import { resolveWirdRange } from '../wird-range';
 
 const EDIT_ICON = { ios: 'pencil', android: 'edit' } as const;
 const END_PLAN_ICON = { ios: 'stop.circle', android: 'stop_circle' } as const;
+const MARK_WIRD_ICON = { ios: 'checkmark.circle', android: 'check_circle' } as const;
+
+/** The wird the mark dialog named, captured when it opens, so the logged range is the one on screen. */
+type WirdMark = { wird: TodayWird; from: string; to: string };
 
 export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }: { planId: string; testID?: string }) {
   const { t } = useTranslation();
@@ -38,8 +43,10 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
   const endedPlan = planQuery.data[0] ?? null;
   const view = views.find((candidate) => candidate.plan.id === planId) ?? null;
   const plan = view?.plan ?? endedPlan;
-  const today = toLocalDateString(new Date());
+  const today = useClockValue(toLocalDateString);
   const [endOpen, setEndOpen] = useState(false);
+  const [markOpen, setMarkOpen] = useState(false);
+  const [wirdMark, setWirdMark] = useState<WirdMark | null>(null);
   const leaving = useRef(false);
 
   const executor = useMemo(() => {
@@ -56,28 +63,15 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
   const started = view !== null && !view.upcoming;
 
   const wirdRange = useMemo(() => {
-    if (executor === null || view === null || !started || view.progress.todayTarget === 0) {
+    if (executor === null || view === null || !started) {
       return null;
     }
-    try {
-      const range = resolveWirdRange(executor, {
-        startVerseId: view.plan.startVerseId,
-        startPage: view.bounds.startPage,
-        endVerseId: view.plan.endVerseId,
-        endPage: view.bounds.endPage,
-        logs: view.logs,
-        today,
-        todayTarget: view.progress.todayTarget,
-      });
-      if (range === null) {
-        return null;
-      }
-      const from = versePlace(executor, range.from.id, t, locale);
-      const to = versePlace(executor, range.to.id, t, locale);
-      return from === '' || to === '' ? null : { ayahCount: range.ayahCount, from, to };
-    } catch {
+    const wird = resolveTodayWird(executor, view, today);
+    if (wird === null) {
       return null;
     }
+    const places = wirdPlaces(executor, wird, t, locale);
+    return places.from === '' || places.to === '' ? null : { ayahCount: wird.ayahCount, ...places, wird };
   }, [executor, locale, started, t, today, view]);
 
   // The reader opens at the furthest ayah logged so far, or at the khatma's first ayah before any reading.
@@ -119,6 +113,20 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
     void syncDailyReminder();
     void resyncKhatmaReminders();
     leaving.current = true;
+  };
+  const onOpenMarkWird = () => {
+    if (wirdRange === null) {
+      return;
+    }
+    setWirdMark({ from: wirdRange.from, to: wirdRange.to, wird: wirdRange.wird });
+    setMarkOpen(true);
+  };
+  // Records the wird the dialog named; a khatma's last wird completes the khatma.
+  const onMarkWird = () => {
+    setMarkOpen(false);
+    if (wirdMark !== null && view !== null) {
+      markWird(view, wirdMark.wird);
+    }
   };
   // Leaves once the dialog has gone: on iOS, leaving under a dialog that is still closing can leave an invisible layer over
   // the app that takes every touch.
@@ -177,6 +185,17 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
 
           {started && view !== null ? (
             <DailyWirdCard pagesPerDay={view.progress.todayTarget} range={wirdRange} />
+          ) : null}
+
+          {started && view !== null && !view.doneToday && wirdRange !== null ? (
+            <V2PillButton
+              chevron={false}
+              fullWidth
+              label={t('khatma.details.markWird')}
+              onPress={onOpenMarkWird}
+              testID="khatma-details-mark-wird"
+              tone="plain"
+            />
           ) : null}
 
           {started && view !== null ? (
@@ -247,6 +266,17 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
         testID="khatma-details-end-dialog"
         title={t('khatma.endPlan.title')}
         visible={endOpen}
+      />
+      <ConfirmDialog
+        cancelLabel={t('khatma.endPlan.cancel')}
+        confirmLabel={t('khatma.details.markWirdConfirm')}
+        icon={MARK_WIRD_ICON}
+        message={wirdMark === null ? '' : wirdMarkMessage(t, { ...wirdMark, completesPlan: wirdMark.wird.completesPlan })}
+        onCancel={() => setMarkOpen(false)}
+        onConfirm={onMarkWird}
+        testID="khatma-details-mark-wird-dialog"
+        title={t('khatma.details.markWirdTitle')}
+        visible={markOpen}
       />
     </Screen>
   );

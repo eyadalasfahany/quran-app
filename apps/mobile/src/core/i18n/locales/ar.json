@@ -1085,7 +1085,12 @@
       "wird": "وردك اليومي",
       "pages": "{{current}} من {{total}} صفحة",
       "misbaha": "المسبحة",
-      "complete": "مكتمل"
+      "complete": "مكتمل",
+      "markAll": "أتممتُ أهداف اليوم كلها",
+      "markHint": "اضغط لتحديده كمكتمل",
+      "markAllTitle": "إتمام أهداف اليوم؟",
+      "markAllMessage": "ستُحدَّد كل الأهداف المتبقية كمكتملة لليوم.",
+      "markAllWird": "وستنتقل ختمتك إلى نهاية ورد اليوم، ولا يمكن التراجع عن ذلك."
     },
     "selectedAzkar": {
       "heading": "أذكار مختارة",
@@ -1361,6 +1366,11 @@
     },
     "details": {
       "edit": "تعديل الختمة",
+      "markWird": "قرأتُ ورد اليوم",
+      "markWirdTitle": "تسجيل ورد اليوم؟",
+      "markWirdMessage": "سيُسجَّل أنك قرأت من {{from}} إلى {{to}}، ولا يمكن التراجع عن ذلك.",
+      "markWirdLastMessage": "هذا آخر ورد في الختمة، وتسجيله يُتمّها. لا يمكن التراجع عن ذلك.",
+      "markWirdConfirm": "تسجيل",
       "readToday": "قرأت اليوم {{pages}}",
       "pagesTotal": "{{read}} من {{total}}"
     },
@@ -1759,6 +1769,13 @@
     },
     "browse": {
       "startEyebrow": "حان وقتها",
+      "now": "الآن",
+      "markDone": "تحديد الذكر {{number}} كمكتمل",
+      "markUndone": "إلغاء إتمام الذكر {{number}}",
+      "markAll": "تحديد الكل كمكتمل",
+      "unmarkAll": "إلغاء إتمام الكل",
+      "unmarkAllTitle": "إلغاء إتمام الكل؟",
+      "unmarkAllBody": "سيبدأ تقدّم هذه الأذكار من جديد.",
       "sessionDone": "اكتملت",
       "doneEyebrow": "أتممت",
       "title": "الأذكار",
@@ -2204,6 +2221,7 @@
     "wird": "وردك اليومي (الختمة)",
     "misbaha": "هدف المسبحة اليومي",
     "misbahaCount": "عدد التسبيحات",
+    "misbahaDone": "أتممته اليوم",
     "decrease": "تقليل",
     "increase": "زيادة",
     "startKhatma": "ابدأ ختمة",

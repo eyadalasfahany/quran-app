@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/core/i18n';
 import { useAzkarAvailable, useSessionCategoryProgress } from '@/features/azkar/data';
 import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
-import { useSibhaTodayTotal } from '@/features/sibha/data/store';
+import { useMisbahaGoalDone, useSibhaTodayTotal } from '@/features/sibha/data/store';
 
 import { buildDailyProgress } from '../data/daily-progress';
 import { dailyProgressLines, type DailyProgressLine } from '../data/daily-progress-lines';
@@ -24,9 +24,11 @@ export function useDailyProgress(): { percent: number; lines: DailyProgressLine[
   const sessions = useSessionCategoryProgress(locale);
   const wird = useHomeWird();
   const misbahaToday = useSibhaTodayTotal();
+  const misbahaDone = useMisbahaGoalDone();
 
   const progress = buildDailyProgress({
     goals,
+    misbahaDone,
     misbahaToday,
     sessions: azkarAvailable ? sessions : [],
     wird: wird === null ? null : { pagesToday: wird.pagesToday, todayTarget: wird.todayTarget },

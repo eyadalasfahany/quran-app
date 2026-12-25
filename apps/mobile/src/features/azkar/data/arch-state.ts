@@ -1,4 +1,5 @@
-import { completedUnitsIn, periodKey, scopeKeyForCategory, type ScopeSummary } from './progress';
+import { azkarPeriodKey } from './azkar-period';
+import { completedUnitsIn, scopeKeyForCategory, type ScopeSummary } from './progress';
 import type { AzkarCategoryListItem } from './model';
 
 /** What the index arch shows (ADR 0149 §2): the session in progress, this time of day's session to start, or its check. */
@@ -32,7 +33,7 @@ export function categoryUnitProgress(
   summaries: readonly ScopeSummary[],
   now: Date,
 ): { completed: number; total: number } {
-  const completed = completedUnitsIn(summaries, scopeKeyForCategory(category.id), periodKey(category.progressPeriod, now));
+  const completed = completedUnitsIn(summaries, scopeKeyForCategory(category.id), azkarPeriodKey(category.progressPeriod, now));
   return { completed: Math.min(completed, category.unitCount), total: category.unitCount };
 }
 

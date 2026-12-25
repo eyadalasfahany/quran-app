@@ -24,6 +24,16 @@ import { renderUi } from '../../../../jest/render-ui';
 
 import { HomeScreen } from './HomeScreen';
 
+import { markWird, resolveTodayWird } from '@/features/khatma/mark-today';
+
+// The wird record and its lookup read the content database; these tests set what they return.
+jest.mock('@/features/khatma/mark-today', () => ({
+  ...jest.requireActual<typeof import('@/features/khatma/mark-today')>('@/features/khatma/mark-today'),
+  markWird: jest.fn(),
+  resolveTodayWird: jest.fn(() => null),
+  wirdPlaces: jest.fn(() => ({ from: 'آية 1', to: 'آية 7' })),
+}));
+
 const mockInsets = { bottom: 0, left: 0, right: 0, top: 0 };
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
@@ -779,5 +789,93 @@ describe('HomeScreen bottom clearance', () => {
       const view = await renderUi(<HomeScreen />, { locale: 'en' });
       expect(view.getByRole('button', { name: /^Hadith/ })).toBeOnTheScreen();
     });
+  });
+});
+
+describe('HomeScreen marking goals by hand', () => {
+  const wird = { ayahCount: 2, completesPlan: false, from: { id: 1 }, to: { id: 7, page: 1 } } as unknown as ReturnType<typeof resolveTodayWird>;
+
+  function openKhatmaWithWird() {
+    mockPlan.plans = [{ durationDays: 30, id: 7, startDate: '2026-10-25', startVerseId: 1 }];
+    jest.mocked(openContentDb).mockReturnValue({ executor: {} } as ReturnType<typeof openContentDb>);
+    jest.mocked(resolvePlanBounds).mockReturnValue({ pagesTotal: 604 } as unknown as ReturnType<typeof resolvePlanBounds>);
+    jest.mocked(resolveTodayWird).mockReturnValue(wird);
+  }
+
+  beforeEach(() => {
+    setWindowWidth(390);
+    resetHomeMocks();
+    jest.mocked(markWird).mockClear();
+    storage.remove(storageKeys.sibha.goalDone);
+    jest.mocked(resolveTodayWird).mockReturnValue(null);
+  });
+
+  it('marks the misbaha goal at once when its row is pressed', async () => {
+    storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: 100, sessions: [], wird: false }));
+    storage.set(storageKeys.sibha.today, JSON.stringify({ date: toLocalDateString(new Date()), total: 50 }));
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByRole('checkbox', { name: 'المسبحة، ٥٠ من ١٠٠' }));
+
+    expect(storage.getString(storageKeys.sibha.goalDone)).toBe(toLocalDateString(new Date()));
+    expect(view.queryByRole('checkbox', { name: 'المسبحة، ٥٠ من ١٠٠' })).toBeNull();
+  });
+
+  it('asks once before marking every open goal, and cancel writes nothing', async () => {
+    openKhatmaWithWird();
+    storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: 100, sessions: [], wird: true }));
+    storage.set(storageKeys.sibha.today, JSON.stringify({ date: toLocalDateString(new Date()), total: 50 }));
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByTestId('home-daily-progress-mark-all'));
+    const dialog = view.getByTestId('home-mark-goals-dialog');
+    expect(within(dialog).getByText('إتمام أهداف اليوم؟')).toBeOnTheScreen();
+    expect(within(dialog).getByText(/وستنتقل ختمتك إلى نهاية ورد اليوم/)).toBeOnTheScreen();
+
+    await fireEvent.press(within(dialog).getByRole('button', { name: 'إلغاء' }));
+    expect(markWird).not.toHaveBeenCalled();
+    expect(storage.getString(storageKeys.sibha.goalDone)).toBeUndefined();
+  });
+
+  it('marks every open goal once confirmed, the wird included', async () => {
+    openKhatmaWithWird();
+    storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: 100, sessions: [], wird: true }));
+    storage.set(storageKeys.sibha.today, JSON.stringify({ date: toLocalDateString(new Date()), total: 50 }));
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByTestId('home-daily-progress-mark-all'));
+    const dialog = view.getByTestId('home-mark-goals-dialog');
+    await fireEvent.press(within(dialog).getByRole('button', { name: 'أتممتُ أهداف اليوم كلها' }));
+
+    expect(markWird).toHaveBeenCalledWith(expect.anything(), wird);
+    expect(storage.getString(storageKeys.sibha.goalDone)).toBe(toLocalDateString(new Date()));
+  });
+
+  it('says that the last wird completes the khatma, and warns only once that it cannot be undone', async () => {
+    openKhatmaWithWird();
+    jest.mocked(resolveTodayWird).mockReturnValue({ ...wird, completesPlan: true } as typeof wird);
+    storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: 100, sessions: [], wird: true }));
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByTestId('home-daily-progress-mark-all'));
+    const dialog = view.getByTestId('home-mark-goals-dialog');
+
+    expect(within(dialog).getByText(/هذا آخر ورد في الختمة/)).toBeOnTheScreen();
+    expect(within(dialog).queryByText(/وستنتقل ختمتك/)).toBeNull();
+  });
+
+  it('asks about the wird alone when its row is pressed, and records it on confirm', async () => {
+    openKhatmaWithWird();
+    storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: null, sessions: [], wird: true }));
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByTestId('home-daily-progress-wird'));
+    const dialog = view.getByTestId('home-mark-goals-dialog');
+    expect(within(dialog).getByText('تسجيل ورد اليوم؟')).toBeOnTheScreen();
+    expect(within(dialog).getByText('سيُسجَّل أنك قرأت من آية 1 إلى آية 7، ولا يمكن التراجع عن ذلك.')).toBeOnTheScreen();
+    expect(markWird).not.toHaveBeenCalled();
+
+    await fireEvent.press(within(dialog).getByRole('button', { name: 'تسجيل' }));
+    expect(markWird).toHaveBeenCalledWith(expect.anything(), wird);
   });
 });

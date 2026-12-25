@@ -11,6 +11,7 @@ import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { ContentColumn, useIsShortWindow, useWindowClass } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
+import { useClockValue } from '@/core/time/useClockValue';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 import { useTheme } from '@/core/theme';
 import { ReadingCard, Screen, SceneBand } from '@/shared/ui';
@@ -43,7 +44,8 @@ import { useAzkarFontScale, useCategoryUnits, useEntry, useScopeProgress, useVar
 import { getCategory, getEntry, listRecordingsForItems } from '../data/content-repository';
 import { quranSegmentKey, resolveQuranVerses } from '../data/quran-segments';
 import { recordRecentScope } from '../data/recent-scopes';
-import { periodKey, scopeKeyForCategory, scopeKeyForEntry, SESSION_UNIT_KEY } from '../data/progress';
+import { azkarPeriodKey } from '../data/azkar-period';
+import { scopeKeyForCategory, scopeKeyForEntry, SESSION_UNIT_KEY } from '../data/progress';
 import { markSessionComplete, recordTap, resetScope, resetUnit } from '../data/progress-repository';
 import { reportAzkarCompletion, reportDhikrTap } from '@/features/rewards/recording/azkar';
 import { azkarShareText } from '../data/share-text';
@@ -173,7 +175,13 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
         : t('azkar.reader.entryTitle');
 
   const scopeKey = scope.kind === 'category' ? scopeKeyForCategory(categoryId) : scopeKeyForEntry(entryKey);
-  const period = periodKey(category?.progressPeriod ?? 'session', new Date());
+  const period = useClockValue((now) => azkarPeriodKey(category?.progressPeriod ?? 'session', now));
+  // A period that rolls over while the reader is open starts again at its first unit (render-time, as followedKey below).
+  const [shownPeriod, setShownPeriod] = useState(period);
+  if (period !== shownPeriod) {
+    setShownPeriod(period);
+    setView(null);
+  }
   const { data: rows } = useScopeProgress(scopeKey, period);
   const completed = useMemo(() => completedUnitKeys(rows), [rows]);
   const sessionMarked = rows.some((row) => row.itemKey === SESSION_UNIT_KEY && row.completedAt !== null);

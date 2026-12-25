@@ -20,7 +20,7 @@ import { resolveInitialAnchor } from '@/features/reader/anchor/reading-anchor';
 import { getVerseByKey } from '@/features/reader/data/verses';
 import { loadPrayerLocation } from '@/features/salah/data/location-cache';
 import { DEFAULT_SIBHA_STATE, type SibhaState } from '@/features/sibha/data/model';
-import { readSibhaState, readSibhaTodayTotal } from '@/features/sibha/data/store';
+import { readMisbahaGoalDone, readSibhaState, readSibhaTodayTotal } from '@/features/sibha/data/store';
 
 import { buildWidgetLabels } from './labels';
 import { buildWidgetSnapshot } from './build-snapshot';
@@ -100,12 +100,14 @@ export async function gatherWidgetSnapshot(now: Date = new Date()): Promise<Widg
   const azkarAvailable = executor !== null && safely(false, () => hasAzkarContent(executor));
   const sessions = azkarAvailable ? readSessions(executor, locale, now, t) : [];
   const misbahaToday = safely(0, () => readSibhaTodayTotal(now));
+  const misbahaDone = safely(false, () => readMisbahaGoalDone(now));
   const state = safely<SibhaState>(DEFAULT_SIBHA_STATE, () => readSibhaState());
   const previousSnapshot = safely<WidgetSnapshot | null>(null, () => readWidgetSnapshot());
   const widgetTapsTotal = previousSnapshot?.misbaha.widgetTapsTotal;
 
   const progress = buildDailyProgress({
     goals: readDailyGoals(),
+    misbahaDone,
     misbahaToday,
     sessions: sessions.map(({ id, completed, total, done }) => ({ completed, done, id, total })),
     wird: wird === null ? null : { pagesToday: wird.pagesToday, todayTarget: wird.todayTarget },

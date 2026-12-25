@@ -9,6 +9,7 @@ import { SheetHost } from '@/features/reader/components/SheetHost';
 import { useSheet } from '@/features/reader/components/sheet-context';
 import { DailyReminderRow } from '@/features/settings/components/DailyReminderRow';
 import { RemindersEntryRow } from '@/features/reminders/components/RemindersEntryRow';
+import { useMisbahaGoalDone, useSibhaTodayTotal, setMisbahaGoalDone } from '@/features/sibha/data/store';
 import { StepperRow, ToggleRow } from '@/shared/ui';
 
 import { DailyGoalsSheet } from '../components/DailyGoalsSheet';
@@ -53,6 +54,8 @@ function DailyGoalsCard() {
   const noPlan = useActivePlans().data.length === 0;
   const azkarAvailable = useAzkarAvailable();
   const sessions = useSessionCategoryProgress(locale);
+  const misbahaToday = useSibhaTodayTotal();
+  const misbahaDone = useMisbahaGoalDone();
   const close = () => sheet?.close();
 
   return (
@@ -102,6 +105,15 @@ function DailyGoalsCard() {
             onIncrease={() => commit(stepMisbahaGoal(goals, 1))}
             testID="misbaha-target-stepper"
             value={goals.misbahaTarget ?? MISBAHA_GOAL_DEFAULT}
+          />
+        ) : null}
+        {goals.misbahaTarget !== null && misbahaToday < goals.misbahaTarget ? (
+          // Marked by hand for the person who counted outside the app: it adds no tap, and it goes away once taps reach the target.
+          <ToggleRow
+            onValueChange={(on) => setMisbahaGoalDone(on, new Date())}
+            testID="goal-misbaha-done"
+            title={t('dailyGoals.misbahaDone')}
+            value={misbahaDone}
           />
         ) : null}
         <GoalLinkRow

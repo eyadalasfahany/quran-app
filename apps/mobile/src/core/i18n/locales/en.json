@@ -1036,7 +1036,12 @@
       "wird": "Daily wird",
       "pages": "{{current}} of {{total}} pages",
       "misbaha": "Misbaha",
-      "complete": "Complete"
+      "complete": "Complete",
+      "markAll": "I finished all of today's goals",
+      "markHint": "Marks it as done",
+      "markAllTitle": "Mark today's goals as done?",
+      "markAllMessage": "Every goal still open will be marked done for today.",
+      "markAllWird": "Your khatma will move to the end of today's wird. This can't be undone."
     },
     "selectedAzkar": {
       "heading": "Selected Azkar",
@@ -1312,6 +1317,11 @@
     },
     "details": {
       "edit": "Edit khatma",
+      "markWird": "I read today's portion",
+      "markWirdTitle": "Record today's portion?",
+      "markWirdMessage": "This records that you read from {{from}} to {{to}}. It can't be undone.",
+      "markWirdLastMessage": "This is the last portion, so recording it completes the khatma. It can't be undone.",
+      "markWirdConfirm": "Record",
       "readToday": "{{pages}} read today",
       "pagesTotal": "{{read}} of {{total}}"
     },
@@ -1706,6 +1716,13 @@
     },
     "browse": {
       "startEyebrow": "It is time for",
+      "now": "Now",
+      "markDone": "Mark dhikr {{number}} as done",
+      "markUndone": "Mark dhikr {{number}} as not done",
+      "markAll": "Mark all as done",
+      "unmarkAll": "Clear all",
+      "unmarkAllTitle": "Clear all progress?",
+      "unmarkAllBody": "Progress for these azkar will start again.",
       "sessionDone": "Completed",
       "doneEyebrow": "Completed",
       "title": "Azkar",
@@ -2151,6 +2168,7 @@
     "wird": "Daily wird (khatma)",
     "misbaha": "Daily misbaha target",
     "misbahaCount": "Counts per day",
+    "misbahaDone": "Done today",
     "decrease": "Decrease",
     "increase": "Increase",
     "startKhatma": "Start a khatma",

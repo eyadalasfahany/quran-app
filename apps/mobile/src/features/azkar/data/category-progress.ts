@@ -1,5 +1,6 @@
 import type { AzkarProgressPeriod } from './model';
-import { completedUnitsIn, periodKey, scopeKeyForCategory, type ScopeSummary } from './progress';
+import { azkarPeriodKey } from './azkar-period';
+import { completedUnitsIn, scopeKeyForCategory, type ScopeSummary } from './progress';
 
 /** One category's progress for its current period (Home's «أذكار مختارة» and the daily goals use it). */
 export type CategoryPeriodProgress = { completed: number; total: number; done: boolean };
@@ -13,7 +14,7 @@ export function categoryPeriodProgress(
   summaries: readonly ScopeSummary[],
   now: Date,
 ): CategoryPeriodProgress {
-  const completed = completedUnitsIn(summaries, scopeKeyForCategory(category.id), periodKey(category.progressPeriod, now));
+  const completed = completedUnitsIn(summaries, scopeKeyForCategory(category.id), azkarPeriodKey(category.progressPeriod, now));
   const total = category.unitCount;
   const capped = Math.min(completed, total);
   return { completed: capped, done: total > 0 && capped >= total, total };

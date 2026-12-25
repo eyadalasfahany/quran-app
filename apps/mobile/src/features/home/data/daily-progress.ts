@@ -29,6 +29,8 @@ export type DailyProgressInput = {
   sessions: readonly { id: string; completed: number; total: number; done: boolean }[];
   /** Today's misbaha taps, or null when the misbaha is not offered (no Azkar content). */
   misbahaToday: number | null;
+  /** Marked done by hand today: the goal is done whatever the taps are. */
+  misbahaDone: boolean;
 };
 
 function fractionOf(completed: number, total: number): number {
@@ -73,10 +75,11 @@ export function buildDailyProgress(input: DailyProgressInput): DailyProgress {
   if (input.goals.misbahaTarget !== null && input.misbahaToday !== null) {
     const target = input.goals.misbahaTarget;
     const today = input.misbahaToday;
+    const done = input.misbahaDone || today >= target;
     rows.push({
       completed: today,
-      done: today >= target,
-      fraction: fractionOf(today, target),
+      done,
+      fraction: input.misbahaDone ? 1 : fractionOf(today, target),
       key: 'misbaha',
       kind: 'misbaha',
       total: target,

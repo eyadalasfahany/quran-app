@@ -22,6 +22,7 @@ import { gatherWidgetSnapshot } from '../snapshot/gather';
 import { publishWidgetSnapshot } from '../snapshot/publish';
 import { readWidgetSnapshotJson } from '../snapshot/store';
 import { setAppearanceChangeListener } from '@/core/theme/appearance-change';
+import { useMisbahaGoalDone } from '@/features/sibha/data/store';
 
 import { registerWidgetSyncSchedule, scheduleWidgetSync } from '../snapshot/appearance-sync';
 import { createWidgetSync } from '../snapshot/sync';
@@ -45,6 +46,7 @@ export function WidgetSnapshotSync({ enabled }: { enabled: boolean }) {
   const summaries = useAzkarProgressSummaries();
   const revision = useCatalogVersion((state) => state.version);
   const locale = useLocale();
+  const misbahaDone = useMisbahaGoalDone();
 
   // Everything the snapshot shows that these sources decide. The day is part of it, so a new day rebuilds on the next
   // render that comes after midnight, and the foreground check below covers the rest.
@@ -55,6 +57,7 @@ export function WidgetSnapshotSync({ enabled }: { enabled: boolean }) {
     goals,
     locale,
     lastReadVerseKey,
+    misbahaDone,
     logs: logs.map((log) => [log.planId, log.date, log.pagesRead]),
     plans: plans.map((plan) => [
       plan.id,

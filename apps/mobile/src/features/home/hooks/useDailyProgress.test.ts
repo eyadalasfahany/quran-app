@@ -18,6 +18,7 @@ jest.mock('@/features/daily-goals/hooks/useDailyGoals', () => ({
 
 jest.mock('@/features/sibha/data/store', () => ({
   useSibhaTodayTotal: jest.fn(() => 0),
+  useMisbahaGoalDone: jest.fn(() => false),
 }));
 
 jest.mock('./useHomeWird', () => ({

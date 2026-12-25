@@ -1,6 +1,9 @@
+import { buildDailyProgress } from '@/features/home/data/daily-progress';
 import { planProgress } from '@/features/khatma/data/plan';
 import { listActivePlans, listLogsForPlan } from '@/features/khatma/data/repository';
 import { resolvePlanBounds } from '@/features/khatma/plan-bounds';
+
+import { readMisbahaGoalDone } from '@/features/sibha/data/store';
 
 import { gatherWidgetSnapshot } from './gather';
 
@@ -9,7 +12,7 @@ jest.mock('@/core/db/content/open', () => ({ openContentDb: () => ({ executor: {
 jest.mock('@/core/i18n/i18n', () => ({ i18n: { getFixedT: () => (key: string) => key } }));
 jest.mock('@/core/i18n/locale', () => ({ getLocale: () => 'ar' }));
 jest.mock('@/features/home/data/daily-progress', () => ({
-  buildDailyProgress: () => ({ percent: 0, rows: [] }),
+  buildDailyProgress: jest.fn(() => ({ percent: 0, rows: [] })),
 }));
 jest.mock('@/features/home/data/daily-progress-lines', () => ({ dailyProgressLines: () => [] }));
 jest.mock('@/features/azkar/data/content-repository', () => ({
@@ -31,6 +34,7 @@ jest.mock('@/features/reader/data/verses', () => ({ getVerseByKey: () => undefin
 jest.mock('@/features/reader/anchor/reading-anchor', () => ({ resolveInitialAnchor: () => ({ verseKey: '1:1' }) }));
 jest.mock('@/features/salah/data/location-cache', () => ({ loadPrayerLocation: async () => null }));
 jest.mock('@/features/sibha/data/store', () => ({
+  readMisbahaGoalDone: jest.fn(() => false),
   readSibhaState: () => ({ count: 0, target: 100 }),
   readSibhaTodayTotal: () => 0,
 }));
@@ -71,5 +75,16 @@ describe('gatherWidgetSnapshot wird', () => {
     const snapshot = await gatherWidgetSnapshot(NOW);
 
     expect(snapshot.wird).toEqual({ done: 0, target: targetOf(b) });
+  });
+});
+
+describe('gatherWidgetSnapshot misbaha goal', () => {
+  it('passes a goal marked done by hand to the progress, so the widgets show it done', async () => {
+    jest.mocked(readMisbahaGoalDone).mockReturnValue(true);
+
+    await gatherWidgetSnapshot(NOW);
+
+    expect(buildDailyProgress).toHaveBeenLastCalledWith(expect.objectContaining({ misbahaDone: true }));
+    jest.mocked(readMisbahaGoalDone).mockReturnValue(false);
   });
 });

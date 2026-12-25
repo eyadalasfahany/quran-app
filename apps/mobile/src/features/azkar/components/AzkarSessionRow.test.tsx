@@ -92,3 +92,24 @@ describe('AzkarSessionRow', () => {
     expect(rawColorLiteralsInFeature('src/features/azkar/components/AzkarSessionRow.tsx')).toEqual([]);
   });
 });
+
+describe('AzkarSessionRow marked as now', () => {
+  it('shows the «الآن» chip after the title and reads it with the title', async () => {
+    await renderUi(
+      <AzkarSessionRow completed={false} current fraction={0} number={1} onPress={jest.fn()} progressText="٠ من ٢٤" subtitle="٢٤ ذكرًا" title="الصباح" />,
+    );
+
+    expect(screen.getByTestId('azkar-session-row-now')).toBeOnTheScreen();
+    expect(screen.getByText('الآن')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'الصباح، الآن، ٠ من ٢٤' })).toBeOnTheScreen();
+  });
+
+  it('shows no chip and keeps the plain label when not current', async () => {
+    await renderUi(
+      <AzkarSessionRow completed={false} fraction={0} number={1} onPress={jest.fn()} progressText="٠ من ٢٤" subtitle="٢٤ ذكرًا" title="الصباح" />,
+    );
+
+    expect(screen.queryByTestId('azkar-session-row-now')).toBeNull();
+    expect(screen.getByRole('button', { name: 'الصباح، ٠ من ٢٤' })).toBeOnTheScreen();
+  });
+});

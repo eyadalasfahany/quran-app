@@ -60,14 +60,24 @@ function today() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+// Only Date is faked: the screen's timers and animations still run. Morning is the current session at 09:00.
+const TIMERS = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'queueMicrotask'] as const;
+const MORNING = new Date(2026, 11, 17, 9, 0);
+const EVENING = new Date(2026, 11, 17, 20, 0);
+
 describe('AzkarHomeScreen', () => {
   beforeEach(() => {
+    jest.useFakeTimers({ now: MORNING, doNotFake: [...TIMERS] });
     jest.clearAllMocks();
     mockReady.value = true;
     mocked.useAzkarAvailable.mockReturnValue(true);
     mocked.useAzkarCategories.mockReturnValue(categories);
     mocked.useAzkarProgressSummaries.mockReturnValue([]);
     mocked.useContinueAzkar.mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('shows the loading skeleton while the content database opens', async () => {
@@ -94,7 +104,7 @@ describe('AzkarHomeScreen', () => {
     await renderUi(<AzkarHomeScreen />);
 
     expect(screen.getByRole('header', { name: 'أذكار اليوم' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'الصباح، ١٢ من ٢٤' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'الصباح، الآن، ١٢ من ٢٤' })).toBeOnTheScreen();
     expect(screen.getByTestId('azkar-view-switch')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'المساء، ٠ من ٦' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'المواضيع' })).toBeOnTheScreen();
@@ -109,6 +119,22 @@ describe('AzkarHomeScreen', () => {
     await renderUi(<AzkarHomeScreen />);
 
     expect(screen.getByRole('button', { name: 'المساء، ٦ من ٦، مكتمل' })).toBeOnTheScreen();
+  });
+
+  it('marks exactly one session as now: the morning one in the morning', async () => {
+    await renderUi(<AzkarHomeScreen />);
+
+    expect(screen.getByTestId('azkar-session-morning-now')).toBeOnTheScreen();
+    expect(screen.queryAllByTestId(/^azkar-session-.*-now$/)).toHaveLength(1);
+  });
+
+  it('marks exactly one session as now: the evening one in the evening', async () => {
+    jest.setSystemTime(EVENING);
+    await renderUi(<AzkarHomeScreen />);
+
+    expect(screen.getByTestId('azkar-session-evening-now')).toBeOnTheScreen();
+    expect(screen.queryAllByTestId(/^azkar-session-.*-now$/)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'المساء، الآن، ٠ من ٦' })).toBeOnTheScreen();
   });
 
   it('offers to start this time of day when nothing is in progress', async () => {

@@ -41,11 +41,11 @@ describe('periodKey', () => {
     expect(periodKey('daily', new Date(2026, 9, 31, 23, 55))).toBe('2026-10-31');
   });
 
-  it('uses the date of the evening for nightly, with the noon edge', () => {
+  it('uses the date of the evening for nightly, with the 04:00 edge', () => {
     expect(periodKey('nightly', new Date(2026, 9, 31, 23, 30))).toBe('2026-10-31');
-    expect(periodKey('nightly', new Date(2026, 9, 31, 6, 0))).toBe('2026-10-30');
-    expect(periodKey('nightly', new Date(2026, 9, 31, 11, 59))).toBe('2026-10-30');
-    expect(periodKey('nightly', new Date(2026, 9, 31, 12, 0))).toBe('2026-10-31');
+    expect(periodKey('nightly', new Date(2026, 9, 31, 3, 59))).toBe('2026-10-30');
+    expect(periodKey('nightly', new Date(2026, 9, 31, 4, 0))).toBe('2026-10-31');
+    expect(periodKey('nightly', new Date(2026, 9, 31, 6, 0))).toBe('2026-10-31');
   });
 
   it('is always session for session scopes', () => {

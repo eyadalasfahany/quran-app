@@ -13,6 +13,7 @@ import { useCatalogVersion } from '@/core/sync/catalog-version';
 import { chapterDisplayName, getChapter, listChapters, type ChapterRecord } from '@/features/reader/data/chapters';
 
 import { azkarHref } from '../routes';
+import { useAzkarNow } from './azkar-clock';
 import { buildRecentAzkarEntries } from './recent-azkar';
 import { categoryPeriodProgress } from './category-progress';
 import { azkarProgressSummaries } from './progress-summary-store';
@@ -32,7 +33,7 @@ import { liveFavoritesQuery, liveIsFavoriteQuery, liveProgressSummaryQuery, live
 import { listFavoriteCards, type FavoriteCard } from './favorite-cards';
 import type { AzkarCategory, AzkarCategoryListItem, AzkarEntryDetail } from './model';
 import type { QuranPreviewRef } from './preview';
-import { completedUnitsIn, periodKey, pickLastActiveScope, scopeKeyForCategory, type ScopeResolution, type ScopeSummary } from './progress';
+import { completedUnitsIn, pickLastActiveScope, scopeKeyForCategory, type ScopeResolution, type ScopeSummary } from './progress';
 import type { ReaderUnit } from './reader-units';
 import { resolveAzkarScope, type ResolvedAzkarScope } from './scope-resolver';
 import { matchesCategoryLabel, searchAzkarEntries, type AzkarSearchHit } from './search';
@@ -105,15 +106,6 @@ export function useAzkarCategories(locale: Locale): AzkarCategoryListItem[] {
     () => readOr<AzkarCategoryListItem[]>([], () => cachedCategorySummaries(executor, locale, revision)),
     [executor, locale, revision],
   );
-}
-
-/**
- * The local date and period keys that a «today» value depends on. Hooks that read `new Date()` add this to their deps,
- * so a render after midnight (or the nightly boundary at noon) re-resolves the period, as `useHomeWird` does with its
- * date key.
- */
-function periodClock(now: Date): string {
-  return `${periodKey('daily', now)}|${periodKey('nightly', now)}`;
 }
 
 /** A category's reader units. `overrides` comes from `useVariationChoices` (memoised by the caller). */
@@ -250,15 +242,14 @@ export function useContinueAzkar(
   const revision = useContentRevision();
   const { executor } = openContentDb();
   const summaries = useAzkarProgressSummaries();
-  const now = new Date();
-  const clock = periodClock(now);
+  const now = useAzkarNow();
 
-  // `revision` is not read in the body, but a catalogue change must rebuild the resolver. `clock` does the same at
-  // midnight (and noon), so a period that rolled over is resolved again.
+  // `revision` is not read in the body, but a catalogue change must rebuild the resolver. `now` does the same at
+  // midnight (and at 04:00), so a period that rolled over is resolved again.
   const resolve = useMemo(
     () => resolveAzkarScope(executor, locale, now),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [executor, locale, revision, clock],
+    [executor, locale, revision, now],
   );
   const picked = useMemo(() => pickLastActiveScope(summaries, resolve), [resolve, summaries]);
 
@@ -365,8 +356,7 @@ export function useSessionCategoryProgress(locale: Locale): SessionCategoryProgr
   const { t } = useTranslation();
   const categories = useAzkarCategories(locale);
   const summaries = useAzkarProgressSummaries();
-  const now = new Date();
-  const clock = periodClock(now);
+  const now = useAzkarNow();
 
   return useMemo(
     () =>
@@ -377,9 +367,8 @@ export function useSessionCategoryProgress(locale: Locale): SessionCategoryProgr
           title: categoryLabel(t, category.id),
           ...categoryPeriodProgress(category, summaries, now),
         })),
-    // `t` changes with the language, so the labels follow it. `clock` re-reads today's period after midnight.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [categories, summaries, t, clock],
+    // `t` changes with the language, so the labels follow it. `now` re-reads today's period after midnight.
+    [categories, summaries, t, now],
   );
 }
 
@@ -401,8 +390,7 @@ export function useRecentAzkarItems(locale: Locale): RecentAzkarItem[] {
   const revision = useContentRevision();
   const scopes = useRecentScopes();
   const summaries = useAzkarProgressSummaries();
-  const now = new Date();
-  const clock = periodClock(now);
+  const now = useAzkarNow();
 
   return useMemo(
     () =>
@@ -429,8 +417,8 @@ export function useRecentAzkarItems(locale: Locale): RecentAzkarItem[] {
           };
         });
       }),
-    // `t` changes with the language, so the labels follow it. `clock` resolves the periods again after midnight.
+    // `t` changes with the language, so the labels follow it. `now` resolves the periods again after midnight.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, revision, scopes, summaries, t, clock],
+    [locale, revision, scopes, summaries, t, now],
   );
 }
