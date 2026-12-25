@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 603,
+  "frameCount": 604,
   "assetCount": 74,
   "bytesSavedVsInline": 48529150,
   "stacks": {
@@ -347,6 +347,7 @@
       "Muhasaba",
       "MuhasabaWeek",
       "MuhasabaSetup",
+      "MuhasabaAbout",
       "MuhasabaFridayDark",
       "HomeDailyProgressEmpty",
       "HomeNextPrayerNoLocation",
@@ -3667,7 +3668,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/MuhasabaFriday.html",
-      "bytes": 18031
+      "bytes": 23166
     },
     {
       "id": "Muhasaba",
@@ -3677,7 +3678,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/Muhasaba.html",
-      "bytes": 19411
+      "bytes": 27119
     },
     {
       "id": "MuhasabaWeek",
@@ -3700,6 +3701,16 @@
       "bytes": 10498
     },
     {
+      "id": "MuhasabaAbout",
+      "stack": "home",
+      "caption": "المحاسبة اليومية · معنى العمل · زر «i» في آخر كل صف يفتح ورقة باسم العمل وقسمه ومعناه",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/home/MuhasabaAbout.html",
+      "bytes": 24447
+    },
+    {
       "id": "MuhasabaFridayDark",
       "stack": "home",
       "caption": "المحاسبة اليومية · الجمعة · داكن",
@@ -3707,7 +3718,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/home/MuhasabaFridayDark.html",
-      "bytes": 17870
+      "bytes": 23005
     },
     {
       "id": "HomeDailyProgressEmpty",

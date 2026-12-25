@@ -3,21 +3,23 @@ import { Pressable, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName, spokenComma, UiText, useContrastColors } from '@/shared/ui';
+import { Icon, IconButton, type IconName, spokenComma, UiText, useContrastColors } from '@/shared/ui';
 
 const CHECK: IconName = { ios: 'checkmark', android: 'check' };
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
+const INFO: IconName = { ios: 'info.circle', android: 'info' };
 const BOX = 26;
 
 /**
  * One deed of the day (frame «Muhasaba»): a round box and its name, 48 pt tall, a hairline above it. `note` says where an
- * automatic tick came from. `action` opens the deed itself («اقرأ», «ابدأ») and is its own button beside the tick.
+ * automatic tick came from. `action` opens the deed itself («اقرأ», «ابدأ») and is its own button beside the tick, and so is `about`.
  */
 export function MuhasabaCheckRow({
   label,
   done,
   note,
   action,
+  about,
   onChange,
   testID,
 }: {
@@ -25,6 +27,8 @@ export function MuhasabaCheckRow({
   done: boolean;
   note?: string;
   action?: { label: string; onPress: () => void };
+  /** The «i» at the end of the row: what the deed means. */
+  about?: { label: string; onPress: () => void };
   onChange: (done: boolean) => void;
   testID?: string;
 }) {
@@ -80,7 +84,7 @@ export function MuhasabaCheckRow({
           accessibilityRole="button"
           onPress={action.onPress}
           style={({ pressed }) => [
-            { alignItems: 'center', flexDirection: 'row', gap: 2, justifyContent: 'flex-end', minHeight: 48, minWidth: theme.size.touchTarget, paddingEnd: theme.space[4], paddingStart: theme.space[2] },
+            { alignItems: 'center', flexDirection: 'row', gap: 2, justifyContent: 'flex-end', minHeight: 48, minWidth: theme.size.touchTarget, paddingEnd: about ? theme.space[1] : theme.space[4], paddingStart: theme.space[2] },
             pressed ? { opacity: theme.opacity.pressed } : null,
           ]}
           testID={testID ? `${testID}-action` : undefined}
@@ -90,6 +94,11 @@ export function MuhasabaCheckRow({
           </UiText>
           <Icon color={colors.goldInk} mirrorInRtl name={CHEVRON} size={14} />
         </Pressable>
+      ) : null}
+      {about ? (
+        <View style={{ paddingEnd: theme.space[1] }}>
+          <IconButton icon={INFO} iconSize={18} label={about.label} onPress={about.onPress} testID={testID ? `${testID}-about` : undefined} tone="muted" />
+        </View>
       ) : null}
     </View>
   );

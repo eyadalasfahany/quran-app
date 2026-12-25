@@ -15,6 +15,11 @@ export function itemLabel(t: TFunction, item: MuhasabaItem, table: MuhasabaTable
   return t(`muhasaba.${table === 'women' && item.womenLabel === true ? 'itemsWomen' : 'items'}.${item.key}` as never);
 }
 
+/** What a deed asks for, in a sentence or two. The wording is the app's own, approved by the developer. */
+export function itemAbout(t: TFunction, item: MuhasabaItem, table: MuhasabaTable | null): string {
+  return t(`muhasaba.about.${table === 'women' && item.womenLabel === true ? 'itemsWomen' : 'items'}.${item.key}` as never);
+}
+
 /** «١٨ من ٣٤». */
 export function countText(t: TFunction, done: number, total: number, locale: Locale): string {
   return t('muhasaba.count', { done: formatNumber(done, locale), total: formatNumber(total, locale) });

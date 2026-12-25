@@ -7,9 +7,11 @@ import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 
 import type { MuhasabaDayView } from '../data/day';
+import type { MuhasabaItem } from '../data/items';
 import type { MuhasabaTable } from '../data/settings';
 import { autoNote, deedLink } from '../deed-links';
-import { countText, itemLabel } from '../labels';
+import { countText, itemAbout, itemLabel } from '../labels';
+import { MuhasabaAboutSheet } from './MuhasabaAboutSheet';
 import { MuhasabaCheckRow } from './MuhasabaCheckRow';
 import { MuhasabaSection } from './MuhasabaSection';
 
@@ -41,6 +43,8 @@ export function MuhasabaDay({
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
+  // The sheet keeps its deed while it slides away.
+  const [about, setAbout] = useState<{ item: MuhasabaItem; visible: boolean } | null>(null);
   const [open, setOpen] = useState<readonly string[]>(() => openOnArrival(day));
 
   return (
@@ -60,6 +64,7 @@ export function MuhasabaDay({
             const link = isToday && !item.done ? deedLink(item.key, totals, available) : null;
             return (
               <MuhasabaCheckRow
+                about={{ label: t('muhasaba.about.button', { name: itemLabel(t, item, table, day.date) }), onPress: () => setAbout({ item, visible: true }) }}
                 action={link === null ? undefined : { label: t(`muhasaba.${link.verb}`), onPress: () => router.push(link.href) }}
                 done={item.done}
                 key={item.key}
@@ -72,6 +77,15 @@ export function MuhasabaDay({
           })}
         </MuhasabaSection>
       ))}
+      {about ? (
+        <MuhasabaAboutSheet
+          group={t(`muhasaba.groups.${about.item.group}`)}
+          onDismiss={() => setAbout({ ...about, visible: false })}
+          text={itemAbout(t, about.item, table)}
+          title={itemLabel(t, about.item, table, day.date)}
+          visible={about.visible}
+        />
+      ) : null}
     </View>
   );
 }

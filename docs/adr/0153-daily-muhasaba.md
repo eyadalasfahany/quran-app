@@ -32,6 +32,9 @@ credited to him, and to respect what changes on Friday. His page has 41 deeds in
 10. **No fasting row** in Ramadan, on the two Eids and on the three days of Tashreeq, by the app's Hijri calendar.
 11. **Permission:** the developer attends his classes and confirmed that he does not mind (25 Dec 2026).
 
+12. **What each deed means** (developer, 25 Dec 2026): an «i» at the end of each deed's row opens a sheet with its name, its section and a sentence. The
+    wording is the app's own, not the sheikh's, and the developer approved it.
+
 ## Home and لوحتي (same change)
 
 Home's card titles are 26 pt with an icon tile, «تابع الأذكار» is its own card, and «آية اليوم» has its title above it. «تابع القراءة» keeps its card

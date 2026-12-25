@@ -49,7 +49,7 @@ export function TabIntroSheet({
   title,
   line,
   slot,
-  rows,
+  rows = [],
   okLabel,
   onDismiss,
   onHidden,
@@ -61,7 +61,8 @@ export function TabIntroSheet({
   line?: string;
   /** Between the line and the rows: a control of the sheet's own (the room's how-to parts). */
   slot?: ReactNode;
-  rows: readonly { icon: IconName; tone: V2Tone; title: string; line: string }[];
+  /** Left out, the sheet is its line and slot alone (a deed's meaning in the muhasaba). */
+  rows?: readonly { icon: IconName; tone: V2Tone; title: string; line: string }[];
   okLabel: string;
   onDismiss(): void;
   /** After the sheet has fully hidden: iOS's Modal `onDismiss`, and on Android as soon as `visible` turns false. */
@@ -111,7 +112,7 @@ export function TabIntroSheet({
         </UiText>
       ) : null}
       {slot}
-      <View role="list" testID={`${testID}-rows`}>
+      {rows.length > 0 ? <View role="list" testID={`${testID}-rows`}>
         <V2ListGroup>
           {rows.map((row, index) => (
             <TabIntroRow
@@ -124,7 +125,7 @@ export function TabIntroSheet({
             />
           ))}
         </V2ListGroup>
-      </View>
+      </View> : null}
     </>
   );
   const ok = (

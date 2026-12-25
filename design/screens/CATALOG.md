@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **603** frames · **30** stacks
+Total: **604** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -309,6 +309,7 @@ Total: **603** frames · **30** stacks
 | `Muhasaba` | home | watch | ar-light | source | المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره |
 | `MuhasabaWeek` | home | watch | ar-light | source | المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم |
 | `MuhasabaSetup` | home | watch | ar-light | source | المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول |
+| `MuhasabaAbout` | home | watch | ar-light | source | المحاسبة اليومية · معنى العمل · زر «i» في آخر كل صف يفتح ورقة باسم العمل وقسمه ومعناه |
 | `MuhasabaFridayDark` | home | watch | dark | source | المحاسبة اليومية · الجمعة · داكن |
 | `HomeDailyProgressEmpty` | home | compact | ar-light | source | Home · daily progress · empty state |
 | `HomeNextPrayerNoLocation` | home | compact | ar-light | source | Home · next prayer · no location |

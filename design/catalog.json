@@ -281,6 +281,7 @@
     "HomeDailyProgressEmpty",
     "HomeNextPrayerNoLocation",
     "Muhasaba",
+    "MuhasabaAbout",
     "MuhasabaFriday",
     "MuhasabaSetup",
     "MuhasabaWeek",
@@ -8705,6 +8706,42 @@
    },
    "frames": [
     "Muhasaba"
+   ]
+  },
+  {
+   "id": "MuhasabaAbout",
+   "stack": "home",
+   "caption": "المحاسبة اليومية · معنى العمل · زر «i» في آخر كل صف يفتح ورقة باسم العمل وقسمه ومعناه",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MuhasabaAbout",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MuhasabaAbout",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MuhasabaAbout",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MuhasabaAbout",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "MuhasabaAbout"
    ]
   },
   {
