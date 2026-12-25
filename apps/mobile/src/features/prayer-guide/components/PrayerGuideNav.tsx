@@ -19,6 +19,7 @@ export function PrayerGuideNav({
   onPrevious,
   onNext,
   nextLabel,
+  previousLabel,
   testID = 'prayer-guide-nav',
 }: {
   canPrevious: boolean;
@@ -27,6 +28,8 @@ export function PrayerGuideNav({
   onNext: () => void;
   /** Replaces the action's words; النوافل names the next prayer («صلاة الحاجة»). */
   nextLabel?: string;
+  /** Replaces «الخطوة السابقة» for screen readers; النوافل are not steps. */
+  previousLabel?: string;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -38,7 +41,7 @@ export function PrayerGuideNav({
       <IconButton
         disabled={!canPrevious}
         icon={PREVIOUS}
-        label={t('prayerGuide.previous')}
+        label={previousLabel ?? t('prayerGuide.previous')}
         mirrorInRtl
         onPress={onPrevious}
         testID={`${testID}-previous`}

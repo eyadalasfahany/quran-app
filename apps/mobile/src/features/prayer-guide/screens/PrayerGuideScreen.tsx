@@ -201,6 +201,7 @@ export function PrayerGuideScreen() {
               nextLabel={nextNafl === undefined ? undefined : t(`prayerGuide.steps.${nextNafl}.title`)}
               onNext={onNext}
               onPrevious={() => previous !== null && setPosition(previous)}
+              previousLabel={isNafl ? t('hadith.pager.previous') : undefined}
             />
           </View>
         </View>

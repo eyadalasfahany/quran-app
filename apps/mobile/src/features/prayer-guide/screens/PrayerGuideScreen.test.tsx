@@ -241,6 +241,8 @@ describe('PrayerGuideScreen', () => {
       expect(screen.queryByTestId('prayer-guide-top-bar-progress')).toBeNull();
       expect(screen.queryByTestId('prayer-guide-sketch')).toBeNull();
       expect(screen.queryByText(/^الخطوة [٠-٩]/)).toBeNull();
+      expect(screen.getByRole('button', { name: 'السابق' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'الخطوة السابقة' })).toBeNull();
     }
   });
 
