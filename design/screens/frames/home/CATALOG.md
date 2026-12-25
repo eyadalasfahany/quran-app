@@ -2,7 +2,7 @@
 
 Home additions, misbaha, daily goals
 
-17 frames · review page: `design/home/<Screen>/index.html` (ADR 0087)
+22 frames · review page: `design/home/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -18,6 +18,11 @@ Home additions, misbaha, daily goals
 | `SibhaResetDialog` | compact | ar-light | source | Misbaha · reset confirmation |
 | `SibhaResetDialogDark` | compact | dark | source | Misbaha · reset confirmation, dark |
 | `DailyGoalsSheet` | compact | ar-light | source | Daily goals · sheet |
+| `MuhasabaFriday` | watch | ar-light | awaiting-approval | المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي (بانتظار الموافقة) |
+| `Muhasaba` | watch | ar-light | awaiting-approval | المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره (بانتظار الموافقة) |
+| `MuhasabaWeek` | watch | ar-light | awaiting-approval | المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم (بانتظار الموافقة) |
+| `MuhasabaSetup` | watch | ar-light | awaiting-approval | المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول (بانتظار الموافقة) |
+| `MuhasabaFridayDark` | watch | dark | awaiting-approval | المحاسبة اليومية · الجمعة · داكن (بانتظار الموافقة) |
 | `HomeDailyProgressEmpty` | compact | ar-light | source | Home · daily progress · empty state |
 | `HomeNextPrayerNoLocation` | compact | ar-light | source | Home · next prayer · no location |
 | `WhatsNew` | compact | ar-light | source | «ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |

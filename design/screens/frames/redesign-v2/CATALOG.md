@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-92 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+93 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -59,6 +59,7 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `ZakatFitrV2` | watch | ar-light | source | زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2Shafii` | watch | ar-light | source | زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (بطاقة «العب مع الآخرين») |
+| `HomeV3` | watch | ar-light | awaiting-approval | الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم (بانتظار الموافقة) |
 | `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين») |
 | `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين») |
 | `HomeV2Dark` | watch | dark | source | الرئيسية v2 · داكن (بطاقة «العب مع الآخرين») |

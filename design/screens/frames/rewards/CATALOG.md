@@ -2,7 +2,7 @@
 
 
 
-12 frames · review page: `design/rewards/<Screen>/index.html` (ADR 0087)
+13 frames · review page: `design/rewards/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -14,6 +14,7 @@
 | `RewardsEmpty` | watch | ar-light | source | الأوسمة · مستخدم جديد، لا مواظبة بعد |
 | `StreakCalendar` | watch | ar-light | source | المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا |
 | `MyQuranV2` | watch | ar-light | source | مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦) |
+| `MyQuranV3` | watch | ar-light | awaiting-approval | مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع (بانتظار الموافقة) |
 | `MyQuranV2Dark` | watch | dark | source | مصحفي · لوحتي · داكن (موافَق ٢٢ ديسمبر ٢٠٢٦) |
 | `MyQuranV2Bookmarks` | watch | ar-light | source | مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦) |
 | `BadgeDetailSheet` | watch | ar-light | source | تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) |

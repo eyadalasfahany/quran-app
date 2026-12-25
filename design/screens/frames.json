@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 596,
+  "frameCount": 603,
   "assetCount": 74,
-  "bytesSavedVsInline": 48350960,
+  "bytesSavedVsInline": 48529150,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -58,6 +58,7 @@
       "ZakatFitrV2",
       "ZakatFitrV2Shafii",
       "HomeV2",
+      "HomeV3",
       "HomeV2Isha",
       "HomeV2Fajr",
       "HomeV2Dark",
@@ -342,6 +343,11 @@
       "SibhaResetDialog",
       "SibhaResetDialogDark",
       "DailyGoalsSheet",
+      "MuhasabaFriday",
+      "Muhasaba",
+      "MuhasabaWeek",
+      "MuhasabaSetup",
+      "MuhasabaFridayDark",
       "HomeDailyProgressEmpty",
       "HomeNextPrayerNoLocation",
       "WhatsNew",
@@ -588,6 +594,7 @@
       "RewardsEmpty",
       "StreakCalendar",
       "MyQuranV2",
+      "MyQuranV3",
       "MyQuranV2Dark",
       "MyQuranV2Bookmarks",
       "BadgeDetailSheet",
@@ -1191,6 +1198,16 @@
       "status": "source",
       "path": "frames/redesign-v2/HomeV2.html",
       "bytes": 39350
+    },
+    {
+      "id": "HomeV3",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HomeV3.html",
+      "bytes": 41551
     },
     {
       "id": "HomeV2Isha",
@@ -3643,6 +3660,56 @@
       "bytes": 17240
     },
     {
+      "id": "MuhasabaFriday",
+      "stack": "home",
+      "caption": "المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/home/MuhasabaFriday.html",
+      "bytes": 18065
+    },
+    {
+      "id": "Muhasaba",
+      "stack": "home",
+      "caption": "المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/home/Muhasaba.html",
+      "bytes": 19445
+    },
+    {
+      "id": "MuhasabaWeek",
+      "stack": "home",
+      "caption": "المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/home/MuhasabaWeek.html",
+      "bytes": 30465
+    },
+    {
+      "id": "MuhasabaSetup",
+      "stack": "home",
+      "caption": "المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/home/MuhasabaSetup.html",
+      "bytes": 7552
+    },
+    {
+      "id": "MuhasabaFridayDark",
+      "stack": "home",
+      "caption": "المحاسبة اليومية · الجمعة · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/home/MuhasabaFridayDark.html",
+      "bytes": 17904
+    },
+    {
       "id": "HomeDailyProgressEmpty",
       "stack": "home",
       "caption": "Home · daily progress · empty state",
@@ -5931,6 +5998,16 @@
       "status": "source",
       "path": "frames/rewards/MyQuranV2.html",
       "bytes": 20923
+    },
+    {
+      "id": "MyQuranV3",
+      "stack": "rewards",
+      "caption": "مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/MyQuranV3.html",
+      "bytes": 23970
     },
     {
       "id": "MyQuranV2Dark",

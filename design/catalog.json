@@ -37,6 +37,7 @@
     "HomeV2",
     "HomeV2Fajr",
     "HomeV2Isha",
+    "HomeV3",
     "IndexV2",
     "IndexV2Hizb",
     "IndexV2JumpAyah",
@@ -279,6 +280,10 @@
     "HomeAzkarRecent",
     "HomeDailyProgressEmpty",
     "HomeNextPrayerNoLocation",
+    "Muhasaba",
+    "MuhasabaFriday",
+    "MuhasabaSetup",
+    "MuhasabaWeek",
     "Sibha",
     "SibhaLandscape",
     "SibhaResetDialog",
@@ -584,6 +589,7 @@
     "HomeStreakChip",
     "MyQuranV2",
     "MyQuranV2Bookmarks",
+    "MyQuranV3",
     "Rewards",
     "RewardsEmpty",
     "RewardsIntro",
@@ -1832,6 +1838,42 @@
    "frames": [
     "HomeV2Isha",
     "HomeV2IshaDark"
+   ]
+  },
+  {
+   "id": "HomeV3",
+   "stack": "redesign-v2",
+   "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HomeV3",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "HomeV3",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HomeV3",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HomeV3",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "HomeV3"
    ]
   },
   {
@@ -8630,6 +8672,151 @@
    ]
   },
   {
+   "id": "Muhasaba",
+   "stack": "home",
+   "caption": "المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "Muhasaba",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "Muhasaba",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "Muhasaba",
+     "untranslated": 28
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "Muhasaba",
+     "untranslated": 28
+    }
+   },
+   "frames": [
+    "Muhasaba"
+   ]
+  },
+  {
+   "id": "MuhasabaFriday",
+   "stack": "home",
+   "caption": "المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MuhasabaFriday",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "MuhasabaFridayDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MuhasabaFriday",
+     "untranslated": 25
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MuhasabaFridayDark",
+     "untranslated": 25
+    }
+   },
+   "frames": [
+    "MuhasabaFriday",
+    "MuhasabaFridayDark"
+   ]
+  },
+  {
+   "id": "MuhasabaSetup",
+   "stack": "home",
+   "caption": "المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MuhasabaSetup",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MuhasabaSetup",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MuhasabaSetup",
+     "untranslated": 18
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MuhasabaSetup",
+     "untranslated": 18
+    }
+   },
+   "frames": [
+    "MuhasabaSetup"
+   ]
+  },
+  {
+   "id": "MuhasabaWeek",
+   "stack": "home",
+   "caption": "المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MuhasabaWeek",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MuhasabaWeek",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MuhasabaWeek",
+     "untranslated": 17
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MuhasabaWeek",
+     "untranslated": 17
+    }
+   },
+   "frames": [
+    "MuhasabaWeek"
+   ]
+  },
+  {
    "id": "Sibha",
    "stack": "home",
    "caption": "Misbaha · counter",
@@ -14901,6 +15088,42 @@
    },
    "frames": [
     "MyQuranV2Bookmarks"
+   ]
+  },
+  {
+   "id": "MyQuranV3",
+   "stack": "rewards",
+   "caption": "مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV3",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV3",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV3",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV3",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "MyQuranV3"
    ]
   },
   {
