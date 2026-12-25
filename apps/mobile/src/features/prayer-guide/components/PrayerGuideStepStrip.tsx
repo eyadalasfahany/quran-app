@@ -50,7 +50,7 @@ export function PrayerGuideStepStrip({
       testID={testID}
     >
       <ScrollView
-        contentContainerStyle={{ gap: 8, paddingHorizontal: theme.space[4], paddingVertical: theme.space[1] }}
+        contentContainerStyle={{ flexGrow: 1, gap: 8, paddingHorizontal: theme.space[4], paddingVertical: theme.space[1] }}
         horizontal
         showsHorizontalScrollIndicator={false}
         testID={`${testID}-scroll`}

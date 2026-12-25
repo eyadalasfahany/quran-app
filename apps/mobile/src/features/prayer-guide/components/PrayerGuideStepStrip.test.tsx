@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
@@ -81,6 +81,12 @@ describe('PrayerGuideStepStrip', () => {
 
     expect(screen.getByRole('tab', { name: 'صلاة الاستخارة', selected: true })).toBeOnTheScreen();
     expect(screen.queryByText('١')).toBeNull();
+  });
+
+  it('fills the row, so iOS keeps a short strip (النوافل) at the right in Arabic', async () => {
+    await renderUi(<PrayerGuideStepStrip index={0} onSelect={jest.fn()} part="nafl" />);
+
+    expect(StyleSheet.flatten(screen.getByTestId('prayer-guide-step-strip-scroll').props.contentContainerStyle)).toMatchObject({ flexGrow: 1 });
   });
 
   it('shows the selected chip on first layout without a glide, then glides to the next one', async () => {

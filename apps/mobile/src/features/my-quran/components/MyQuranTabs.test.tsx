@@ -1,4 +1,5 @@
 import { fireEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { MyQuranTabs } from './MyQuranTabs';
@@ -33,6 +34,11 @@ describe('MyQuranTabs', () => {
     const view = await renderUi(<MyQuranTabs onChange={onChange} value="bookmarks" />);
     fireEvent.press(view.getByRole('tab', { name: 'الختمة' }));
     expect(onChange).toHaveBeenCalledWith('khatma');
+  });
+
+  it('fills the row, so iOS keeps it at the right in Arabic on a wide window', async () => {
+    const view = await renderUi(<MyQuranTabs onChange={jest.fn()} testID="tabs" value="dashboard" />);
+    expect(StyleSheet.flatten(view.getByTestId('tabs-scroll').props.contentContainerStyle)).toMatchObject({ flexGrow: 1 });
   });
 
   it('names the row as a tab list', async () => {

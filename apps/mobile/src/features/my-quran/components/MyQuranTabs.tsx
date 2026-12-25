@@ -32,7 +32,7 @@ export function MyQuranTabs({
     <View accessibilityLabel={t('myQuran.tabsLabel')} accessibilityRole="tablist" testID={testID}>
       <ScrollView
         {...HIDDEN_SCROLL_INDICATORS}
-        contentContainerStyle={{ gap: theme.space[2], paddingHorizontal: theme.space[5] }}
+        contentContainerStyle={{ flexGrow: 1, gap: theme.space[2], paddingHorizontal: theme.space[5] }}
         horizontal
         // Edge to edge: the row cancels the screen's gutter and pads its content by the same amount.
         style={{ flexGrow: 0, marginHorizontal: -theme.space[5] }}

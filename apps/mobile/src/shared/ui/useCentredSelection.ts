@@ -5,7 +5,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 /**
  * Keeps the selected item of a sideways row in view: the row opens on it, and glides when the selection moves. Scroll
  * offsets and item positions are both measured from the content's left edge, so it works in Arabic and English alike, and
- * the scroll view clamps the ends. `offset` is where the items' parent starts inside the scroll content.
+ * the scroll view clamps the ends. The content needs `flexGrow: 1`: iOS mirrors a right-to-left offset against the content's
+ * width, so scrolling a row narrower than the screen, even to 0, pushes it to the left.
+ * `offset` is where the items' parent starts inside the scroll content.
  */
 export function useCentredSelection(index: number, offset = 0) {
   const reduceMotion = useReducedMotion();
