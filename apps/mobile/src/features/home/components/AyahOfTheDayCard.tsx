@@ -15,8 +15,8 @@ const SAVE_ICON = { ios: 'bookmark', android: 'bookmark' } as const;
 const SAVED_ICON = { ios: 'bookmark.fill', android: 'bookmark_added' } as const;
 
 /**
- * The «آية اليوم» card at the foot of Home (frame «HomeV2», ADR 0116): a gold card with the day's ayah in the Quran
- * font, exactly as stored, a diamond divider, and a row with the chip, the surah and ayah number, and two 44 pt
+ * The «آية اليوم» card at the foot of Home (frame «HomeV3», ADR 0116, 0153; its title is above it): a gold card with the day's ayah in the Quran
+ * font, exactly as stored, a diamond divider, and a row with the surah and ayah number, and two 44 pt
  * icon buttons. The ayah is never trimmed or re-wrapped; the card does not show a next-ayah control.
  */
 export function AyahOfTheDayCard({
@@ -75,11 +75,6 @@ export function AyahOfTheDayCard({
       </View>
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2], justifyContent: 'space-between', width: '100%' }}>
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2], flexShrink: 1 }}>
-          <View style={{ backgroundColor: colors.highlightGold, borderRadius: theme.radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}>
-            <UiText style={{ color: colors.goldInk }} variant="caption" weight={600}>
-              {title}
-            </UiText>
-          </View>
           <UiText style={{ flexShrink: 1 }} tone="muted" variant="caption">
             {place}
           </UiText>

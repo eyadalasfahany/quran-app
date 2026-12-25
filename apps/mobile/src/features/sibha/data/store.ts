@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { storage, storageKeys } from '@/core/storage/mmkv';
+import { reportMuhasabaTap } from '@/features/muhasaba/data/recording';
 import { reportActivity, reportOncePerDay } from '@/features/rewards/recording/buffer';
 import { METRICS } from '@/features/rewards/data/metrics';
 import { toLocalDateString } from '@/features/khatma/data/plan';
@@ -29,6 +30,7 @@ export function addSibhaTodayTap(now: Date): number {
   storage.set(storageKeys.sibha.today, JSON.stringify(saved));
   // Every counted tap passes here once: the app's taps, the widgets' and the watch's.
   reportActivity(METRICS.sibhaTaps);
+  reportMuhasabaTap(readSibhaState().label);
   return total;
 }
 

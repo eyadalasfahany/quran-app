@@ -127,6 +127,8 @@ export const storageKeys = {
 
   // JSON: the daily goals the user chose (ADR 0034 §5). Nothing is on by default.
   dailyGoals: 'dailyGoals',
+  // «محاسبة اليوم» (ADR 0153). JSON: the table, the deeds left out, the excuse days and the Home row. Personal.
+  muhasaba: 'muhasaba.settings',
 
   // Hijri calendar adjustment in days, −2 to +2 (ADR 0048). Personal, local only; cleared with the other personal data.
   hijriAdjustDays: 'hijri.adjustDays',

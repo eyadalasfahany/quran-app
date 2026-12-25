@@ -198,7 +198,7 @@ describe('SourcesScreen', () => {
     it('shows the fawazahmed0, OpenITI, hadithapi.com and dataset rows, al-Khattabi (ADR 0147), and the Dorar quiz row last (ADR 0140)', async () => {
       const view = await renderUi(<SourcesScreen testID="sources" />);
       const ids = rowIds(view.toJSON());
-      expect(ids.slice(-7)).toEqual(['sources-fawazahmed0', 'sources-openiti', 'sources-hadithapicom', 'sources-meeatif', 'sources-hadithjson', 'sources-khattabi', 'sources-dorar']);
+      expect(ids.slice(-8)).toEqual(['sources-fawazahmed0', 'sources-openiti', 'sources-hadithapicom', 'sources-meeatif', 'sources-hadithjson', 'sources-khattabi', 'sources-amgadsamir', 'sources-dorar']);
     });
 
     it('credits Dorar with its own title and the quiz line, in both languages', async () => {

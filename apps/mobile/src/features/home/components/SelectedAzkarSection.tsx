@@ -41,7 +41,7 @@ export function SelectedAzkarSection({
 
   return (
     <View style={{ gap: theme.space[2] }} testID={testID}>
-      <V2SectionHeader actionLabel={t('home.selectedAzkar.all')} onAction={onSeeAll} testID={`${testID}-header`} title={t('home.selectedAzkar.heading')} />
+      <V2SectionHeader actionLabel={t('home.selectedAzkar.all')} onAction={onSeeAll} size="lg" testID={`${testID}-header`} title={t('home.selectedAzkar.heading')} />
       <ScrollView
         contentContainerStyle={{ gap: RAIL_GAP, paddingHorizontal: theme.size.gutterHome }}
         horizontal

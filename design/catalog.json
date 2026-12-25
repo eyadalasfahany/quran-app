@@ -1843,8 +1843,8 @@
   {
    "id": "HomeV3",
    "stack": "redesign-v2",
-   "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -1864,12 +1864,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HomeV3",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HomeV3",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -2550,12 +2550,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "OnboardV2Reciter",
-     "untranslated": 3
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "OnboardV2Reciter",
-     "untranslated": 3
+     "untranslated": 2
     }
    },
    "frames": [
@@ -2840,12 +2840,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "TabIntroV2Listen",
-     "untranslated": 2
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "TabIntroV2Listen",
-     "untranslated": 2
+     "untranslated": 1
     }
    },
    "frames": [
@@ -4270,12 +4270,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "PlayerReciterDownloading",
-     "untranslated": 4
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "PlayerReciterDownloading",
-     "untranslated": 4
+     "untranslated": 3
     }
    },
    "frames": [
@@ -4306,12 +4306,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "PlayerReciters",
-     "untranslated": 4
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "PlayerReciters",
-     "untranslated": 4
+     "untranslated": 3
     }
    },
    "frames": [
@@ -4738,12 +4738,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "PlayerRecitersSeeAll",
-     "untranslated": 4
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "PlayerRecitersSeeAll",
-     "untranslated": 4
+     "untranslated": 3
     }
    },
    "frames": [
@@ -4993,12 +4993,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "ReadingMiniSkipped",
-     "untranslated": 3
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "ReadingMiniSkipped",
-     "untranslated": 3
+     "untranslated": 2
     }
    },
    "frames": [
@@ -5173,12 +5173,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "RecitersByRiwayah",
-     "untranslated": 6
+     "untranslated": 5
     },
     "dark-ltr": {
      "how": "derived",
      "from": "RecitersByRiwayah",
-     "untranslated": 6
+     "untranslated": 5
     }
    },
    "frames": [
@@ -5726,12 +5726,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "RecitersRiwayahHeader",
-     "untranslated": 3
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "RecitersRiwayahHeader",
-     "untranslated": 3
+     "untranslated": 2
     }
    },
    "frames": [
@@ -5762,12 +5762,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "RecitersRiwayahRow",
-     "untranslated": 2
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "RecitersRiwayahRow",
-     "untranslated": 2
+     "untranslated": 1
     }
    },
    "frames": [
@@ -8674,8 +8674,8 @@
   {
    "id": "Muhasaba",
    "stack": "home",
-   "caption": "المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -8695,12 +8695,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Muhasaba",
-     "untranslated": 28
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Muhasaba",
-     "untranslated": 28
+     "untranslated": 3
     }
    },
    "frames": [
@@ -8710,8 +8710,8 @@
   {
    "id": "MuhasabaFriday",
    "stack": "home",
-   "caption": "المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -8731,12 +8731,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MuhasabaFriday",
-     "untranslated": 25
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MuhasabaFridayDark",
-     "untranslated": 25
+     "untranslated": 1
     }
    },
    "frames": [
@@ -8747,8 +8747,8 @@
   {
    "id": "MuhasabaSetup",
    "stack": "home",
-   "caption": "المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -8768,12 +8768,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MuhasabaSetup",
-     "untranslated": 18
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MuhasabaSetup",
-     "untranslated": 18
+     "untranslated": 4
     }
    },
    "frames": [
@@ -8783,8 +8783,8 @@
   {
    "id": "MuhasabaWeek",
    "stack": "home",
-   "caption": "المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -8804,12 +8804,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MuhasabaWeek",
-     "untranslated": 17
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MuhasabaWeek",
-     "untranslated": 17
+     "untranslated": 1
     }
    },
    "frames": [
@@ -9064,12 +9064,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "OnboardReciter",
-     "untranslated": 3
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "OnboardReciter",
-     "untranslated": 3
+     "untranslated": 2
     }
    },
    "frames": [
@@ -11307,12 +11307,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HijriAdjust",
-     "untranslated": 6
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HijriAdjustDark",
-     "untranslated": 6
+     "untranslated": 0
     }
    },
    "frames": [
@@ -12575,12 +12575,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Reciters",
-     "untranslated": 2
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Reciters",
-     "untranslated": 2
+     "untranslated": 1
     }
    },
    "frames": [
@@ -15041,12 +15041,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2",
-     "untranslated": 15
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2Dark",
-     "untranslated": 15
+     "untranslated": 3
     }
    },
    "frames": [
@@ -15093,8 +15093,8 @@
   {
    "id": "MyQuranV3",
    "stack": "rewards",
-   "caption": "مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -15114,12 +15114,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV3",
-     "untranslated": 15
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV3",
-     "untranslated": 15
+     "untranslated": 3
     }
    },
    "frames": [
@@ -15301,12 +15301,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2Quiz",
-     "untranslated": 16
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2Quiz",
-     "untranslated": 16
+     "untranslated": 4
     }
    },
    "frames": [
@@ -15337,12 +15337,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizExpanded",
-     "untranslated": 17
+     "untranslated": 5
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizExpanded",
-     "untranslated": 17
+     "untranslated": 5
     }
    },
    "frames": [
@@ -15376,12 +15376,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizLandscape",
-     "untranslated": 9
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizLandscape",
-     "untranslated": 9
+     "untranslated": 3
     }
    },
    "frames": [

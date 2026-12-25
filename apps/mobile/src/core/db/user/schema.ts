@@ -355,3 +355,16 @@ export const quizAnswers = sqliteTable(
     index('quiz_answers_answered_at_idx').on(table.answeredAt),
   ],
 );
+
+// «محاسبة اليوم» (ADR 0153): one row per deed the person ticked or unticked on a day. A deed with no row takes what the
+// app already knows (activity_days); a row always wins over it.
+export const muhasabaDays = sqliteTable(
+  'muhasaba_days',
+  {
+    date: text('date').notNull(), // 'YYYY-MM-DD', the muhasaba day (it ends at Fajr)
+    itemKey: text('item_key').notNull(),
+    done: integer('done').notNull(), // 0 or 1
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.date, table.itemKey] })],
+);

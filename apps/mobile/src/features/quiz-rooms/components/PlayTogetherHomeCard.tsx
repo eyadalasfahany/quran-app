@@ -6,6 +6,7 @@ import { useTheme } from '@/core/theme';
 import { PLAYER_PATTERN_SVG } from '@/features/audio/art/player-v2-art';
 import { GradientFill } from '@/shared/ui/GradientFill';
 import { UiText } from '@/shared/ui/UiText';
+import { HOME_TITLE } from '@/shared/ui/V2SectionHeader';
 import { V2PillButton } from '@/shared/ui/V2PillButton';
 
 import { AvatarStack } from './AvatarStack';
@@ -17,7 +18,7 @@ const CLUSTER = [
 ] as const;
 
 /**
- * «العب مع الآخرين» on Home (frame HomeV2): the one brand-green card in Home's body, so the game stands out, with three
+ * «العب مع الآخرين» on Home (frame HomeV3): the one brand-green card in Home's body, so the game stands out, with three
  * members' icons and its two ways in: «أنشئ غرفة» in gold and «ادخل غرفة» outlined.
  */
 export function PlayTogetherHomeCard({ onCreate, onJoin, testID = 'play-together-home' }: { onCreate: () => void; onJoin: () => void; testID?: string }) {
@@ -33,10 +34,10 @@ export function PlayTogetherHomeCard({ onCreate, onJoin, testID = 'play-together
       </View>
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-          <UiText style={{ color: colors.heroAccent, fontSize: 12 }} variant="caption" weight={600}>
+          <UiText accessibilityRole="header" style={{ color: colors.heroInk, ...HOME_TITLE }} variant="displayMd">
             {t('quizRooms.home.title')}
           </UiText>
-          <UiText accessibilityRole="header" style={{ color: colors.heroInk, fontSize: 24, lineHeight: 36 }} variant="displayMd">
+          <UiText style={{ color: colors.heroAccent }} variant="subhead" weight={600}>
             {t('quizRooms.home.headline')}
           </UiText>
           <UiText style={{ fontSize: 13 }} tone="onBrandMuted" variant="caption">

@@ -1,9 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName, UiText, V2ProgressBar } from '@/shared/ui';
+import { Icon, type IconName, UiText, V2Card, V2ProgressBar } from '@/shared/ui';
 
+import { azkarTileIcon } from '../art/home-v2-art';
+
+import { HomeCardTitle } from './HomeCardTitle';
+
+const AZKAR_ICON = { xml: azkarTileIcon };
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
 
 export type ContinueAzkarHomeResume = {
@@ -16,8 +21,8 @@ export type ContinueAzkarHomeResume = {
 };
 
 /**
- * Home's «تابع الأذكار» row (frame «HomeV2», ADR 0116). It sits inside the progress card under a hairline (see
- * DailyProgressCard) and resumes the reader at the first incomplete unit. Nothing is drawn with no resume.
+ * Home's «تابع الأذكار» card (frame «HomeV3», ADR 0153): its big title, then the session with its count and bar. The whole
+ * card resumes the reader at the first incomplete unit. Nothing is drawn with no resume.
  */
 export function ContinueAzkarHomeCard({
   resume,
@@ -36,30 +41,27 @@ export function ContinueAzkarHomeCard({
   }
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={t('common.a11yTriple', { label: resume.caption, title: resume.title, detail: resume.preview })}
-      accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], minHeight: theme.size.touchTarget }, pressed ? { opacity: theme.opacity.pressed } : null]}
+      style={{ gap: theme.space[3], paddingHorizontal: 18 }}
       testID={testID}
     >
-      <View style={{ flex: 1, gap: 6, minWidth: 0 }}>
-        <View style={{ alignItems: 'baseline', flexDirection: 'row', justifyContent: 'space-between' }}>
-          <View style={{ alignItems: 'baseline', flexDirection: 'row', gap: 6 }}>
-            <UiText tone="muted" variant="caption">
-              {resume.caption}
-            </UiText>
-            <UiText testID={`${testID}-title`} variant="subhead" weight={600}>
+      <HomeCardTitle icon={AZKAR_ICON} title={resume.caption} />
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], minHeight: theme.size.touchTarget }}>
+        <View style={{ flex: 1, gap: 6, minWidth: 0 }}>
+          <View style={{ alignItems: 'baseline', flexDirection: 'row', gap: 6, justifyContent: 'space-between' }}>
+            <UiText style={{ flexShrink: 1 }} testID={`${testID}-title`} variant="subhead" weight={600}>
               {resume.title}
             </UiText>
+            <UiText tone="muted" variant="caption">
+              {resume.preview}
+            </UiText>
           </View>
-          <UiText tone="muted" variant="caption">
-            {resume.preview}
-          </UiText>
+          <V2ProgressBar progress={resume.progress} testID={`${testID}-progress`} />
         </View>
-        <V2ProgressBar progress={resume.progress} testID={`${testID}-progress`} />
+        <Icon color={theme.colors.inkMuted} mirrorInRtl name={CHEVRON} size={theme.size.iconSm} />
       </View>
-      <Icon color={theme.colors.inkMuted} mirrorInRtl name={CHEVRON} size={theme.size.iconSm} />
-    </Pressable>
+    </V2Card>
   );
 }

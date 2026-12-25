@@ -24,8 +24,7 @@ import { usePlayerStore } from '@/features/audio/playerStore';
 import { playRecentListen } from '@/features/audio/reciter-playback';
 import { DiscoverHomeCard } from '@/features/discover/components/DiscoverHomeCard';
 import { ContinueAzkarHomeCard } from '@/features/home/components/ContinueAzkarHomeCard';
-import { ContinueReadingCard } from '@/features/home/components/ContinueReadingCard';
-import { ContinueReadingSkeleton } from '@/features/home/components/ContinueReadingSkeleton';
+import { ContinueReadingSection } from '@/features/home/components/ContinueReadingSection';
 import { DailyProgressCard } from '@/features/home/components/DailyProgressCard';
 import { HERO_BODY_OVERLAP, HomeHero } from '@/features/home/components/HomeHero';
 import { HomeAyahOfTheDay } from '@/features/home/components/HomeAyahOfTheDay';
@@ -38,8 +37,8 @@ import { HomeTileRow, type HomeTileItem } from '@/features/home/components/HomeT
 import { RecentAzkarSection } from '@/features/home/components/RecentAzkarSection';
 import { RecentListensSection } from '@/features/home/components/RecentListensSection';
 import { SelectedAzkarSection } from '@/features/home/components/SelectedAzkarSection';
-import { StreakChip } from '@/features/rewards/components/StreakChip';
 import { PlayTogetherHomeSection } from '@/features/quiz-rooms/components/PlayTogetherHomeSection';
+import { MuhasabaHomeSection } from '@/features/muhasaba/components/MuhasabaHomeSection';
 import { useSeerahMenuCard } from '@/features/seerah/availability';
 import { seerahHref } from '@/features/seerah/routes';
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
@@ -52,16 +51,15 @@ import { useSelectedAzkarItems } from '@/features/home/hooks/useSelectedAzkar';
 import { HomeKhatmasCard } from '@/features/khatma/components/HomeKhatmasCard';
 import { HomeWirdCard } from '@/features/khatma/components/HomeWirdCard';
 import { khatmaName } from '@/features/khatma/khatma-name';
-import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 import { useChosenMushafKey } from '@/features/reader/mushaf-svg/useChosenMushafKey';
 import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
-import { getVerseByKey, getVersesByIds } from '@/features/reader/data/verses';
+import { getVersesByIds } from '@/features/reader/data/verses';
 import { useAzkarMenuPreview } from '@/features/menu/hooks/useAzkarMenuPreview';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
 import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { usePrayerLocation } from '@/features/salah/hooks';
 import { useStaleContent } from '@/core/sync/useStaleContent';
-import { Screen, SkeletonGroup, StaleContentBanner, type IconName } from '@/shared/ui';
+import { Screen, StaleContentBanner, type IconName, V2SectionHeader } from '@/shared/ui';
 
 import { azkarTileIcon, duasTileIcon, hadithTileIcon, seerahTileIcon, sibhaTileIcon, surahsTileIcon } from '../art/home-v2-art';
 
@@ -85,8 +83,8 @@ const SIBHA_ICON = { xml: sibhaTileIcon };
 const SEERAH_ICON = { xml: seerahTileIcon };
 
 /**
- * Home (frame «HomeV2», ADR 0116; ADR 0034 §7). The prayer hero at the top, full-bleed, then the body: the stale notice,
- * the discover card, continue reading, today's progress (with continue Azkar under it), the wird, «العب مع الآخرين», the tiles, selected
+ * Home (frame «HomeV3», ADR 0116, 0153; ADR 0034 §7). The prayer hero at the top, full-bleed, then the body: the stale notice,
+ * the discover card, continue reading, today's progress (with «محاسبة اليوم» under it), continue Azkar, the wird, «العب مع الآخرين», the tiles, selected
  * Azkar, recent Azkar, and recent listens. Every Azkar block hides without Azkar content. The list scrolls under the tab
  * bar and the mini player, and its end clears both (`useTabContentBottom`).
  */
@@ -95,7 +93,6 @@ export function HomeScreen() {
   const theme = useTheme();
   const locale = useLocale();
   const { ready } = useContentDb();
-  const lastReadVerseKey = useLastReadVerseKey();
   // The chosen riwayah: the home cards show its text once it is on the device (ADR 0100), and Hafs otherwise.
   const chosenMushaf = useChosenMushafKey();
   const { heroAnimatedStyle, pastHero, scrollHandler, setHeroOverflow, setPastHeroAt } = useHomeHeroScroll();
@@ -128,23 +125,6 @@ export function HomeScreen() {
   const recentAzkar = useRecentAzkarItems(locale);
   // Stable, so the memoised hero row does not re-render for a new callback identity.
   const openSalah = useCallback(() => router.push('/salah' as Href), []);
-
-  const continueReading = useMemo(() => {
-    if (!ready) {
-      return undefined;
-    }
-    try {
-      const executor = openContentDb().executor;
-      const verse = getVerseByKey(executor, lastReadVerseKey);
-      const chapter = verse === undefined ? undefined : getChapter(executor, verse.chapterId);
-      if (verse === undefined || chapter === undefined) {
-        return undefined;
-      }
-      return { chapter, verse };
-    } catch {
-      return undefined;
-    }
-  }, [lastReadVerseKey, ready]);
 
   // The day's ayah. The key changes at local midnight, so the lookup is recomputed for the new day on the next render.
   const dayKey = localDateKey(new Date());
@@ -327,45 +307,25 @@ export function HomeScreen() {
               <View style={{ gap: theme.space[3] }} testID="home-body">
                 <StaleContentBanner visible={stale} />
                 <DiscoverHomeCard />
-                {!ready ? (
-                  <SkeletonGroup testID="home-continue-loading">
-                    <ContinueReadingSkeleton testID="home-continue-reading-skeleton" />
-                  </SkeletonGroup>
-                ) : null}
-                {continueReading ? (
-                  <HomeRiwayahVerse ayah={continueReading.verse.verseNumber} shown={chosenMushaf} surah={continueReading.verse.chapterId}>
-                    {(riwayah) => (
-                      <ContinueReadingCard
-                        ayah={continueReading.verse.verseNumber}
-                        ayahLabel={riwayah?.numberLabel}
-                        face={riwayah?.face}
-                        juz={continueReading.verse.juz}
-                        onPress={() => router.push(`/read/${continueReading.verse.verseKey}?place=1` as Href)}
-                        page={continueReading.verse.page}
-                        surahName={chapterDisplayName(continueReading.chapter, locale)}
-                        streak={<StreakChip />}
-                        text={riwayah === null ? continueReading.verse.textUthmani : riwayah.plainText}
-                      />
-                    )}
-                  </HomeRiwayahVerse>
-                ) : null}
+                <ContinueReadingSection />
                 <DailyProgressCard
                   lines={progress.lines}
                   onOpenGoals={() => router.push('/daily-goals' as Href)}
                   percent={progress.percent}
                 >
-                  {azkarAvailable && continueAzkar ? (
-                    <ContinueAzkarHomeCard
-                      onPress={() => router.push(continueAzkar.href)}
-                      resume={{
-                        caption: continueAzkar.caption,
-                        preview: continueAzkar.preview,
-                        progress: continueAzkar.progress ?? 0,
-                        title: continueAzkar.title,
-                      }}
-                    />
-                  ) : null}
+                  <MuhasabaHomeSection />
                 </DailyProgressCard>
+                {azkarAvailable && continueAzkar ? (
+                  <ContinueAzkarHomeCard
+                    onPress={() => router.push(continueAzkar.href)}
+                    resume={{
+                      caption: continueAzkar.caption,
+                      preview: continueAzkar.preview,
+                      progress: continueAzkar.progress ?? 0,
+                      title: continueAzkar.title,
+                    }}
+                  />
+                ) : null}
                 {/* Several khatmas get their own card even when the wird is a tracked goal: the progress row shows one. */}
                 {homeWird && homeWird.startedCount > 1 ? (
                   <HomeKhatmasCard
@@ -417,6 +377,8 @@ export function HomeScreen() {
                   })}
                 />
                 {ayahOfTheDay ? (
+                  <View style={{ gap: theme.space[2] }}>
+                  <V2SectionHeader size="lg" title={t('home.ayahOfTheDay.title')} />
                   <HomeRiwayahVerse ayah={ayahOfTheDay.verse.verseNumber} shown={chosenMushaf} surah={ayahOfTheDay.verse.chapterId}>
                     {(riwayah) => (
                       <HomeAyahOfTheDay
@@ -427,6 +389,7 @@ export function HomeScreen() {
                       />
                     )}
                   </HomeRiwayahVerse>
+                  </View>
                 ) : null}
               </View>
             </ContentColumn>

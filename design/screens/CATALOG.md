@@ -59,7 +59,7 @@ Total: **603** frames · **30** stacks
 | `ZakatFitrV2` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2Shafii` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (بطاقة «العب مع الآخرين») |
-| `HomeV3` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم (بانتظار الموافقة) |
+| `HomeV3` | redesign-v2 | watch | ar-light | source | الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم |
 | `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين») |
 | `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين») |
 | `HomeV2Dark` | redesign-v2 | watch | dark | source | الرئيسية v2 · داكن (بطاقة «العب مع الآخرين») |
@@ -305,11 +305,11 @@ Total: **603** frames · **30** stacks
 | `SibhaResetDialog` | home | compact | ar-light | source | Misbaha · reset confirmation |
 | `SibhaResetDialogDark` | home | compact | dark | source | Misbaha · reset confirmation, dark |
 | `DailyGoalsSheet` | home | compact | ar-light | source | Daily goals · sheet |
-| `MuhasabaFriday` | home | watch | ar-light | awaiting-approval | المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي (بانتظار الموافقة) |
-| `Muhasaba` | home | watch | ar-light | awaiting-approval | المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره (بانتظار الموافقة) |
-| `MuhasabaWeek` | home | watch | ar-light | awaiting-approval | المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم (بانتظار الموافقة) |
-| `MuhasabaSetup` | home | watch | ar-light | awaiting-approval | المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول (بانتظار الموافقة) |
-| `MuhasabaFridayDark` | home | watch | dark | awaiting-approval | المحاسبة اليومية · الجمعة · داكن (بانتظار الموافقة) |
+| `MuhasabaFriday` | home | watch | ar-light | source | المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي |
+| `Muhasaba` | home | watch | ar-light | source | المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره |
+| `MuhasabaWeek` | home | watch | ar-light | source | المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم |
+| `MuhasabaSetup` | home | watch | ar-light | source | المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول |
+| `MuhasabaFridayDark` | home | watch | dark | source | المحاسبة اليومية · الجمعة · داكن |
 | `HomeDailyProgressEmpty` | home | compact | ar-light | source | Home · daily progress · empty state |
 | `HomeNextPrayerNoLocation` | home | compact | ar-light | source | Home · next prayer · no location |
 | `WhatsNew` | home | compact | ar-light | source | «ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |
@@ -539,7 +539,7 @@ Total: **603** frames · **30** stacks
 | `RewardsEmpty` | rewards | watch | ar-light | source | الأوسمة · مستخدم جديد، لا مواظبة بعد |
 | `StreakCalendar` | rewards | watch | ar-light | source | المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا |
 | `MyQuranV2` | rewards | watch | ar-light | source | مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦) |
-| `MyQuranV3` | rewards | watch | ar-light | awaiting-approval | مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع (بانتظار الموافقة) |
+| `MyQuranV3` | rewards | watch | ar-light | source | مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع |
 | `MyQuranV2Dark` | rewards | watch | dark | source | مصحفي · لوحتي · داكن (موافَق ٢٢ ديسمبر ٢٠٢٦) |
 | `MyQuranV2Bookmarks` | rewards | watch | ar-light | source | مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦) |
 | `BadgeDetailSheet` | rewards | watch | ar-light | source | تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) |

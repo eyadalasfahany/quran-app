@@ -62,7 +62,7 @@ export function HomeKhatmasCard({
 
   return (
     <View style={{ gap: theme.space[2] }} testID={testID}>
-      <V2SectionHeader actionLabel={t('home.selectedAzkar.all')} onAction={onSeeAll} testID={`${testID}-header`} title={t('khatma.homeMore.title')} />
+      <V2SectionHeader actionLabel={t('home.selectedAzkar.all')} onAction={onSeeAll} size="lg" testID={`${testID}-header`} title={t('khatma.homeMore.title')} />
       <V2Card style={{ padding: 0 }} testID={`${testID}-card`}>
         <Pressable
           accessibilityLabel={[name, percentLabel, subtitle].join(spokenComma(locale))}

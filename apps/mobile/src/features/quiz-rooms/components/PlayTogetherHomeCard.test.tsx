@@ -9,8 +9,8 @@ describe('PlayTogetherHomeCard', () => {
     const onCreate = jest.fn();
     const onJoin = jest.fn();
     await renderUi(<PlayTogetherHomeCard onCreate={onCreate} onJoin={onJoin} />);
-    expect(screen.getByRole('header', { name: 'غرفة لك ولمن تحب' })).toBeTruthy();
-    expect(screen.getByText('العب مع الآخرين')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'العب مع الآخرين' })).toBeTruthy();
+    expect(screen.getByText('غرفة لك ولمن تحب')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'أنشئ غرفة' }));
     await fireEvent.press(screen.getByRole('button', { name: 'ادخل غرفة' }));
     expect(onCreate).toHaveBeenCalledTimes(1);

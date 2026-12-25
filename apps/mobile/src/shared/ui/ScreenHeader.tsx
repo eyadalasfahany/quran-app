@@ -15,6 +15,7 @@ const DISPLAY_MD_LINE = Math.round(DISPLAY_MD.size * amiriNaturalLeading);
 // field) go in children.
 export function ScreenHeader({
   title,
+  subtitle,
   hint,
   leading,
   trailing,
@@ -22,6 +23,8 @@ export function ScreenHeader({
   testID,
 }: {
   title?: string;
+  /** A short line right under the title, beside the leading control (the day of «محاسبة اليوم»). */
+  subtitle?: string;
   hint?: string;
   leading?: ReactNode;
   trailing?: ReactNode;
@@ -37,18 +40,24 @@ export function ScreenHeader({
       {title ? (
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
           {leading}
-          <UiText
-            accessibilityRole="header"
-            style={{
-              flex: 1,
-              lineHeight: DISPLAY_MD_LINE,
-              paddingBottom: theme.space[1],
-              paddingTop: theme.space[2],
-            }}
-            variant="displayMd"
-          >
-            {title}
-          </UiText>
+          <View style={{ flex: 1 }}>
+            <UiText
+              accessibilityRole="header"
+              style={{
+                lineHeight: DISPLAY_MD_LINE,
+                paddingBottom: theme.space[1],
+                paddingTop: theme.space[2],
+              }}
+              variant="displayMd"
+            >
+              {title}
+            </UiText>
+            {subtitle ? (
+              <UiText tone="muted" variant="caption">
+                {subtitle}
+              </UiText>
+            ) : null}
+          </View>
           {trailing}
         </View>
       ) : null}

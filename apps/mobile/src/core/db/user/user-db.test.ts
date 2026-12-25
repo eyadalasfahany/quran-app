@@ -72,6 +72,7 @@ describe('user.db schema', () => {
       'khatma_logs',
       'khatma_plans',
       'khatma_reminders',
+      'muhasaba_days',
       'my_duas',
       'names_favorites',
       'notes',
@@ -323,6 +324,7 @@ describe('user.db schema', () => {
       '0012_khatma_multiple',
       '0013_rewards_activity',
       '0014_quiz_answers',
+      '0015_muhasaba_days',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');

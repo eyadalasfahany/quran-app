@@ -6,6 +6,7 @@ import { Linking, ScrollView, View } from 'react-native';
 
 import { ContentColumn } from '@/core/layout';
 import { useTheme } from '@/core/theme';
+import { AMGAD_SAMIR_URL } from '@/features/muhasaba/routes';
 import { SettingsGroup } from '@/features/settings/components/SettingsGroup';
 import { SettingsHeader } from '@/features/settings/components/SettingsHeader';
 import { useSeerahBook } from '@/features/seerah/hooks';
@@ -35,6 +36,8 @@ const SOURCES: readonly SourceEntry[] = [
   { key: 'hadithjson', url: 'https://github.com/AhmedBaset/hadith-json', i18n: 'hadith.sources' },
   // The explanations of the 99 names (ADR 0147).
   { key: 'khattabi', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', i18n: 'names.sources' },
+  // «محاسبة اليوم» (ADR 0153).
+  { key: 'amgadsamir', url: AMGAD_SAMIR_URL, i18n: 'muhasaba.sources' },
   // Phase 8: the Seerah book (ADR 0091) and the coastlines its map is drawn from (frame SeerahSources).
   { key: 'seerahOpeniti', text: 'openiti', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', i18n: 'seerah.sources', seerahBook: true },
   { key: 'naturalEarth', url: 'https://www.naturalearthdata.com', i18n: 'seerah.sources' },

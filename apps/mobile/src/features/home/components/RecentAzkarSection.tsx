@@ -2,7 +2,7 @@ import type { Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { UiText } from '@/shared/ui';
+import { V2SectionHeader } from '@/shared/ui';
 
 import { RecentAzkarRow } from './RecentAzkarRow';
 
@@ -36,9 +36,7 @@ export function RecentAzkarSection({
 
   return (
     <View style={{ gap: SECTION_GAP }} testID={testID}>
-      <UiText accessibilityRole="header" tone="muted" variant="headline">
-        {t('home.recentAzkar.heading')}
-      </UiText>
+      <V2SectionHeader size="lg" title={t('home.recentAzkar.heading')} />
       {items.map((item) => (
         <RecentAzkarRow
           key={item.key}

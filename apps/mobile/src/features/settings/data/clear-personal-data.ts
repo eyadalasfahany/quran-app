@@ -11,6 +11,7 @@ import { resyncGoalReminders } from '@/features/reminders/data/goal-sync';
 import { resyncPrayerNotifications } from '@/features/salah/data/notifications';
 import { syncZakatReminder } from '@/features/zakat/reminders/zakat-reminder-service';
 import { dropPendingActivity } from '@/features/rewards/recording/buffer';
+import { notifyMuhasaba } from '@/features/muhasaba/data/store';
 import { resetQuizStore } from '@/features/quiz/data/quiz-store';
 import { setChallengeSession, setRoomSession } from '@/features/quiz-rooms/data/instance';
 import { resetRewardsStore } from '@/features/rewards/state/rewards-store';
@@ -82,6 +83,7 @@ export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
   }
   resetRewardsStore();
   resetQuizStore();
+  notifyMuhasaba();
   setRoomSession(null);
   setChallengeSession(null);
 

@@ -211,6 +211,9 @@ export default function RootLayout() {
         <Stack.Screen name="khatma/form" options={pushOptions} />
         <Stack.Screen name="asmaa/index" options={pushOptions} />
         <Stack.Screen name="asmaa/[slug]" options={pushOptions} />
+        <Stack.Screen name="muhasaba/index" options={pushOptions} />
+        <Stack.Screen name="muhasaba/week" options={pushOptions} />
+        <Stack.Screen name="muhasaba/setup" options={pushOptions} />
         <Stack.Screen name="rewards/index" options={pushOptions} />
         <Stack.Screen name="rewards/streak" options={pushOptions} />
         <Stack.Screen name="rewards/badge/[id]" options={sheetScreenOptions} />

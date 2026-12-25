@@ -46,6 +46,7 @@ describe('clearLocalUserData', () => {
       'read_pages',
       'badges_earned',
       'quiz_answers',
+      'muhasaba_days',
     ]);
   });
 

@@ -14,6 +14,8 @@ import { seerahHref } from '@/features/seerah/routes';
 import { useDuasAvailable } from '@/features/duas/data/hooks';
 import { MosquesMenuCard } from '@/features/mosques/components/MosquesMenuCard';
 import { duasHref } from '@/features/duas/routes';
+import { MUHASABA_ICON } from '@/features/muhasaba/art';
+import { muhasabaHref } from '@/features/muhasaba/routes';
 import { useNamesAvailable } from '@/features/names/data/hooks';
 import { namesHref } from '@/features/names/routes';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
@@ -138,6 +140,14 @@ export function MenuScreen() {
           <MenuGroup testID="menu-section-worship" title={t('menu.sections.worship')} tone="gold">
             <MosquesMenuCard onPress={() => router.push('/mosques' as Href)} />
             <V2ListGroup testID="menu-section-worship-list">
+              <V2ListRow
+                icon={MUHASABA_ICON}
+                onPress={() => router.push(muhasabaHref.today)}
+                subtitle={t('muhasaba.menuSubtitle')}
+                testID="menu-card-muhasaba"
+                title={t('muhasaba.title')}
+                tone="gold"
+              />
               {azkar.available ? (
                 <V2ListRow
                   icon={ART.azkar}

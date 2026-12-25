@@ -4,20 +4,22 @@ import { Pressable, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { UiText, V2Card, V2Ring } from '@/shared/ui';
+import { type IconName, UiText, V2Card, V2Ring } from '@/shared/ui';
 
 import type { DailyProgressLine } from '../hooks/useDailyProgress';
 
+import { HomeCardTitle } from './HomeCardTitle';
 import { DailyProgressEmpty } from './DailyProgressEmpty';
 import { DailyProgressRow } from './DailyProgressRow';
 
+const PROGRESS_ICON: IconName = { ios: 'sparkle', android: 'star' };
 const RING_SIZE = 72;
 const RING_STROKE = 8;
 
 /**
- * Home's «تقدّم اليوم» card (frame «HomeV2», ADR 0116, ADR 0034 §5): a ring for today's total and a row per goal the
+ * Home's «تقدّم اليوم» card (frame «HomeV3», ADR 0116, 0153, ADR 0034 §5): a ring for today's total and a row per goal the
  * user chose, with «تعديل» to open the goals sheet. With nothing chosen it shows the prompt instead. `children` (the
- * continue-Azkar row) sit under a hairline, below the rows.
+ * «محاسبة اليوم» row) follow the goals; the ring counts the goals alone.
  */
 export function DailyProgressCard({
   percent,
@@ -40,11 +42,8 @@ export function DailyProgressCard({
 
   return (
     <V2Card style={{ gap: theme.space[3], paddingHorizontal: 18, paddingVertical: 16 }} testID={testID}>
-      <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <UiText accessibilityRole="header" style={{ fontSize: 20, lineHeight: 28 }} variant="displaySm">
-          {t('home.dailyProgress.title')}
-        </UiText>
-        {hasGoals ? (
+      <HomeCardTitle
+        action={hasGoals ? (
           <Pressable
             accessibilityLabel={t('home.dailyProgress.edit')}
             accessibilityRole="button"
@@ -56,8 +55,10 @@ export function DailyProgressCard({
               {t('home.dailyProgress.edit')}
             </UiText>
           </Pressable>
-        ) : null}
-      </View>
+        ) : undefined}
+        icon={PROGRESS_ICON}
+        title={t('home.dailyProgress.title')}
+      />
       {hasGoals ? (
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[4] }}>
           <V2Ring
@@ -76,17 +77,15 @@ export function DailyProgressCard({
             {lines.map((line) => (
               <DailyProgressRow done={line.done} key={line.key} label={line.label} testID={`${testID}-${line.key}`} value={line.value} />
             ))}
+            {children}
           </View>
         </View>
       ) : (
-        <DailyProgressEmpty onSetGoals={onOpenGoals} testID={`${testID}-empty`} />
-      )}
-      {children ? (
         <>
-          <View style={{ backgroundColor: colors.cardStroke, height: theme.stroke.hairline }} />
+          <DailyProgressEmpty onSetGoals={onOpenGoals} testID={`${testID}-empty`} />
           {children}
         </>
-      ) : null}
+      )}
     </V2Card>
   );
 }

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useTheme } from '@/core/theme';
+import { ContinueReadingSection } from '@/features/home/components/ContinueReadingSection';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useRewards, useStreaks } from '@/features/rewards/state/rewards-store';
 import { KnowledgeLevelCard } from '@/features/quiz/components/KnowledgeLevelCard';
@@ -30,7 +31,7 @@ export type MyQuranDashboardProps = {
 };
 
 /**
- * «لوحتي»: the knowledge level first (once the quiz is installed), today and the week with the reading streak, the badges and
+ * «لوحتي» (frame «MyQuranV3»): «تابع القراءة» first, the knowledge level (once the quiz is installed), today and the week with the reading streak, the badges and
  * khatma tiles, the period's chart, and the rest of the app. One scrolling column on every window (no two columns on an iPad), centred and capped at WIDE_COLUMN_MAX_WIDTH.
  */
 export function MyQuranDashboard({
@@ -61,6 +62,7 @@ export function MyQuranDashboard({
       style={{ alignSelf: 'center', gap: theme.space[3], maxWidth: WIDE_COLUMN_MAX_WIDTH, width: '100%' }}
       testID={testID}
     >
+      <ContinueReadingSection />
       {quizReady ? <KnowledgeLevelCard onStart={onOpenQuiz} testID="dashboard-quiz" variant="dashboard" /> : null}
       {week !== null ? (
         <TodayCard

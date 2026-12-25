@@ -5,6 +5,7 @@ import { SESSION_UNIT_KEY } from '@/features/azkar/data/progress';
 import { METRIC_PREFIXES, metricId } from '../data/metrics';
 import { addActivityUpTo } from '../data/activity-repository';
 import { deferActivity, reportActivity } from './buffer';
+import { reportMuhasabaSession, reportMuhasabaUnits } from '@/features/muhasaba/data/recording';
 
 const CATEGORY_SCOPE_PREFIX = 'category:';
 
@@ -51,6 +52,8 @@ export function reportAzkarCompletion(
   input: { scopeKey: string; before: ReadonlySet<string>; after: ReadonlySet<string> },
   lookup: AzkarLookup = contentLookup,
 ): void {
+  // The everyday duas count for «محاسبة اليوم» wherever they are read: a topic, a session or a single entry.
+  reportMuhasabaUnits([...input.after].filter((key) => key !== SESSION_UNIT_KEY && !input.before.has(key)));
   if (!input.scopeKey.startsWith(CATEGORY_SCOPE_PREFIX)) {
     return;
   }
@@ -65,6 +68,7 @@ export function reportAzkarCompletion(
     if (!wasComplete && isComplete) {
       const metric = metricId(METRIC_PREFIXES.azkarSession, categoryId);
       deferActivity((store) => addActivityUpTo(metric, sessionDailyLimit(categoryId), store));
+      reportMuhasabaSession(categoryId);
     }
   } catch (error) {
     console.warn('Azkar session was not counted.', error);

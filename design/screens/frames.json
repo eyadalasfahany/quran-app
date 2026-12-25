@@ -1202,12 +1202,12 @@
     {
       "id": "HomeV3",
       "stack": "redesign-v2",
-      "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم (بانتظار الموافقة)",
+      "caption": "الرئيسية · عناوين البطاقات كبيرة مع رمز لكل بطاقة، وبطاقة مستقلة لـ«تابع الأذكار»، وصف «محاسبة اليوم» في تقدّم اليوم",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV3.html",
-      "bytes": 41551
+      "bytes": 40941
     },
     {
       "id": "HomeV2Isha",
@@ -1287,7 +1287,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3.html",
-      "bytes": 32169
+      "bytes": 32884
     },
     {
       "id": "MenuV3Light",
@@ -1297,7 +1297,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3Light.html",
-      "bytes": 30242
+      "bytes": 30957
     },
     {
       "id": "MenuMosques",
@@ -3662,52 +3662,52 @@
     {
       "id": "MuhasabaFriday",
       "stack": "home",
-      "caption": "المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي (بانتظار الموافقة)",
+      "caption": "المحاسبة اليومية · اليوم · الجمعة: قسم «أعمال الجمعة» أولًا، والظهر بلا سنة قبلية، ولا صيام؛ القسم التالي مفتوح والباقي مطوي",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/home/MuhasabaFriday.html",
-      "bytes": 18065
+      "bytes": 18031
     },
     {
       "id": "Muhasaba",
       "stack": "home",
-      "caption": "المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره (بانتظار الموافقة)",
+      "caption": "المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/home/Muhasaba.html",
-      "bytes": 19445
+      "bytes": 19411
     },
     {
       "id": "MuhasabaWeek",
       "stack": "home",
-      "caption": "المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم (بانتظار الموافقة)",
+      "caption": "المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/home/MuhasabaWeek.html",
-      "bytes": 30465
+      "bytes": 30431
     },
     {
       "id": "MuhasabaSetup",
       "stack": "home",
-      "caption": "المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول (بانتظار الموافقة)",
+      "caption": "المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/home/MuhasabaSetup.html",
-      "bytes": 7552
+      "bytes": 10498
     },
     {
       "id": "MuhasabaFridayDark",
       "stack": "home",
-      "caption": "المحاسبة اليومية · الجمعة · داكن (بانتظار الموافقة)",
+      "caption": "المحاسبة اليومية · الجمعة · داكن",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/home/MuhasabaFridayDark.html",
-      "bytes": 17904
+      "bytes": 17870
     },
     {
       "id": "HomeDailyProgressEmpty",
@@ -6002,12 +6002,12 @@
     {
       "id": "MyQuranV3",
       "stack": "rewards",
-      "caption": "مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع (بانتظار الموافقة)",
+      "caption": "مصحفي · لوحتي: بطاقة «تابع القراءة» أولًا، ثم اليوم والأسبوع",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/MyQuranV3.html",
-      "bytes": 23970
+      "bytes": 23360
     },
     {
       "id": "MyQuranV2Dark",

@@ -16,6 +16,7 @@ import m0011 from './0011_lovely_maverick.sql';
 import m0012 from './0012_khatma_multiple.sql';
 import m0013 from './0013_rewards_activity.sql';
 import m0014 from './0014_quiz_answers.sql';
+import m0015 from './0015_muhasaba_days.sql';
 
   export default {
     journal,
@@ -34,7 +35,8 @@ m0010,
 m0011,
 m0012,
 m0013,
-m0014
+m0014,
+m0015
     }
   }
   

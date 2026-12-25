@@ -36,6 +36,16 @@ jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
 }));
 
+// An empty in-memory user database, for the «محاسبة اليوم» row.
+jest.mock('@/core/db/user/open', () => {
+  let executor: unknown;
+  return {
+    ...jest.requireActual<typeof import('@/core/db/user/open')>('@/core/db/user/open'),
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    openUserDb: () => ({ executor: (executor ??= require('../../../../jest/azkar-test-db').openAzkarUserDb().executor) }),
+  };
+});
+
 // No active Khatma plan by default; the wird tests set the plans.
 const mockPlan: { plans: unknown[] } = { plans: [] };
 jest.mock('@/features/khatma/data', () => ({

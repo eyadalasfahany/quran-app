@@ -38,7 +38,7 @@ export function RecentListensSection({
   if (loading) {
     return (
       <View style={{ gap: SECTION_GAP }} testID={testID}>
-        <V2SectionHeader title={heading} />
+        <V2SectionHeader size="lg" title={heading} />
         <SkeletonGroup style={{ gap: SECTION_GAP }} testID={`${testID}-loading`}>
           {SKELETON_NAME_WIDTHS.map((width) => (
             <RecentListenRowSkeleton key={width} nameWidth={width} />
@@ -54,7 +54,7 @@ export function RecentListensSection({
 
   return (
     <View style={{ gap: SECTION_GAP }} testID={testID}>
-      <V2SectionHeader title={heading} />
+      <V2SectionHeader size="lg" title={heading} />
       {items.map((item) => (
         <RecentListenRow
           key={item.key}

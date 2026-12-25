@@ -10,10 +10,9 @@ const text = 'نص تجريبي ١ — ليس قرآنًا';
 const props = { ayahNumber: 28, onOpen: () => undefined, surahName: 'الرعد', text, verseKey: '13:28' };
 
 describe('AyahOfTheDayCard', () => {
-  it('shows the title chip, the surah and ayah number in locale digits, and the text as given', async () => {
+  it('shows the surah and ayah number in locale digits, and the text as given', async () => {
     const view = await renderUi(<AyahOfTheDayCard {...props} />);
 
-    expect(view.getByText('آية اليوم')).toBeOnTheScreen();
     expect(view.getByText('الرعد · ٢٨')).toBeOnTheScreen();
     // The stored text sits whole between the ornate brackets, and the spoken label is the ayah alone.
     expect(view.getByText(`﴿ ${text} ﴾`)).toBeOnTheScreen();
@@ -52,7 +51,6 @@ describe('AyahOfTheDayCard', () => {
   it('reads in English with English digits', async () => {
     const view = await renderUi(<AyahOfTheDayCard {...props} onSave={() => undefined} surahName="Ar-Ra'd" />, { locale: 'en' });
 
-    expect(view.getByText('Ayah of the day')).toBeOnTheScreen();
     expect(view.getByText("Ar-Ra'd · 28")).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'Open in the mushaf' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'Save ayah' })).toBeOnTheScreen();
