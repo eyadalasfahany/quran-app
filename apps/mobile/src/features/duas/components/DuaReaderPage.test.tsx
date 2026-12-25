@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 
+import type { DuaPager } from '../data/category-pager';
 import { DuaReaderPage } from './DuaReaderPage';
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -14,7 +15,12 @@ jest.mock('expo-router', () => ({
 }));
 
 // Fixture text only: no dua is written here.
-const PAGER = { position: 2, total: 3, previousHref: '/fixture/0', nextHref: '/fixture/2' };
+const PAGER: DuaPager = {
+  position: 2,
+  total: 3,
+  previousHref: '/duas/category/quran/0',
+  nextHref: '/duas/category/quran/2',
+};
 
 describe('DuaReaderPage', () => {
   it.each(locales)('draws the header, the card and its actions (%s)', async (locale) => {

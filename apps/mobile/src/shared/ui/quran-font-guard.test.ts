@@ -28,7 +28,7 @@ function sourceFiles(dir: string): string[] {
 describe('the Hafs font is named only where the glyph map applies', () => {
   it('is used only in the allow-list', () => {
     const outside = sourceFiles(SRC)
-      .map((path) => relative(SRC, path))
+      .map((path) => relative(SRC, path).replaceAll('\\', '/'))
       .filter((path) => !ALLOWED.has(path))
       .filter((path) => PATTERN.test(readFileSync(join(SRC, path), 'utf8')));
 

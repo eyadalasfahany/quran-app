@@ -34,9 +34,10 @@ declare global {
 const RECORD = { key: 'warsh' as const, resourceId: 31, version: 1, sha256: 'x', sizeBytes: 1, installedAt: 1 };
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'riwayah-recovery-'));
+  // The app builds its paths with «/», so the fixture paths must match on Windows too.
+  root = mkdtempSync(join(tmpdir(), 'riwayah-recovery-')).replaceAll('\\', '/');
   globalThis.__riwayahRoot = root;
-  packFile = join(root, 'riwayah-text-warsh-1.db');
+  packFile = `${root}/riwayah-text-warsh-1.db`;
   buildRiwayahTextPackFile(packFile, { key: 'warsh', resourceId: 31, version: 1 });
   writeFileSync(join(root, 'riwayah-text-warsh-1.ttf'), 'FIXTURE font');
   storage.remove(storageKeys.riwayahText.installed('warsh'));
@@ -44,7 +45,7 @@ beforeEach(() => {
   // The device file checks go through the in-memory file system of the jest setup.
   resetFakeFileSystem();
   putFile(packFile, 1);
-  putFile(join(root, 'riwayah-text-warsh-1.ttf'), 1);
+  putFile(`${root}/riwayah-text-warsh-1.ttf`, 1);
 });
 
 afterEach(() => {
@@ -86,7 +87,7 @@ describe('a damaged or missing riwayah text file', () => {
   it('returns null when the pack file is gone', () => {
     closeRiwayahText('warsh');
     resetFakeFileSystem();
-    putFile(join(root, 'riwayah-text-warsh-1.ttf'), 1);
+    putFile(`${root}/riwayah-text-warsh-1.ttf`, 1);
     expect(openRiwayahText('warsh')).toBeNull();
     expect(getInstalledRiwayahText('warsh')).toBeDefined();
   });

@@ -21,7 +21,7 @@ function scrollTags(source: string): string[] {
 }
 
 describe('the reader never scrolls to the top on a tap at the top edge', () => {
-  const tags = pageFiles().flatMap((file) => scrollTags(readFileSync(file, 'utf8')).map((tag) => ({ file: file.slice(READER.length + 1), tag })));
+  const tags = pageFiles().flatMap((file) => scrollTags(readFileSync(file, 'utf8')).map((tag) => ({ file: file.slice(READER.length + 1).replaceAll('\\', '/'), tag })));
 
   it('finds the lists of Reading, Mushaf and Focus', () => {
     expect(new Set(tags.map(({ file }) => file))).toEqual(

@@ -13,6 +13,7 @@ const NOT_IN_A_SHEET = [
 describe('sheets (ADR 0139)', () => {
   it('scroll only through SheetScrollView, so at half a swipe lifts the sheet instead of scrolling inside it', () => {
     const offenders = (readdirSync(ROOT, { recursive: true }) as string[])
+      .map((file) => file.replaceAll('\\', '/'))
       .filter((file) => /Sheet[A-Za-z]*\.tsx$/.test(file) && !NOT_IN_A_SHEET.includes(file))
       .filter((file) => {
         const source = readFileSync(join(ROOT, file), 'utf8');
