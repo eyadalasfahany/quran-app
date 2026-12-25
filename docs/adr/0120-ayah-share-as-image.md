@@ -92,5 +92,5 @@ The ayah sheet's «مشاركة» tile shares the ayah as text (`ayahShareText`:
       In 9:16 the logo sits 96 px from the top.
     - **Preview.** It keeps the same height for both shapes, so the controls do not move when the shape changes.
     - **Fixed with it.** The second corner ornament of the white and cream cards is at the bottom, as the frame draws it; the app drew it at the top.
-    - Frames: `AyahShareImage`, `AyahShareImageWide`, `AyahShareImageCard`, `AyahShareImageCardWide` (new or changed parts wait for the developer's approval).
+    - Frames: `AyahShareImage`, `AyahShareImageWide`, `AyahShareImageCard`, `AyahShareImageCardWide` (approved by the developer, 25 Dec 2026).
       JS only: it ships as an EAS Update.
