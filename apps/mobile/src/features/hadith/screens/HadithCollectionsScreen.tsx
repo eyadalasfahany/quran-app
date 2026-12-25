@@ -7,7 +7,7 @@ import { useContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn, WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
-import { useTabRailSideInset } from '@/core/layout/TabRailContext';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useOnline } from '@/core/network/useOnline';
 import { goBackOr } from '@/core/navigation/go-back';
 import { runDeviceContentSync } from '@/core/sync';
@@ -51,7 +51,7 @@ export function HadithCollectionsScreen({ testID = 'screen-hadith-collections' }
   const byId = useHadithDownloads((state) => state.byId);
   const online = useOnline();
   const [viewMode, setViewMode] = useViewMode(storageKeys.hadithViewMode);
-  const railSide = useTabRailSideInset();
+  const sideClear = useSideClear();
   useEnsureHadithExplanations();
 
   const ordered = useMemo(() => orderCatalogEntries(entries), [entries]);
@@ -147,7 +147,7 @@ export function HadithCollectionsScreen({ testID = 'screen-hadith-collections' }
   }
 
   return (
-    <Screen railInset={false} testID={testID} topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
       <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         <HadithIndexHero
           archTop={lastPlace !== undefined && lastCollection !== undefined ? ARCH_TOP_LAST_PLACE : ARCH_TOP_FAN}
@@ -157,7 +157,7 @@ export function HadithCollectionsScreen({ testID = 'screen-hadith-collections' }
           title={lastPlace !== undefined && lastCollection !== undefined ? t('hadith.title') : undefined}
           trailing={trailing}
         />
-        <View style={{ paddingStart: railSide }}>
+        <View style={sideClear}>
           <ContentColumn gutter={theme.size.gutterHome} maxWidth={WIDE_COLUMN_MAX_WIDTH}>
             <View style={{ gap: 12 }}>
               <SearchPill label={t('hadith.search.placeholder')} onPress={() => router.push(hadithHref.search)} testID="hadith-list-search" />

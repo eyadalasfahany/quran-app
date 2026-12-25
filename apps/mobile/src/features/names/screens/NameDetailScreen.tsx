@@ -6,6 +6,7 @@ import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
 import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
@@ -29,6 +30,7 @@ import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug: string; testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const sideClear = useSideClear();
   const locale = useLocale();
   const available = useNamesAvailable();
   const detail = useNameDetail(slug);
@@ -44,9 +46,11 @@ export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug
 
   if (!available || !detail) {
     return (
-      <Screen testID={testID} topInset={false}>
+      <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
         <IndexHero onBack={back} testID="name-hero-scene" />
-        <ContentColumn gutter={theme.size.gutterHome}>{available ? null : <NamesUnavailableState />}</ContentColumn>
+        <View style={[sideClear, { flex: 1 }]}>
+          <ContentColumn gutter={theme.size.gutterHome}>{available ? null : <NamesUnavailableState />}</ContentColumn>
+        </View>
       </Screen>
     );
   }
@@ -56,7 +60,7 @@ export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug
   const sourceHadith = namesSourceHadith(detail.list.listSlug);
 
   return (
-    <Screen testID={testID} topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
       <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         <IndexHero
           archTop={77}
@@ -66,26 +70,28 @@ export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug
           onBack={back}
           testID="name-hero-scene"
         />
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <View style={{ gap: 14 }}>
-            {detail.meaning ? <NameMeaningCard text={detail.meaning.text} /> : null}
-            <NameSourceBlock
-              meaningSource={detail.meaning?.sourceName ?? null}
-              note={detail.sourceNote}
-              onSourcePress={sourceHadith && (() => openHadith(sourceHadith.collection, sourceHadith.hadithNumber))}
-              sourceLabel={detail.list.sourceLabelAr}
-            />
-            {detail.references.map((reference) => (
-              <NameReferenceRow key={reference.verseKey} onPress={() => router.push(`/read/${reference.verseKey}`)} reference={reference} />
-            ))}
-            <NamePager
-              hasNext={neighbours.next !== null}
-              hasPrevious={neighbours.previous !== null}
-              onNext={() => neighbours.next && router.replace(namesHref.detail(neighbours.next))}
-              onPrevious={() => neighbours.previous && router.replace(namesHref.detail(neighbours.previous))}
-            />
-          </View>
-        </ContentColumn>
+        <View style={sideClear}>
+          <ContentColumn gutter={theme.size.gutterHome}>
+            <View style={{ gap: 14 }}>
+              {detail.meaning ? <NameMeaningCard text={detail.meaning.text} /> : null}
+              <NameSourceBlock
+                meaningSource={detail.meaning?.sourceName ?? null}
+                note={detail.sourceNote}
+                onSourcePress={sourceHadith && (() => openHadith(sourceHadith.collection, sourceHadith.hadithNumber))}
+                sourceLabel={detail.list.sourceLabelAr}
+              />
+              {detail.references.map((reference) => (
+                <NameReferenceRow key={reference.verseKey} onPress={() => router.push(`/read/${reference.verseKey}`)} reference={reference} />
+              ))}
+              <NamePager
+                hasNext={neighbours.next !== null}
+                hasPrevious={neighbours.previous !== null}
+                onNext={() => neighbours.next && router.replace(namesHref.detail(neighbours.next))}
+                onPrevious={() => neighbours.previous && router.replace(namesHref.detail(neighbours.previous))}
+              />
+            </View>
+          </ContentColumn>
+        </View>
       </ScrollView>
     </Screen>
   );

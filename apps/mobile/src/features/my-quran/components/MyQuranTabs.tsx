@@ -5,7 +5,7 @@ import { useTheme } from '@/core/theme';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 
 import { Chip } from '@/shared/ui/Chip';
-import { useStartAlignedScroll } from '@/shared/ui/useStartAlignedScroll';
+import { useCentredSelection } from '@/shared/ui/useCentredSelection';
 
 export type MyQuranTab = 'dashboard' | 'bookmarks' | 'highlights' | 'notes' | 'khatma';
 
@@ -26,7 +26,7 @@ export function MyQuranTabs({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const startAligned = useStartAlignedScroll();
+  const { onItemLayout, scrollProps } = useCentredSelection(TABS.indexOf(value));
 
   return (
     <View accessibilityLabel={t('myQuran.tabsLabel')} accessibilityRole="tablist" testID={testID}>
@@ -36,19 +36,21 @@ export function MyQuranTabs({
         horizontal
         // Edge to edge: the row cancels the screen's gutter and pads its content by the same amount.
         style={{ flexGrow: 0, marginHorizontal: -theme.space[5] }}
-        {...startAligned}
+        testID={`${testID}-scroll`}
+        {...scrollProps}
       >
-        {TABS.map((tab) => (
-          <Chip
-            key={tab}
-            label={t(`myQuran.tabs.${tab}`)}
-            onPress={() => onChange(tab)}
-            role="tab"
-            selected={tab === value}
-            size="md"
-            testID={`${testID}-${tab}`}
-            variant="outlined"
-          />
+        {TABS.map((tab, index) => (
+          <View key={tab} onLayout={onItemLayout(index)} testID={`${testID}-${tab}-slot`}>
+            <Chip
+              label={t(`myQuran.tabs.${tab}`)}
+              onPress={() => onChange(tab)}
+              role="tab"
+              selected={tab === value}
+              size="md"
+              testID={`${testID}-${tab}`}
+              variant="outlined"
+            />
+          </View>
         ))}
       </ScrollView>
     </View>

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -24,12 +24,20 @@ export function GradientFill({
   const id = `gradient-${useId().replace(/\W/g, '')}`;
   const x2 = direction === 'vertical' ? '0' : '1';
   const y2 = direction === 'horizontal' ? '0' : '1';
+  // On Android react-native-svg keeps a 100% rectangle at its first size when the view resizes (a rotation), so the
+  // measured size replaces it.
+  const [size, setSize] = useState<{ height: number; width: number } | null>(null);
   const last = Math.max(colors.length - 1, 1);
 
   // The Svg sits in an absolute-fill View: react-native-svg resolves 100% against its parent's content box, so inside a
   // padded card a bare Svg stopped short of the card's edges by the padding.
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      onLayout={({ nativeEvent: { layout } }) => setSize({ height: layout.height, width: layout.width })}
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+      testID={testID ? `${testID}-box` : undefined}
+    >
       <Svg height="100%" testID={testID} width="100%">
         <Defs>
           <LinearGradient id={id} x1="0" x2={x2} y1="0" y2={y2}>
@@ -38,7 +46,7 @@ export function GradientFill({
             ))}
           </LinearGradient>
         </Defs>
-        <Rect fill={`url(#${id})`} height="100%" width="100%" />
+        <Rect fill={`url(#${id})`} height={size?.height ?? '100%'} width={size?.width ?? '100%'} />
       </Svg>
     </View>
   );

@@ -1,6 +1,5 @@
 import { type Href, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -8,7 +7,8 @@ import Animated from 'react-native-reanimated';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout/ContentColumn';
-import { useTabRailSideInset } from '@/core/layout/TabRailContext';
+import { useScreenInsets } from '@/core/layout/useScreenInsets';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { tabDestinations, type Destination, useListenHref, useTabContentBottom } from '@/core/layout';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useResolvedTheme, useTheme } from '@/core/theme';
@@ -98,11 +98,11 @@ export function HomeScreen() {
   const { heroAnimatedStyle, pastHero, scrollHandler, setHeroOverflow, setPastHeroAt } = useHomeHeroScroll();
   const heroHeight = useRef(0);
   const viewportHeight = useRef(0);
-  const { top: topInset } = useSafeAreaInsets();
+  const { top: topInset } = useScreenInsets();
   const bottom = useTabContentBottom();
   const listenHref = useListenHref();
-  // The hero's sky runs under the tab rail; only the content clears it.
-  const railSide = useTabRailSideInset();
+  // The hero's sky runs under the tab rail and a landscape notch; only the content clears them.
+  const sideClear = useSideClear();
   const recentItems = useRecentListenItems(2);
   // A recent listen is playing when the player holds its reciter and surah and is playing or loading it.
   const playerActive = usePlayerStore((state) => state.status === 'playing' || state.status === 'loading');
@@ -233,7 +233,7 @@ export function HomeScreen() {
   );
 
   return (
-    <Screen railInset={false} testID="screen-home" topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID="screen-home" topInset={false}>
       <View style={{ flex: 1 }} testID="home-parallax">
         <Animated.ScrollView
           contentContainerStyle={{ flexGrow: 1 }}
@@ -263,7 +263,10 @@ export function HomeScreen() {
               greeting={t('home.greeting')}
               onSearch={() => router.push('/search')}
               placeLine={placeLine || undefined}
-              style={{ paddingStart: theme.size.gutterHome + railSide }}
+              style={{
+                paddingEnd: theme.size.gutterHome + sideClear.paddingEnd,
+                paddingStart: theme.size.gutterHome + sideClear.paddingStart,
+              }}
             >
               <HomeHeroSection testID="home-hero-section-next">
                 <HomeHeroNextPrayer onPress={openSalah} />
@@ -281,7 +284,7 @@ export function HomeScreen() {
               flexGrow: 1,
               marginTop: -HERO_BODY_OVERLAP,
               paddingBottom: bottom + theme.space[4],
-              paddingStart: railSide,
+              ...sideClear,
               zIndex: 1,
             }}
             testID="home-body-sheet"

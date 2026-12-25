@@ -115,6 +115,8 @@ export function PrayerGuideScreen() {
           </View>
           {total === 0 ? null : (
             <PrayerGuideStepStrip
+              // A new strip per part: the last part's chip positions would scroll this one to the wrong place.
+              key={position.part}
               index={position.index}
               numbered={!isNafl}
               items={isFiqh ? fiqh.topics.map((topic) => ({ key: topic.slug, title: topic.title })) : undefined}

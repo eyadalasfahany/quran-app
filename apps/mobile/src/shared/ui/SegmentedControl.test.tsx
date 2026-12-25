@@ -1,12 +1,12 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import { Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
 import { themes } from '@/core/theme';
 
-import { SEGMENT_GAP, SEGMENT_HIT_SLOP, SEGMENT_MIN_HEIGHT, SegmentedControl, rtlStartOffset } from './SegmentedControl';
+import { SEGMENT_GAP, SEGMENT_HIT_SLOP, SEGMENT_MIN_HEIGHT, SegmentedControl } from './SegmentedControl';
 
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
 
@@ -200,13 +200,21 @@ describe('SegmentedControl scrollable track', () => {
     expect(screen.getByRole('tab', { name: 'التفسير' }).props.accessibilityState.selected).toBe(true);
   });
 
-  it('starts the right-to-left track at its first segment on iOS', () => {
-    expect(rtlStartOffset(600, 300, true, 'ios')).toBe(300);
-  });
+  it.each([
+    ['the selected segment', 'translation', 2, 500],
+    ['the first segment when nothing is selected', null, 0, 900],
+  ] as const)('opens on %s, counting the bleed', async (_, value, index, x) => {
+    // The jest preset gives every ScrollView one shared scrollTo mock on its prototype.
+    const { scrollTo } = ScrollView.prototype as unknown as { scrollTo: jest.Mock };
+    scrollTo.mockClear();
+    await renderUi(
+      <SegmentedControl bleed={16} label="لوحة الآية" onChange={() => undefined} options={options} scrollable testID="seg" value={value} />,
+    );
+    const layout = (id: string, box: { x: number; width: number }) =>
+      fireEvent(screen.getByTestId(id), 'layout', { nativeEvent: { layout: box } });
 
-  it('needs no start offset for left-to-right, Android, or a track that fits', () => {
-    expect(rtlStartOffset(600, 300, false, 'ios')).toBeNull();
-    expect(rtlStartOffset(600, 300, true, 'android')).toBeNull();
-    expect(rtlStartOffset(200, 300, true, 'ios')).toBeNull();
+    await layout('seg-scroll', { width: 300, x: 0 });
+    await layout(`seg-${options[index]?.key}`, { width: 100, x });
+    expect(scrollTo).toHaveBeenLastCalledWith({ animated: false, x: x + 16 + 50 - 150 });
   });
 });

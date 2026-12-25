@@ -1,11 +1,10 @@
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
+import { useCentredSelection } from '@/shared/ui/useCentredSelection';
 
 import type { GuideStepKey } from '../data/keys';
 import { GUIDE_STEPS, type GuidePart } from '../data/steps';
@@ -40,18 +39,7 @@ export function PrayerGuideStepStrip({
     items ?? GUIDE_STEPS[part].map((step) => ({ key: step.id, title: t(`prayerGuide.steps.${step.id as GuideStepKey}.title`) }));
   const theme = useTheme();
   const locale = useLocale();
-  const reduceMotion = useReducedMotion();
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const chips = useRef<{ x: number; width: number }[]>([]);
-  const viewport = useRef(0);
-
-  useEffect(() => {
-    const chip = chips.current[index];
-    if (chip !== undefined) {
-      const x = chip.x + chip.width / 2 - viewport.current / 2;
-      scrollRef.current?.scrollTo({ x: Math.max(0, x), animated: !reduceMotion });
-    }
-  }, [part, index, reduceMotion, chipItems.length]);
+  const { onItemLayout, scrollProps } = useCentredSelection(index);
 
   // The tablist role sits on a wrapper: a ScrollView does not pass its accessibility props to the native scroll view.
   return (
@@ -64,11 +52,9 @@ export function PrayerGuideStepStrip({
       <ScrollView
         contentContainerStyle={{ gap: 8, paddingHorizontal: theme.space[4], paddingVertical: theme.space[1] }}
         horizontal
-        onLayout={(event) => {
-          viewport.current = event.nativeEvent.layout.width;
-        }}
-        ref={scrollRef}
         showsHorizontalScrollIndicator={false}
+        testID={`${testID}-scroll`}
+        {...scrollProps}
       >
         {chipItems.map(({ key, title }, i) => {
           const selected = i === index;
@@ -80,10 +66,7 @@ export function PrayerGuideStepStrip({
               accessibilityState={{ selected }}
               hitSlop={{ top: 4, bottom: 4 }}
               key={key}
-              onLayout={(event) => {
-                const { x, width } = event.nativeEvent.layout;
-                chips.current[i] = { x, width };
-              }}
+              onLayout={onItemLayout(i)}
               onPress={() => onSelect(i)}
               style={({ pressed }) => ({
                 alignItems: 'center',

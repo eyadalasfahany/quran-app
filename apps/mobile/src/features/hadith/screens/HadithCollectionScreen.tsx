@@ -6,7 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { ContentColumn, WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
-import { useTabRailSideInset } from '@/core/layout/TabRailContext';
+import { useSideClear } from '@/core/layout/useSideClear';
 import { goBackOr } from '@/core/navigation/go-back';
 import { storageKeys } from '@/core/storage/mmkv';
 import { useViewMode } from '@/core/storage/useViewMode';
@@ -43,7 +43,7 @@ export function HadithCollectionScreen({ slug, testID = 'screen-hadith-collectio
   const single = useBookHadith(slug, soleBookId ?? NO_BOOK);
   const bookmarks = useHadithBookmarks();
   const [viewMode, setViewMode] = useViewMode(storageKeys.hadithViewMode);
-  const railSide = useTabRailSideInset();
+  const sideClear = useSideClear();
   const savedNumbers = useMemo(
     () => new Set(bookmarks.filter((bookmark) => bookmark.collectionSlug === slug).map((bookmark) => bookmark.hadithNumber)),
     [bookmarks, slug],
@@ -95,17 +95,17 @@ export function HadithCollectionScreen({ slug, testID = 'screen-hadith-collectio
       />
     );
     return (
-      <Screen railInset={false} testID={testID} topInset={false}>
+      <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
         {list}
       </Screen>
     );
   }
 
   return (
-    <Screen railInset={false} testID={testID} topInset={false}>
+    <Screen railInset={false} sideInsets={false} testID={testID} topInset={false}>
       <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         {hero}
-        <View style={{ paddingStart: railSide }}>
+        <View style={sideClear}>
           <ContentColumn gutter={theme.size.gutterHome} maxWidth={WIDE_COLUMN_MAX_WIDTH}>
             <View style={{ gap: 12 }}>
               <ViewModeSwitch mode={viewMode} onChange={setViewMode} testID="hadith-view-switch" />

@@ -1,4 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
+import { ScrollView } from 'react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
@@ -7,6 +9,11 @@ import { PrayerGuideStepStrip } from './PrayerGuideStepStrip';
 
 // The tablist is a container, which RNTL's role query skips (it is not an accessibility element): check its props.
 const strip = () => screen.getByTestId('prayer-guide-step-strip');
+
+function SelectableStrip() {
+  const [index, setIndex] = useState(0);
+  return <PrayerGuideStepStrip index={index} onSelect={setIndex} part="salah" />;
+}
 
 describe('PrayerGuideStepStrip', () => {
   it('draws a chip for every step of the part, in Arabic', async () => {
@@ -74,6 +81,25 @@ describe('PrayerGuideStepStrip', () => {
 
     expect(screen.getByRole('tab', { name: 'صلاة الاستخارة', selected: true })).toBeOnTheScreen();
     expect(screen.queryByText('١')).toBeNull();
+  });
+
+  it('shows the selected chip on first layout without a glide, then glides to the next one', async () => {
+    // The jest preset gives every ScrollView one shared scrollTo mock on its prototype.
+    const { scrollTo } = ScrollView.prototype as unknown as { scrollTo: jest.Mock };
+    scrollTo.mockClear();
+    await renderUi(<SelectableStrip />);
+    const layout = (id: string, x: number, width: number) =>
+      fireEvent(screen.getByTestId(`prayer-guide-step-strip-${id}`), 'layout', { nativeEvent: { layout: { x, width } } });
+
+    // In Arabic the first chip is at the right end of the content.
+    await layout('0', 1500, 120);
+    await layout('1', 1380, 100);
+    expect(scrollTo).not.toHaveBeenCalled();
+    await layout('scroll', 0, 400);
+    expect(scrollTo).toHaveBeenLastCalledWith({ animated: false, x: 1360 });
+
+    await fireEvent.press(screen.getByTestId('prayer-guide-step-strip-1'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, x: 1230 });
   });
 
   it('uses theme tokens rather than raw colours', () => {
