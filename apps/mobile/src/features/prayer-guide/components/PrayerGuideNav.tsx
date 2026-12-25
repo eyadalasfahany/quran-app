@@ -18,17 +18,20 @@ export function PrayerGuideNav({
   action,
   onPrevious,
   onNext,
+  nextLabel,
   testID = 'prayer-guide-nav',
 }: {
   canPrevious: boolean;
   action: PrayerGuideNextAction;
   onPrevious: () => void;
   onNext: () => void;
+  /** Replaces the action's words; النوافل names the next prayer («صلاة الحاجة»). */
+  nextLabel?: string;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const label = t(`prayerGuide.${action}`);
+  const label = nextLabel ?? t(`prayerGuide.${action}`);
 
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], paddingHorizontal: theme.space[4] }} testID={testID}>

@@ -10,7 +10,7 @@ import { PrayerGuideChip } from './PrayerGuideChip';
 /**
  * A step's heading block: «الخطوة ٥», the title with an optional repeat chip at the end edge, then the instruction.
  * `repeat` is how many times the action is done; 1 reads «مرة واحدة». أحكام passes its own `caption` («الموضوع ٣»)
- * and may have no `body`.
+ * and may have no `body`; النوافل passes a null `caption`, which draws none.
  */
 export function PrayerGuideStepHeader({
   number,
@@ -23,7 +23,7 @@ export function PrayerGuideStepHeader({
   number: number;
   title: string;
   body?: string | null;
-  caption?: string;
+  caption?: string | null;
   repeat?: number;
   testID?: string;
 }) {
@@ -40,9 +40,11 @@ export function PrayerGuideStepHeader({
 
   return (
     <View style={{ gap: theme.space[2], paddingHorizontal: theme.space[5], paddingTop: theme.space[1] }} testID={testID}>
-      <UiText tone="muted" variant="caption">
-        {caption ?? t('prayerGuide.stepNumber', { number: formatNumber(number, locale) })}
-      </UiText>
+      {caption === null ? null : (
+        <UiText tone="muted" variant="caption">
+          {caption ?? t('prayerGuide.stepNumber', { number: formatNumber(number, locale) })}
+        </UiText>
+      )}
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
         <UiText accessibilityRole="header" style={{ flex: 1 }} variant="title">
           {title}

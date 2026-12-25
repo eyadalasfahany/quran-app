@@ -229,11 +229,26 @@ describe('PrayerGuideScreen', () => {
     expect(router.push).toHaveBeenLastCalledWith('/hadith/bukhari/hadith/1166');
   });
 
+  it('shows no drawing and no count in النوافل: they are separate prayers, not steps', async () => {
+    await renderUi(<PrayerGuideScreen />);
+    expect(screen.getByTestId('prayer-guide-top-bar-progress')).toBeOnTheScreen();
+    expect(screen.getByTestId('prayer-guide-sketch')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'النوافل' }));
+    for (const title of ['صلاة الاستخارة', 'صلاة الحاجة']) {
+      await fireEvent.press(screen.getByRole('tab', { name: title }));
+      expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+      expect(screen.queryByTestId('prayer-guide-top-bar-progress')).toBeNull();
+      expect(screen.queryByTestId('prayer-guide-sketch')).toBeNull();
+      expect(screen.queryByText(/^الخطوة [٠-٩]/)).toBeNull();
+    }
+  });
+
   it('shows the prayer of need after istikhara, with its Ibn Majah 1385 reference', async () => {
     await renderUi(<PrayerGuideScreen />);
 
     await fireEvent.press(screen.getByRole('tab', { name: 'النوافل' }));
-    await pressNext(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'صلاة الحاجة' }));
     expect(screen.getByRole('header', { name: 'صلاة الحاجة' })).toBeOnTheScreen();
     expect(within(screen.getByTestId('prayer-guide-say-hajah')).getByText(GUIDE_TEXTS.hajah.arabic)).toBeOnTheScreen();
     expect(screen.getByText('سنن ابن ماجه · ١٣٨٥')).toBeOnTheScreen();
@@ -243,7 +258,7 @@ describe('PrayerGuideScreen', () => {
     await renderUi(<PrayerGuideScreen />, { locale: 'en' });
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Voluntary' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'The prayer of need' }));
     expect(screen.getByRole('header', { name: 'The prayer of need' })).toBeOnTheScreen();
     expect(screen.getByText('Arabic source text')).toBeOnTheScreen();
   });

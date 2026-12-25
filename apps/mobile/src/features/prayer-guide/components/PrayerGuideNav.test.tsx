@@ -54,6 +54,17 @@ describe('PrayerGuideNav', () => {
     expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
   });
 
+  it('shows the given label instead of the action\'s (النوافل)', async () => {
+    const onNext = jest.fn();
+    await renderUi(
+      <PrayerGuideNav action="next" canPrevious={false} nextLabel="صلاة الحاجة" onNext={onNext} onPrevious={jest.fn()} />,
+    );
+
+    expect(screen.queryByText('الخطوة التالية')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'صلاة الحاجة' }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/prayer-guide/components/PrayerGuideNav.tsx')).toEqual([]);
   });

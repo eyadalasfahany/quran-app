@@ -69,6 +69,13 @@ describe('PrayerGuideStepStrip', () => {
     expect(onSelect).toHaveBeenCalledWith(1);
   });
 
+  it('draws and reads no numbers when not numbered (النوافل)', async () => {
+    await renderUi(<PrayerGuideStepStrip index={0} numbered={false} onSelect={jest.fn()} part="nafl" />);
+
+    expect(screen.getByRole('tab', { name: 'صلاة الاستخارة', selected: true })).toBeOnTheScreen();
+    expect(screen.queryByText('١')).toBeNull();
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/prayer-guide/components/PrayerGuideStepStrip.tsx')).toEqual([]);
   });

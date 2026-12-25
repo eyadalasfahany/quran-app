@@ -46,6 +46,13 @@ describe('PrayerGuideStepHeader', () => {
     expect(screen.getByRole('header', { name: 'سنن الصلاة' })).toBeOnTheScreen();
   });
 
+  it('draws no caption when it is null (النوافل)', async () => {
+    await renderUi(<PrayerGuideStepHeader body="b" caption={null} number={1} title="صلاة الاستخارة" />);
+
+    expect(screen.queryByText('الخطوة ١')).toBeNull();
+    expect(screen.getByRole('header', { name: 'صلاة الاستخارة' })).toBeOnTheScreen();
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/prayer-guide/components/PrayerGuideStepHeader.tsx')).toEqual([]);
   });

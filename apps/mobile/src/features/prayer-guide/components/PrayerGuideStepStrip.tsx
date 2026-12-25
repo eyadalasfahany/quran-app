@@ -21,6 +21,7 @@ export function PrayerGuideStepStrip({
   onSelect,
   items,
   label,
+  numbered = true,
   testID = 'prayer-guide-step-strip',
 }: {
   part: GuidePart;
@@ -30,6 +31,8 @@ export function PrayerGuideStepStrip({
   items?: readonly { key: string; title: string }[];
   /** The strip's accessibility label; defaults to the part's («خطوات الصلاة»). The worship guide passes its tab's. */
   label?: string;
+  /** False when the chips are separate things, not steps in order (النوافل). */
+  numbered?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -72,7 +75,7 @@ export function PrayerGuideStepStrip({
           const number = formatNumber(i + 1, locale);
           return (
             <Pressable
-              accessibilityLabel={`${number} ${title}`}
+              accessibilityLabel={numbered ? `${number} ${title}` : title}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               hitSlop={{ top: 4, bottom: 4 }}
@@ -94,9 +97,11 @@ export function PrayerGuideStepStrip({
               })}
               testID={`${testID}-${i}`}
             >
-              <UiText style={{ fontSize: 14, opacity: 0.7 }} tone={selected ? 'onBrandSurface' : 'ink'}>
-                {number}
-              </UiText>
+              {numbered ? (
+                <UiText style={{ fontSize: 14, opacity: 0.7 }} tone={selected ? 'onBrandSurface' : 'ink'}>
+                  {number}
+                </UiText>
+              ) : null}
               <UiText
                 style={{ fontSize: 14 }}
                 tone={selected ? 'onBrandSurface' : 'ink'}

@@ -50,6 +50,8 @@ export function PrayerGuideScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const isFiqh = position.part === 'fiqh';
+  // النوافل are separate prayers, not steps in order, so nothing there is counted (ADR 0154).
+  const isNafl = position.part === 'nafl';
   const fiqh = usePrayerFiqhGuide(isFiqh ? position.index : 0);
   const fiqhCount = fiqh.available ? fiqh.topics.length : 0;
   const total = isFiqh ? fiqhCount : GUIDE_STEPS[position.part].length;
@@ -57,6 +59,7 @@ export function PrayerGuideScreen() {
   const stepKey = step?.id as GuideStepKey | undefined;
   const title = stepKey === undefined ? '' : t(`prayerGuide.steps.${stepKey}.title`);
   const previous = previousPosition(position);
+  const nextNafl = isNafl ? (GUIDE_STEPS.nafl[position.index + 1]?.id as GuideStepKey | undefined) : undefined;
 
   useEffect(() => {
     // The part's last step reached counts once a day.
@@ -88,7 +91,7 @@ export function PrayerGuideScreen() {
     <Screen testID="screen-prayer-guide">
       <ContentColumn gutter={0}>
         <View style={{ flex: 1, paddingTop: theme.space[2] }}>
-          <PrayerGuideTopBar current={position.index + 1} onClose={close} showProgress={total > 0} total={total} />
+          <PrayerGuideTopBar current={position.index + 1} onClose={close} showProgress={total > 0 && !isNafl} total={total} />
           <View
             style={{
               gap: theme.space[4],
@@ -113,6 +116,7 @@ export function PrayerGuideScreen() {
           {total === 0 ? null : (
             <PrayerGuideStepStrip
               index={position.index}
+              numbered={!isNafl}
               items={isFiqh ? fiqh.topics.map((topic) => ({ key: topic.slug, title: topic.title })) : undefined}
               onSelect={(index) => setPosition({ part: position.part, index })}
               part={position.part}
@@ -158,6 +162,7 @@ export function PrayerGuideScreen() {
             {stepKey === undefined ? null : (
               <PrayerGuideStepHeader
                 body={t(`prayerGuide.steps.${stepKey}.body`)}
+                caption={isNafl ? null : undefined}
                 number={position.index + 1}
                 repeat={step?.repeat}
                 title={title}
@@ -193,6 +198,7 @@ export function PrayerGuideScreen() {
             <PrayerGuideNav
               action={nextAction(position, fiqhCount)}
               canPrevious={previous !== null}
+              nextLabel={nextNafl === undefined ? undefined : t(`prayerGuide.steps.${nextNafl}.title`)}
               onNext={onNext}
               onPrevious={() => previous !== null && setPosition(previous)}
             />

@@ -71,10 +71,10 @@ export type HadithRef = {
   cite: string;
 };
 
-/** «النوافل» (ADR 0154): istikhara and the prayer of need. Each step's words are in `GUIDE_TEXTS`, its hadith in `refs`. */
+/** «النوافل» (ADR 0154): istikhara and the prayer of need: separate prayers, not steps, so no drawing or number. Each one's words are in `GUIDE_TEXTS`, its hadith in `refs`. */
 export const NAFL_STEPS: readonly GuideStep[] = [
-  { id: 'istikhara', sketch: 'seated', texts: ['istikhara'], refs: [{ collection: 'bukhari', hadithNumber: '1166', cite: '1166' }] },
-  { id: 'hajah', sketch: 'seated', texts: ['hajah'], refs: [{ collection: 'ibnmajah', hadithNumber: '1385', cite: '1385' }] },
+  { id: 'istikhara', sketch: null, texts: ['istikhara'], refs: [{ collection: 'bukhari', hadithNumber: '1166', cite: '1166' }] },
+  { id: 'hajah', sketch: null, texts: ['hajah'], refs: [{ collection: 'ibnmajah', hadithNumber: '1385', cite: '1385' }] },
 ];
 
 /**

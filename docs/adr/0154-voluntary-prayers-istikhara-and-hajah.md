@@ -13,14 +13,14 @@ The developer asked for how to pray صلاة الاستخارة and صلاة ا�
 
 ## Decision
 
-1. **A fourth tab «النوافل»** (developer) between الصلاة and أحكام, with one step per prayer: صلاة الاستخارة, then صلاة الحاجة. It does not chain from or into the other tabs.
+1. **A fourth tab «النوافل»** (developer) between الصلاة and أحكام, with one page per prayer: صلاة الاستخارة, then صلاة الحاجة. It does not chain from or into the other tabs.
 2. **The prayer of need follows Ibn Majah 1385**, chosen by the developer after being shown the facts above. The weak hadith and its dua are not used.
 3. **Words.**
    - Istikhara: Hisn al-Muslim 74, from the pinned OpenDua catalogue. Only the catalogue's `{{need}}` slot is removed; it is markup, not text.
    - The prayer of need: the excerpt of Ibn Majah 1385, cut by code at the hadith's own quotation marks. It has no English or transliteration (ADR 0105), so the English interface shows the Arabic-source note.
    - `tools/prayer-guide/build_texts.py` writes both.
 4. **Instructions** are interface copy that restates each hadith (ADR 0101 §6). Each step links to its hadith in the app's own collection.
-5. **Drawing:** both steps reuse `seated`, because the dua is said after the prayer.
+5. **No drawing and no count** (developer, 25 Dec 2026, after first approving both): the two are separate prayers, not steps, so the tab has no illustration, no «١ من ٢», no numbers on the chips and no «الخطوة ١». The bottom button names the next prayer («صلاة الحاجة»), not «الخطوة التالية». The other tabs keep theirs.
 6. **Duas gets two topics**, «الاستخارة» and «صلاة الحاجة», right after «الصلاة» (developer: «add them separate»). Their duas also stay under «الصلاة». `config/duas.php` `dua_topic_overrides` maps a dua key to its topics and wins over the chapter and sub-category maps. The Bukhari chapter «باب الدعاء عند الاستخارة» moves to «الاستخارة».
 7. **A fifth allow-list group, `hadith`:** a reviewed excerpt of one hadith.
    - The source is the committed file `database/data/duas-v2/hadith.json`, extracted from the pinned fawazahmed0 edition (ADR 0042) and pinned by SHA-256.
