@@ -16,6 +16,7 @@ import {
   iqamahNotificationContent,
   prayerNotificationContent,
 } from './notifications';
+import { noonOf } from './prayer-name';
 import type { NextPrayerName } from './prayer-times';
 
 /** The test adhan (and unpaired iqamah) fires this many seconds after the tap. */
@@ -67,7 +68,7 @@ export async function sendTestIqamahNotification(options?: {
     await ensurePrayerChannel(sound);
     await ensureNotificationChannel(NOTIFICATION_CHANNELS.prayer);
 
-    const adhanContent = prayerNotificationContent(prayer, new Date(), sound);
+    const adhanContent = prayerNotificationContent(prayer, noonOf(new Date()), sound);
     await Notifications.scheduleNotificationAsync({
       content: {
         title: adhanContent.title,
@@ -79,7 +80,7 @@ export async function sendTestIqamahNotification(options?: {
     });
 
     const iqamahSeconds = delaySeconds + offsetMinutes;
-    const iqContent = iqamahNotificationContent(prayer, new Date());
+    const iqContent = iqamahNotificationContent(prayer, noonOf(new Date()));
     await Notifications.scheduleNotificationAsync({
       content: {
         title: iqContent.title,
@@ -94,7 +95,7 @@ export async function sendTestIqamahNotification(options?: {
   }
 
   await ensureNotificationChannel(NOTIFICATION_CHANNELS.prayer);
-  const iqContent = iqamahNotificationContent(prayer, new Date());
+  const iqContent = iqamahNotificationContent(prayer, noonOf(new Date()));
   await Notifications.scheduleNotificationAsync({
     content: {
       title: iqContent.title,
