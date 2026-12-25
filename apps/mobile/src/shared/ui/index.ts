@@ -86,6 +86,7 @@ export {
 export { TaybahSplashLogo } from './TaybahSplashLogo';
 export { TitlePill } from './TitlePill';
 export { UpdateBanner } from './UpdateBanner';
+export { ThemedSwitch } from './ThemedSwitch';
 export { ToggleRow } from './ToggleRow';
 export { TOOLBAR_PILL_INSET, ToolbarPill } from './ToolbarPill';
 export { textToneColor, UiText, type TextTone } from './UiText';

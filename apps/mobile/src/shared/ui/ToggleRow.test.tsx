@@ -22,7 +22,7 @@ describe('ToggleRow', () => {
   it('wires ios_backgroundColor, trackColour and switchThumbColor in source (ADR 0012 §7)', () => {
     // RN's Windows Jest host always mounts AndroidSwitch, which drops ios_* / trackColor props, so the
     // contract is asserted on the source and the pure switchThumbColor helper above.
-    const source = readFileSync(join(sharedUiDir, 'ToggleRow.tsx'), 'utf8');
+    const source = readFileSync(join(sharedUiDir, 'ThemedSwitch.tsx'), 'utf8');
     expect(source).toContain('ios_backgroundColor={theme.colors.fillSecondary}');
     expect(source).toContain('thumbColor={switchThumbColor(Platform.OS, value, theme.colors)}');
     expect(source).toContain('trackColor={{ false: theme.colors.fillSecondary, true: theme.colors.brand }}');

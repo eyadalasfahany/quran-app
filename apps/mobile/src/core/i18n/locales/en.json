@@ -5061,8 +5061,6 @@
       "excuse": "Days of excuse",
       "excuseHint": "The azkar stay, and nothing else is counted on these days",
       "sections": "Sections",
-      "show": "Show the deeds of {{name}}",
-      "hide": "Hide the deeds of {{name}}",
       "home": "Show it on Home",
       "homeHint": "In the “Today’s progress” card",
       "reminders": "Reminders",

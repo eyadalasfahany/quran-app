@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 
+import { useTheme } from '@/core/theme';
 import { SegmentedControl, ToggleRow, UiText, V2GroupTitle, V2ListGroup, V2ListRow } from '@/shared/ui';
 
-import { MuhasabaChoiceRow } from '../components/MuhasabaChoiceRow';
+import { MuhasabaChoiceCard } from '../components/MuhasabaChoiceCard';
 import { MuhasabaPage } from '../components/MuhasabaPage';
 import { MuhasabaReminders } from '../components/MuhasabaReminders';
 import { MUHASABA_CHOICES } from '../data/items';
@@ -19,6 +20,7 @@ import { AMGAD_SAMIR_URL } from '../routes';
  */
 export function MuhasabaSetupScreen() {
   const { t } = useTranslation();
+  const theme = useTheme();
   const today = useMuhasabaToday();
   const { settings, update } = useMuhasabaSettings();
   const items = tableItems(settings.table);
@@ -48,9 +50,9 @@ export function MuhasabaSetupScreen() {
         </V2ListGroup>
       ) : null}
       <V2GroupTitle title={t('muhasaba.setup.sections')} tone="gold" />
-      <V2ListGroup>
+      <View style={{ gap: theme.space[3] }}>
         {MUHASABA_CHOICES.map((choice) => (
-          <MuhasabaChoiceRow
+          <MuhasabaChoiceCard
             choice={choice}
             items={items.filter((item) => item.choice === choice)}
             key={choice}
@@ -59,7 +61,7 @@ export function MuhasabaSetupScreen() {
             table={settings.table}
           />
         ))}
-      </V2ListGroup>
+      </View>
       <V2ListGroup>
         <ToggleRow
           onValueChange={(home) => update({ ...settings, home })}

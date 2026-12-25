@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 606,
+  "frameCount": 607,
   "assetCount": 75,
   "bytesSavedVsInline": 48731916,
   "stacks": {
@@ -347,6 +347,7 @@
       "Muhasaba",
       "MuhasabaWeek",
       "MuhasabaSetup",
+      "MuhasabaSetupOpen",
       "MuhasabaAbout",
       "MuhasabaFridayDark",
       "HomeDailyProgressEmpty",
@@ -3700,7 +3701,17 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/MuhasabaSetup.html",
-      "bytes": 10498
+      "bytes": 10981
+    },
+    {
+      "id": "MuhasabaSetupOpen",
+      "stack": "home",
+      "caption": "المحاسبة اليومية · تعديل · قسم مفتوح: كل صلاة في لوحة بإطارها، ولكل عمل علامته (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/home/MuhasabaSetupOpen.html",
+      "bytes": 22850
     },
     {
       "id": "MuhasabaAbout",

@@ -35,6 +35,9 @@ credited to him, and to respect what changes on Friday. His page has 41 deeds in
 12. **What each deed means** (developer, 25 Dec 2026): an «i» at the end of each deed's row opens a sheet with its name, its section and a sentence. The
     wording is the app's own, not the sheikh's, and the developer approved it.
 
+13. **Choosing deeds:** each group is a card with one switch; opening it shows its deeds in bordered panels, one per prayer for the prayers, each deed
+    with a tick (developer, 25 Dec 2026; frame `MuhasabaSetupOpen`).
+
 ## Home and لوحتي (same change)
 
 Home's card titles are 26 pt with an icon tile, «تابع الأذكار» is its own card, and «آية اليوم» has its title above it. «تابع القراءة» keeps its card

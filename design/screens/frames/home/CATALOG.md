@@ -2,7 +2,7 @@
 
 Home additions, misbaha, daily goals
 
-23 frames · review page: `design/home/<Screen>/index.html` (ADR 0087)
+24 frames · review page: `design/home/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@ Home additions, misbaha, daily goals
 | `Muhasaba` | watch | ar-light | source | المحاسبة اليومية · اليوم · الاثنين: يظهر «صيام الاثنين» ولا تظهر أعمال الجمعة؛ ما أتممته في التطبيق يُعلَّم تلقائيًا ويمكن تغييره |
 | `MuhasabaWeek` | watch | ar-light | source | المحاسبة اليومية · حصاد الأسبوع · السبت إلى الجمعة كما في جدوله، وعمود الجمعة مميّز، و«–» لما ليس لذلك اليوم |
 | `MuhasabaSetup` | watch | ar-light | source | المحاسبة اليومية · تعديل · جدول النساء كما في موقعه: «صلاة الفجر» بدل «الجماعة الأولى»، وبلا أعمال المسجد، ومعه «العذر الشرعي»؛ واختيار الأقسام والأعمال، ومصدر الجدول |
+| `MuhasabaSetupOpen` | watch | ar-light | awaiting-approval | المحاسبة اليومية · تعديل · قسم مفتوح: كل صلاة في لوحة بإطارها، ولكل عمل علامته (بانتظار الموافقة) |
 | `MuhasabaAbout` | watch | ar-light | source | المحاسبة اليومية · معنى العمل · زر «i» في آخر كل صف يفتح ورقة باسم العمل وقسمه ومعناه |
 | `MuhasabaFridayDark` | watch | dark | source | المحاسبة اليومية · الجمعة · داكن |
 | `HomeDailyProgressEmpty` | compact | ar-light | source | Home · daily progress · empty state |
