@@ -27,8 +27,10 @@ import { useSavedRoom } from '@/features/quiz-rooms/hooks/useSavedRoom';
 
 import { CurrentRunCard } from '../components/CurrentRunCard';
 import { KnowledgeLevelCard } from '../components/KnowledgeLevelCard';
+import { QuizCategorySheet } from '../components/QuizCategorySheet';
 import { QuizDownloadState } from '../components/QuizDownloadState';
 import { useClimb } from '../data/hooks/useClimb';
+import { useClimbCategory } from '../data/hooks/useClimbCategory';
 import { useQuizDownload } from '../data/hooks/useQuizDownload';
 import { useQuizTotals } from '../data/hooks/useQuizTotals';
 import { nearestQuizBadges } from '../data/nearest-medals';
@@ -51,7 +53,9 @@ export function QuizHomeScreen() {
   const climb = useClimb();
   const totals = useQuizTotals();
   const saved = useSavedRoom();
+  const category = useClimbCategory();
   const [howTo, setHowTo] = useState(false);
+  const [picking, setPicking] = useState(false);
   const rewards = useRewards();
   const nearest = useMemo(() => nearestQuizBadges(rewards?.badges ?? []), [rewards]);
 
@@ -66,7 +70,9 @@ export function QuizHomeScreen() {
   const run = (
     <CurrentRunCard
       best={climb.best}
+      category={category.selected?.name ?? t('quiz.category.all')}
       number={climb.number}
+      onPickCategory={() => setPicking(true)}
       onPress={startRun}
       start={climb.number === 1 && climb.phase === 'asking'}
       streak={streak}
@@ -147,6 +153,16 @@ export function QuizHomeScreen() {
           </View>
         </ContentColumn>
       </ScrollView>
+      <QuizCategorySheet
+        categories={category.categories}
+        onClose={() => setPicking(false)}
+        onSelect={(slug) => {
+          setPicking(false);
+          category.choose(slug);
+        }}
+        selected={category.selected?.slug ?? null}
+        visible={picking}
+      />
       <RoomHowToSheet initialPart="create" onDismiss={() => setHowTo(false)} testID="quiz-how-to" visible={howTo} />
     </Screen>
   );

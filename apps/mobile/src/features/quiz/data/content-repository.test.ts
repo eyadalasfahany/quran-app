@@ -3,8 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
-import { FIXTURE_RESOURCE_ID, defaultFixtureQuestions, fixtureQuestions, loadQuizFixture } from './__fixtures__/quiz-pack';
-import { hasQuiz, quizCategories, quizQuestion, quizQuestionSummaries, quizQuestionsByKeys } from './content-repository';
+import { FIXTURE_RESOURCE_ID, defaultFixtureQuestions, fixtureQuestions, loadImanFixture, loadQuizFixture } from './__fixtures__/quiz-pack';
+import { hasQuiz, quizCategories, quizMedalCategories, quizQuestion, quizQuestionSummaries, quizQuestionsByKeys } from './content-repository';
 
 describe('quiz content repository', () => {
   let database: DatabaseSync;
@@ -116,5 +116,27 @@ describe('quiz content repository', () => {
     expect(quizQuestionSummaries(executor)).toHaveLength(25);
     expect(quizQuestion(executor, 'other/1/1')).toBeNull();
     expect(FIXTURE_RESOURCE_ID).toBe(900);
+  });
+
+  it('reads both banks together, joins the category they share, and keeps each question its own options', () => {
+    loadQuizFixture(executor);
+    loadImanFixture(executor);
+    expect(quizCategories(executor)).toEqual([
+      { slug: 'fixture-alpha', name: 'فئة تجريبية ١', total: 13 },
+      { slug: 'fixture-beta', name: 'فئة تجريبية ٢', total: 18 },
+      { slug: 'fixture-gamma', name: 'فئة تجريبية ٣', total: 6 },
+    ]);
+    expect(quizQuestionSummaries(executor)).toHaveLength(37);
+    const [first, second] = quizQuestionsByKeys(executor, ['fixture/1/1', 'iman/fixture-beta/1']);
+    expect(first?.options).toHaveLength(3);
+    expect(second?.options.map((option) => option.isRight)).toEqual([false, false, false, true]);
+  });
+
+  it('counts the medals from the first bank only, so nobody’s medals change', () => {
+    loadQuizFixture(executor);
+    const before = quizMedalCategories(executor);
+    loadImanFixture(executor);
+    expect(quizMedalCategories(executor)).toEqual(before);
+    expect(before).toEqual(quizCategories(executor).slice(0, 2).map((category, index) => ({ ...category, total: [13, 12][index] })));
   });
 });

@@ -152,7 +152,7 @@ export function QuizPlayScreen() {
         testID="quiz-play-why"
         verseKey={question.verseKey}
       />
-      <QuizCredit />
+      <QuizCredit questionKey={question.key} />
       <ReportQuestionRow onReport={() => router.push(reportHref(question.key))} testID="quiz-play-report" />
     </View>
   ) : null;

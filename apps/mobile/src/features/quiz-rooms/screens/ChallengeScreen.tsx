@@ -346,6 +346,7 @@ export function ChallengeScreen() {
           closesAtMs: attempt.closesAtMs,
           difficulty: question.difficulty,
           key: `${challenge.id}:${attempt.questionIndex}`,
+          questionKey: attempt.question.key,
           options: question.options,
           startsAtMs: attempt.startsAtMs,
           text: question.text,

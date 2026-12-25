@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 607,
-  "assetCount": 75,
-  "bytesSavedVsInline": 48731916,
+  "frameCount": 608,
+  "assetCount": 74,
+  "bytesSavedVsInline": 48529150,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -606,6 +606,7 @@
     ],
     "quiz": [
       "QuizHome",
+      "QuizCategorySheet",
       "QuizHomeDark",
       "QuizHomeEnglish",
       "QuizQuestion",
@@ -5581,7 +5582,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideNafl.html",
-      "bytes": 8486
+      "bytes": 7804
     },
     {
       "id": "PrayerGuideNaflHajah",
@@ -5591,7 +5592,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideNaflHajah.html",
-      "bytes": 7383
+      "bytes": 6713
     },
     {
       "id": "PrayerGuideFiqhTopic",
@@ -6096,12 +6097,22 @@
     {
       "id": "QuizHome",
       "stack": "quiz",
-      "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة",
+      "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية وقسمها، إجاباتي السابقة (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/quiz/QuizHome.html",
-      "bytes": 7586
+      "bytes": 8284
+    },
+    {
+      "id": "QuizCategorySheet",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · اختيار القسم: كل الأقسام أو قسم واحد (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizCategorySheet.html",
+      "bytes": 11948
     },
     {
       "id": "QuizHomeDark",
@@ -6111,7 +6122,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/quiz/QuizHomeDark.html",
-      "bytes": 7482
+      "bytes": 8155
     },
     {
       "id": "QuizHomeEnglish",
@@ -6121,7 +6132,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/quiz/QuizHomeEnglish.html",
-      "bytes": 7197
+      "bytes": 7863
     },
     {
       "id": "QuizQuestion",
@@ -6236,12 +6247,12 @@
     {
       "id": "QuizSources",
       "stack": "quiz",
-      "caption": "المصادر · مع الدرر السنية",
+      "caption": "المصادر · مع الدرر السنية وتحدي الإيمان (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/quiz/QuizSources.html",
-      "bytes": 9425
+      "bytes": 10056
     },
     {
       "id": "QuizHomeExpanded",
@@ -6251,7 +6262,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHomeExpanded.html",
-      "bytes": 7708
+      "bytes": 8381
     },
     {
       "id": "QuizQuestionExpanded",
@@ -6301,7 +6312,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHomeLandscape.html",
-      "bytes": 6040
+      "bytes": 6713
     },
     {
       "id": "QuizQuestionLandscape",
@@ -6341,7 +6352,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHomeRooms.html",
-      "bytes": 11601
+      "bytes": 12274
     },
     {
       "id": "QuizHomeRoomsReturn",
@@ -6351,7 +6362,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHomeRoomsReturn.html",
-      "bytes": 9135
+      "bytes": 9808
     },
     {
       "id": "QuizRoomCreate",

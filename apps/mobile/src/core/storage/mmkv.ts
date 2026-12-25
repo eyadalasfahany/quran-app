@@ -189,9 +189,12 @@ export const storageKeys = {
     pass: 'usage.pass',
   },
 
-  // Quiz (ADR 0140). Local only, cleared with the other personal data. `climb`: the current climb (JSON, validated on read).
+  // Quiz (ADR 0140). Local only, cleared with the other personal data. `climb`: the climb over every category (JSON, validated on
+  // read); `category`: the chosen category's slug, absent for all; `climbs`: one climb per category (JSON, slug to climb; ADR 0155).
   quiz: {
     climb: 'quiz.climb',
+    category: 'quiz.category',
+    climbs: 'quiz.climbs',
   },
 
   // Quiz rooms and «تحدَّ صديقك». Local only, cleared with the other personal data. `session` and `challenge`: the place

@@ -827,7 +827,7 @@ export interface components {
                 /** @enum {integer} */
                 question_count: "5" | "10" | "20";
                 member_limit: number;
-                categories: ("tafsir" | "hadith" | "iman" | "tawhid" | "purity-prayer" | "zakat-fasting-hajj" | "family" | "dealings" | "seerah" | "history")[];
+                categories: ("tafsir" | "hadith" | "iman" | "tawhid" | "purity-prayer" | "zakat-fasting-hajj" | "family" | "dealings" | "seerah" | "history" | "quran" | "prophets" | "worship" | "figures" | "manners")[];
                 difficulty: components["schemas"]["RoomDifficulty"];
             };
         };
@@ -1463,7 +1463,7 @@ export interface components {
                 /** @enum {integer} */
                 question_count: "5" | "10" | "20";
                 member_limit: number;
-                categories: ("tafsir" | "hadith" | "iman" | "tawhid" | "purity-prayer" | "zakat-fasting-hajj" | "family" | "dealings" | "seerah" | "history")[];
+                categories: ("tafsir" | "hadith" | "iman" | "tawhid" | "purity-prayer" | "zakat-fasting-hajj" | "family" | "dealings" | "seerah" | "history" | "quran" | "prophets" | "worship" | "figures" | "manners")[];
                 difficulty: components["schemas"]["RoomDifficulty"];
             };
         };

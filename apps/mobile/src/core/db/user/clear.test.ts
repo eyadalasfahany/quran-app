@@ -103,6 +103,8 @@ describe('clearLocalUserData', () => {
       `INSERT INTO quiz_answers (id, question_key, category, climb_id, chosen, correct, answered_at, date) VALUES ('a1', 'fixture/1/1', 'fixture-category', 'climb-1', 0, 1, 100, '2026-01-05');`,
     );
     storage.set(storageKeys.quiz.climb, JSON.stringify({ id: 'climb-1' }));
+    storage.set(storageKeys.quiz.category, 'hadith');
+    storage.set(storageKeys.quiz.climbs, JSON.stringify({ hadith: { id: 'climb-2' } }));
     storage.set(storageKeys.quizRooms.session, JSON.stringify({ roomId: 'room-1' }));
     storage.set(storageKeys.quizRooms.phoneId, 'phone-fixture');
     storage.set(storageKeys.quizRooms.lastName, 'FIXTURE name');
@@ -111,6 +113,8 @@ describe('clearLocalUserData', () => {
 
     expect(database.prepare(`SELECT count(*) as c FROM quiz_answers`).get()).toEqual({ c: 0 });
     expect(storage.contains(storageKeys.quiz.climb)).toBe(false);
+    expect(storage.contains(storageKeys.quiz.category)).toBe(false);
+    expect(storage.contains(storageKeys.quiz.climbs)).toBe(false);
     expect(storage.contains(storageKeys.quizRooms.session)).toBe(false);
     expect(storage.contains(storageKeys.quizRooms.phoneId)).toBe(false);
     expect(storage.contains(storageKeys.quizRooms.lastName)).toBe(false);

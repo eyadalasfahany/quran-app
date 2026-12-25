@@ -4,6 +4,8 @@ Date: 2026-12-24 · Status: **accepted** (developer, 24 Dec 2026)
 Amends ADR 0140 (its plan §3 said «no timer, no leaderboard»: that still holds for the solo climb), ADR 0027 (a room sends an icon, an optional
 name and answers to the server while it lives) and ADR 0065 (two more programs in the API container). Plan: `docs/plans/quiz-rooms.md`.
 
+Amended by ADR 0155: questions from two banks, three or four options, fifteen categories.
+
 ## Context
 
 The developer wants people to play the quiz together: one person creates a room, others join with its password, and they play in one of two

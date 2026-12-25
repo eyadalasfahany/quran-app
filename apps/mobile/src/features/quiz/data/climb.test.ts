@@ -4,10 +4,10 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { openAzkarContentDb, openAzkarUserDb } from '../../../../jest/azkar-test-db';
-import { answerClimb, currentClimb, nextQuestion, startClimb, type ClimbDeps } from './climb';
+import { answerClimb, chooseClimbCategory, climbCategory, currentClimb, nextQuestion, startClimb, type ClimbDeps } from './climb';
 import { answersOf, quizTotals } from './answers-repository';
 import { notifyQuiz, subscribeQuiz } from './quiz-store';
-import { fixtureQuestions, loadQuizFixture } from './__fixtures__/quiz-pack';
+import { fixtureQuestions, loadImanFixture, loadQuizFixture } from './__fixtures__/quiz-pack';
 
 describe('climb', () => {
   let contentDb: DatabaseSync;
@@ -42,10 +42,14 @@ describe('climb', () => {
     counter = 0;
     clock = Date.UTC(2026, 0, 5, 12);
     storage.remove(storageKeys.quiz.climb);
+    storage.remove(storageKeys.quiz.category);
+    storage.remove(storageKeys.quiz.climbs);
   });
 
   afterEach(() => {
     storage.remove(storageKeys.quiz.climb);
+    storage.remove(storageKeys.quiz.category);
+    storage.remove(storageKeys.quiz.climbs);
     contentDb.close();
     userDb.close();
   });
@@ -213,5 +217,68 @@ describe('climb', () => {
     unsubscribe();
     notifyQuiz();
     expect(listener).toHaveBeenCalledTimes(4);
+  });
+
+  describe('one category (ADR 0155)', () => {
+    beforeEach(() => {
+      loadQuizFixture(content);
+      loadImanFixture(content);
+    });
+
+    it('asks only from the chosen category, to its last question', () => {
+      chooseClimbCategory('fixture-gamma');
+      let view = startClimb(deps());
+      const slugs: string[] = [];
+      while (view !== null) {
+        slugs.push(view.question.categorySlug);
+        answerClimb(3, deps());
+        view = nextQuestion(deps());
+      }
+      expect(slugs).toEqual(Array(6).fill('fixture-gamma'));
+      expect(currentClimb(deps())).toBeNull();
+    });
+
+    it('asks from both banks in a category they share', () => {
+      chooseClimbCategory('fixture-beta');
+      let view = startClimb(deps({ random: () => 0.99 }));
+      const keys: string[] = [];
+      while (view !== null) {
+        keys.push(view.question.key);
+        answerClimb(view.question.options.find((option) => option.isRight)?.position ?? 0, deps());
+        view = nextQuestion(deps({ random: () => 0.99 }));
+      }
+      expect(keys).toHaveLength(18);
+      expect(keys.filter((key) => key.startsWith('iman/'))).toHaveLength(6);
+    });
+
+    it('keeps a climb for each category and the one over all, wherever each stands', () => {
+      startClimb(deps());
+      answerClimb(0, deps());
+      nextQuestion(deps());
+      chooseClimbCategory('fixture-gamma');
+      expect(currentClimb(deps())).toBeNull();
+      startClimb(deps());
+      chooseClimbCategory('fixture-alpha');
+      startClimb(deps());
+      answerClimb(1, deps());
+
+      chooseClimbCategory('fixture-gamma');
+      expect(currentClimb(deps())?.state).toMatchObject({ number: 1, phase: 'asking' });
+      chooseClimbCategory('fixture-alpha');
+      expect(currentClimb(deps())?.state.phase).toBe('wrong');
+      chooseClimbCategory(null);
+      expect(currentClimb(deps())?.state).toMatchObject({ number: 2, phase: 'asking' });
+    });
+
+    it('reads a category no pack has as all of them, and damaged climbs as none', () => {
+      chooseClimbCategory('gone');
+      expect(climbCategory(content)).toBeNull();
+      chooseClimbCategory('fixture-gamma');
+      for (const raw of ['{not json', '[]', JSON.stringify({ 'fixture-gamma': { id: 3 } })]) {
+        storage.set(storageKeys.quiz.climbs, raw);
+        expect(currentClimb(deps())).toBeNull();
+      }
+      expect(startClimb(deps())?.state.number).toBe(1);
+    });
   });
 });

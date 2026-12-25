@@ -7,7 +7,7 @@ declare(strict_types=1);
 | Quiz «اختبر معلوماتك» (ADR 0140, plan docs/plans/quiz.md)
 |--------------------------------------------------------------------------
 |
-| Every value here is a reviewed pin. The questions come only from the rn0x/IslamicQuizAPI copy of Dorar's «المعلمة»
+| Every value here is a reviewed pin. The first bank is the rn0x/IslamicQuizAPI copy of Dorar's «المعلمة»
 | bank, pinned to one full commit and to the SHA-256 of its database.json. The file is never committed (the repository
 | is public); it is downloaded into the source cache and verified before use. The importer picks the questions by code
 | (App\Domains\Quiz\Services\QuestionPicker), so no list of keys lives in the repository.
@@ -65,5 +65,36 @@ return [
 
     // Percent of a category's total per difficulty: 1 easy, 2 medium, 3 hard.
     'level_shares' => [1 => 40, 2 => 40, 3 => 20],
+
+    /*
+    | The second bank, «تحدي الإيمان» (ADR 0155): one commit of ramyelshabory/islamic-quiz-game, pinned by SHA-256 and never
+    | committed here. Every question is taken except the ids in `excluded_file` and exact repeats. `banks` are the file's own
+    | categories. A slug Dorar has too joins that category in the app and the rooms (so its name is the same); `sort_order`
+    | places the new ones after Dorar's ten.
+    */
+    'iman' => [
+        'source_code' => 'tahaddi-iman',
+        'source_key' => 'tahaddi-iman',
+        'parser_version' => 1,
+        'commit' => '9ab3cfc1deba3a44fc3cc36e7e604f3b03a66a58',
+        'url' => 'https://raw.githubusercontent.com/ramyelshabory/islamic-quiz-game/9ab3cfc1deba3a44fc3cc36e7e604f3b03a66a58/questions.json',
+        'sha256' => '247fad1c92bee13b468b80c516496c8801ae6200048eb8af8f01fab519aaf329',
+        'bank_file' => 'questions.json',
+        'excluded_file' => database_path('data/quiz/iman-excluded.json'),
+        'levels' => ['basic' => 1, 'intermediate' => 2, 'advanced' => 3, 'hard' => 3],
+        'categories' => [
+            ['slug' => 'hadith', 'name_ar' => 'الحديث', 'sort_order' => 2, 'banks' => ['hadith']],
+            ['slug' => 'iman', 'name_ar' => 'أركان الإيمان', 'sort_order' => 3, 'banks' => ['aqeedah']],
+            ['slug' => 'family', 'name_ar' => 'فقه الأسرة', 'sort_order' => 7, 'banks' => ['usra']],
+            ['slug' => 'dealings', 'name_ar' => 'المعاملات والآداب', 'sort_order' => 8, 'banks' => ['muamalat']],
+            ['slug' => 'seerah', 'name_ar' => 'السيرة والخلفاء الراشدون', 'sort_order' => 9, 'banks' => ['seerah']],
+            ['slug' => 'history', 'name_ar' => 'التاريخ الإسلامي', 'sort_order' => 10, 'banks' => ['history']],
+            ['slug' => 'quran', 'name_ar' => 'القرآن وعلومه', 'sort_order' => 11, 'banks' => ['quran']],
+            ['slug' => 'prophets', 'name_ar' => 'قصص الأنبياء', 'sort_order' => 12, 'banks' => ['prophets']],
+            ['slug' => 'worship', 'name_ar' => 'فقه العبادات', 'sort_order' => 13, 'banks' => ['fiqh']],
+            ['slug' => 'figures', 'name_ar' => 'أعلام المسلمين', 'sort_order' => 14, 'banks' => ['aalam']],
+            ['slug' => 'manners', 'name_ar' => 'الآداب والأخلاق', 'sort_order' => 15, 'banks' => ['adab', 'akhlaq']],
+        ],
+    ],
 
 ];

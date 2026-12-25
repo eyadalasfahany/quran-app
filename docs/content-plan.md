@@ -216,6 +216,8 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 
 **Quiz questions (accepted by the developer without written permission, ADR 0140):** 1,000 questions of Dorar's «المعلمة», read from rn0x/IslamicQuizAPI at a pinned commit, imported into MySQL only. Credited on every question and on the sources screen; withdrawn if Dorar objects.
 
+**Second quiz bank (accepted by the developer without a licence or permission, ADR 0155):** 1,470 questions of «تحدي الإيمان» (ramyelshabory/islamic-quiz-game) at a pinned commit, after leaving out 236 by review. Same terms: MySQL only, credited on every question and on the sources screen, withdrawn if the author objects.
+
 **Word meanings (accepted, ADR 0123; the «معاني الكلمات» tab of the ayah sheet)**
 
 | Source | What | How | Licence | Status |

@@ -6,14 +6,14 @@ import { openUserDb } from '@/core/db/user/open';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { listAnswers, recordAnswer } from './answers-repository';
-import { quizQuestion, quizQuestionSummaries } from './content-repository';
+import { quizCategories, quizQuestion, quizQuestionSummaries } from './content-repository';
 import { pickQuestion } from './picker';
 import { notifyQuiz } from './quiz-store';
 import type { QuizQuestion, QuizQuestionSummary } from './types';
 
 /**
  * A climb («رحلة»): questions from number 1, harder as the number rises, until one answer is wrong. The state lives in
- * MMKV (`storageKeys.quiz.climb`), so an app restart in any phase shows the same thing (docs/plans/quiz.md §3).
+ * MMKV, one climb for all the categories and one for each category (ADR 0155), so an app restart in any phase shows the same thing (docs/plans/quiz.md §3).
  */
 export type ClimbPhase = 'asking' | 'right' | 'wrong';
 
@@ -76,39 +76,88 @@ function isClimbState(value: unknown): value is ClimbState {
   );
 }
 
-/** The stored climb, validated. Corrupt JSON or a wrong shape is removed and reads as no climb. */
-function readClimbState(): ClimbState | null {
-  const raw = storage.getString(storageKeys.quiz.climb);
+function parseClimb(value: unknown): ClimbState | null {
+  return isClimbState(value)
+    ? { id: value.id, number: value.number, questionKey: value.questionKey, used: [...value.used], phase: value.phase, chosen: value.chosen }
+    : null;
+}
+
+function readJson(key: string): unknown {
+  const raw = storage.getString(key);
   if (raw === undefined) {
-    return null;
+    return undefined;
   }
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (isClimbState(parsed)) {
-      return {
-        id: parsed.id,
-        number: parsed.number,
-        questionKey: parsed.questionKey,
-        used: [...parsed.used],
-        phase: parsed.phase,
-        chosen: parsed.chosen,
-      };
-    }
+    return JSON.parse(raw) as unknown;
   } catch {
-    // Corrupt JSON is handled below.
+    return null;
   }
-  storage.remove(storageKeys.quiz.climb);
-  return null;
 }
 
-function writeClimbState(state: ClimbState): void {
-  storage.set(storageKeys.quiz.climb, JSON.stringify(state));
+/** The climbs of the single categories, by slug. A damaged entry reads as no climb of that category. */
+function readCategoryClimbs(): Record<string, ClimbState> {
+  const parsed = readJson(storageKeys.quiz.climbs);
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(parsed).flatMap(([slug, value]) => {
+      const climb = parseClimb(value);
+      return climb === null ? [] : [[slug, climb]];
+    }),
+  );
 }
 
-/** The next question for this number, or null when the pack is empty or every question was asked in this climb. */
-function pickFor(number: number, used: readonly string[], deps: ClimbDeps): QuizQuestionSummary | null {
+/** The stored climb of a category (null: every category), validated. Corrupt JSON or a wrong shape reads as no climb. */
+function readClimbState(category: string | null): ClimbState | null {
+  if (category !== null) {
+    return readCategoryClimbs()[category] ?? null;
+  }
+  const parsed = readJson(storageKeys.quiz.climb);
+  const climb = parseClimb(parsed);
+  if (climb === null && parsed !== undefined) {
+    storage.remove(storageKeys.quiz.climb);
+  }
+  return climb;
+}
+
+/** Stores the climb of a category, or removes it (null). The other categories' climbs stay as they are. */
+function writeClimbState(category: string | null, state: ClimbState | null): void {
+  if (category === null) {
+    if (state === null) {
+      storage.remove(storageKeys.quiz.climb);
+    } else {
+      storage.set(storageKeys.quiz.climb, JSON.stringify(state));
+    }
+    return;
+  }
+  const { [category]: _replaced, ...others } = readCategoryClimbs();
+  storage.set(storageKeys.quiz.climbs, JSON.stringify(state === null ? others : { ...others, [category]: state }));
+}
+
+/** The category the climb asks from, or null for all of them. A stored slug no installed pack has reads as null. */
+export function climbCategory(content: SqlExecutor = openContentDb().executor): string | null {
+  const slug = storage.getString(storageKeys.quiz.category);
+  if (slug === undefined) {
+    return null;
+  }
+  return quizCategories(content).some((category) => category.slug === slug && category.total > 0) ? slug : null;
+}
+
+/** Chooses the category (null: all). Each one keeps its own climb, so choosing another loses nothing. */
+export function chooseClimbCategory(slug: string | null): void {
+  if (slug === null) {
+    storage.remove(storageKeys.quiz.category);
+  } else {
+    storage.set(storageKeys.quiz.category, slug);
+  }
+  notifyQuiz();
+}
+
+/** The next question for this number, or null when there is none or every question of the category was asked in this climb. */
+function pickFor(category: string | null, number: number, used: readonly string[], deps: ClimbDeps): QuizQuestionSummary | null {
   return pickQuestion({
-    summaries: quizQuestionSummaries(deps.content),
+    summaries: quizQuestionSummaries(deps.content).filter((summary) => category === null || summary.categorySlug === category),
     answers: listAnswers({ db: deps.user }),
     usedInClimb: used,
     number,
@@ -127,7 +176,8 @@ function viewOf(state: ClimbState, deps: ClimbDeps): ClimbView | null {
  */
 export function currentClimb(partial?: Partial<ClimbDeps>): ClimbView | null {
   const deps = resolveDeps(partial);
-  const stored = readClimbState();
+  const category = climbCategory(deps.content);
+  const stored = readClimbState(category);
   if (stored === null) {
     return null;
   }
@@ -135,7 +185,7 @@ export function currentClimb(partial?: Partial<ClimbDeps>): ClimbView | null {
   if (kept !== null) {
     return kept;
   }
-  const summary = pickFor(stored.number, stored.used, deps);
+  const summary = pickFor(category, stored.number, stored.used, deps);
   if (summary === null) {
     return null;
   }
@@ -146,14 +196,15 @@ export function currentClimb(partial?: Partial<ClimbDeps>): ClimbView | null {
     phase: 'asking',
     chosen: null,
   };
-  writeClimbState(state);
+  writeClimbState(category, state);
   return viewOf(state, deps);
 }
 
 /** A new climb from question 1. Null when the pack has no question. */
 export function startClimb(partial?: Partial<ClimbDeps>): ClimbView | null {
   const deps = resolveDeps(partial);
-  const summary = pickFor(1, [], deps);
+  const category = climbCategory(deps.content);
+  const summary = pickFor(category, 1, [], deps);
   if (summary === null) {
     return null;
   }
@@ -165,7 +216,7 @@ export function startClimb(partial?: Partial<ClimbDeps>): ClimbView | null {
     phase: 'asking',
     chosen: null,
   };
-  writeClimbState(state);
+  writeClimbState(category, state);
   notifyQuiz();
   return viewOf(state, deps);
 }
@@ -195,8 +246,9 @@ export function answerClimb(position: number, partial?: Partial<ClimbDeps>): Cli
     },
     { db: deps.user, now: deps.now, newId: deps.newId },
   );
+  const category = climbCategory(deps.content);
   const state: ClimbState = { ...view.state, phase: option.isRight ? 'right' : 'wrong', chosen: position };
-  writeClimbState(state);
+  writeClimbState(category, state);
   notifyQuiz();
   return { state, question: view.question };
 }
@@ -212,10 +264,11 @@ export function nextQuestion(partial?: Partial<ClimbDeps>): ClimbView | null {
   if (view === null || view.state.phase !== 'right') {
     return view;
   }
+  const category = climbCategory(deps.content);
   const number = view.state.number + 1;
-  const summary = pickFor(number, view.state.used, deps);
+  const summary = pickFor(category, number, view.state.used, deps);
   if (summary === null) {
-    storage.remove(storageKeys.quiz.climb);
+    writeClimbState(category, null);
     notifyQuiz();
     return null;
   }
@@ -227,7 +280,7 @@ export function nextQuestion(partial?: Partial<ClimbDeps>): ClimbView | null {
     phase: 'asking',
     chosen: null,
   };
-  writeClimbState(state);
+  writeClimbState(category, state);
   notifyQuiz();
   return viewOf(state, deps);
 }

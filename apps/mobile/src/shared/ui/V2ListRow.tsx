@@ -12,6 +12,7 @@ import { spokenComma } from './v2-tone';
 import { v2ToneColors, type V2Tone } from './v2-tone';
 
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
+const CHECK: IconName = { ios: 'checkmark', android: 'check' };
 
 /**
  * One row of a Redesign v2 list group (ADR 0116): a 40 pt icon square (radius 12) in the tone's tile and ink, the title
@@ -30,6 +31,7 @@ export function V2ListRow({
   trailing,
   value,
   chevron = true,
+  checked,
   testID,
 }: {
   /** A symbol, or the frame's own drawn svg (drawn at the frame's 20 pt). Omit for a row with no icon square. */
@@ -48,6 +50,8 @@ export function V2ListRow({
   trailing?: ReactNode;
   /** Default true. Drop it for rows that draw neither an icon nor a chevron. */
   chevron?: boolean;
+  /** Set for a row that is one choice of several: it is a radio, and the chosen one ends with a check mark, not a chevron. */
+  checked?: boolean;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -59,7 +63,8 @@ export function V2ListRow({
   return (
     <Pressable
       accessibilityLabel={parts.join(spokenComma(locale))}
-      accessibilityRole="button"
+      accessibilityRole={checked === undefined ? 'button' : 'radio'}
+      accessibilityState={checked === undefined ? undefined : { checked }}
       onPress={onPress}
       style={({ pressed }) => [
         {
@@ -102,7 +107,8 @@ export function V2ListRow({
         </UiText>
       ) : null}
       {trailing}
-      {chevron ? <Icon color={colors.inkMuted} mirrorInRtl name={CHEVRON} size={16} /> : null}
+      {checked === true ? <Icon color={colors.brand} name={CHECK} size={18} testID={testID ? `${testID}-check` : undefined} /> : null}
+      {chevron && checked === undefined ? <Icon color={colors.inkMuted} mirrorInRtl name={CHEVRON} size={16} /> : null}
     </Pressable>
   );
 }

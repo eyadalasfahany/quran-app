@@ -3980,7 +3980,7 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "maximum": 2
+                        "maximum": 3
                     }
                 },
                 "required": [
@@ -4004,7 +4004,7 @@
                     "position": {
                         "type": "integer",
                         "minimum": 0,
-                        "maximum": 2
+                        "maximum": 3
                     }
                 },
                 "required": [
@@ -4526,10 +4526,15 @@
                                         "family",
                                         "dealings",
                                         "seerah",
-                                        "history"
+                                        "history",
+                                        "quran",
+                                        "prophets",
+                                        "worship",
+                                        "figures",
+                                        "manners"
                                     ]
                                 },
-                                "maxItems": 10
+                                "maxItems": 15
                             },
                             "difficulty": {
                                 "$ref": "#/components/schemas/RoomDifficulty"
@@ -7353,10 +7358,15 @@
                                         "family",
                                         "dealings",
                                         "seerah",
-                                        "history"
+                                        "history",
+                                        "quran",
+                                        "prophets",
+                                        "worship",
+                                        "figures",
+                                        "manners"
                                     ]
                                 },
-                                "maxItems": 10
+                                "maxItems": 15
                             },
                             "difficulty": {
                                 "$ref": "#/components/schemas/RoomDifficulty"

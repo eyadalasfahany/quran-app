@@ -4,14 +4,17 @@ import { Linking, Text } from 'react-native';
 import { uiFontFamilies, useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
-export const DORAR_URL = 'https://dorar.net';
+import { QUIZ_SOURCE_URL, quizSourceOf } from '../data/source';
 
-/** «هذا السؤال وإجابته من الدرر السنية»: the source under every answered question, its name a link (docs/plans/quiz.md §1.12). */
-/** `align: 'start'` puts it at the reading start (left in English, right in Arabic), as the rooms' reveal does. */
-export function QuizCredit({ testID, align = 'center' }: { testID?: string; align?: 'center' | 'start' }) {
+/**
+ * «هذا السؤال وإجابته من الدرر السنية»: the source under every answered question, its name a link (docs/plans/quiz.md §1.12). The
+ * source is the question's own bank, read from its key (ADR 0155). `align: 'start'` puts it at the reading start (left in English, right in Arabic), as the rooms' reveal does.
+ */
+export function QuizCredit({ questionKey, testID, align = 'center' }: { questionKey: string; testID?: string; align?: 'center' | 'start' }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const source = t('quiz.credit.source');
+  const bank = quizSourceOf(questionKey);
+  const source = t(`quiz.credit.sources.${bank}`);
 
   return (
     <UiText align={align === 'start' ? 'left' : 'center'} testID={testID} tone="muted" variant="caption">
@@ -20,7 +23,7 @@ export function QuizCredit({ testID, align = 'center' }: { testID?: string; alig
         accessibilityLabel={source}
         accessibilityRole="link"
         onPress={() => {
-          void Linking.openURL(DORAR_URL);
+          void Linking.openURL(QUIZ_SOURCE_URL[bank]);
         }}
         style={{ color: colors.brand, fontFamily: uiFontFamilies[600], textDecorationLine: 'underline' }}
       >

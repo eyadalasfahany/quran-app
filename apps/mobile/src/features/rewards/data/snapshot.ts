@@ -3,7 +3,7 @@ import type { HijriDate } from '@/features/hijri/data/hijri-date';
 import { OTHER_PLACE_ID } from '@/features/seerah/types';
 
 import { quizTotals } from '@/features/quiz/data/answers-repository';
-import { quizCategories } from '@/features/quiz/data/content-repository';
+import { quizMedalCategories } from '@/features/quiz/data/content-repository';
 import type { QuizTotals } from '@/features/quiz/data/types';
 
 import { localDateKey } from './activity-repository';
@@ -202,7 +202,7 @@ export function readContentFacts(contentDb: SqlExecutor): ContentFacts {
     hizb: spans('hizb'),
     dhikrs: mergeDhikrs(readDhikrItems(contentDb), (surah) => nameOf.get(surah)),
     ...readSeerahFacts(contentDb),
-    quizCategories: quizCategories(contentDb),
+    quizCategories: quizMedalCategories(contentDb),
   };
 }
 

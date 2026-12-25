@@ -435,6 +435,7 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
         closesAtMs: game.closesAtMs,
         difficulty: game.question.difficulty,
         key: questionKey(game),
+        questionKey: game.question.key,
         options: game.question.options,
         startsAtMs: game.startsAtMs,
         text: game.question.text,

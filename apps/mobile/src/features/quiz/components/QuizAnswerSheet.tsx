@@ -136,7 +136,7 @@ export function QuizAnswerSheet({
                 />
               ))}
             </V2ListGroup>
-            <QuizCredit />
+            <QuizCredit questionKey={question.key} />
             <ReportQuestionRow onReport={() => go(reportHref(question.key))} testID={`${testID}-report`} />
           </View>
         );

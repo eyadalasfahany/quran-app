@@ -147,8 +147,8 @@ else
   echo "WARNING: the 99 Names import did not finish (the lines above name the reason); the current version keeps serving."
 fi
 
-# Quiz (ADR 0140): the pinned Dorar bank is downloaded into the source cache and checked against its SHA-256 (--download).
-# The import picks the 1,000 questions by code and writes the rows (DB only, --defer-pack); content:ensure-packs below builds the pack.
+# Quiz (ADR 0140, 0155): the two pinned banks are downloaded into the source cache and checked against their SHA-256 (--download).
+# The import takes Dorar's 1,000 by code and the second bank's reviewed questions, and writes the rows (DB only, --defer-pack); content:ensure-packs below builds the pack.
 if php artisan quiz:import --download --defer-pack; then
   echo "start: quiz rows up to date"
 else

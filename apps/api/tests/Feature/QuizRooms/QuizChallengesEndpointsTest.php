@@ -330,14 +330,14 @@ it('a null position is a miss with the full time and the reveal says so', functi
         ->and($answered->json('attempt.reveal.correct'))->toBeFalse();
 });
 
-it('answers are validated: the index is 0 to 9, the position 0 to 2 or null, and present', function (): void {
+it('answers are validated: the index is 0 to 9, the position 0 to 3 or null, and present', function (): void {
     $created = chfCreate($this)->assertCreated();
     $id = (string) $created->json('challenge.id');
     $token = (string) $created->json('token');
     $path = CH_API.'/'.$id.'/answers';
 
     $this->withHeader('Quiz-Member-Token', $token)->postJson($path, ['question_index' => 10, 'position' => 0])->assertUnprocessable();
-    $this->withHeader('Quiz-Member-Token', $token)->postJson($path, ['question_index' => 0, 'position' => 3])->assertUnprocessable();
+    $this->withHeader('Quiz-Member-Token', $token)->postJson($path, ['question_index' => 0, 'position' => 4])->assertUnprocessable();
     $this->withHeader('Quiz-Member-Token', $token)->postJson($path, ['question_index' => 0])->assertUnprocessable();
     $this->flushHeaders();
     $this->postJson($path, ['question_index' => 0, 'position' => 0])->assertUnauthorized();

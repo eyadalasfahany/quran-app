@@ -3,7 +3,7 @@
 /** 1 easy, 2 medium, 3 hard (the pack's `difficulty`). */
 export type QuizDifficulty = 1 | 2 | 3;
 
-/** One option as the pack stores it: its position (0, 1, 2 in the source's order) and its text. */
+/** One option as the pack stores it: its position (from 0; three options in Dorar's bank, four in the second) and its text. */
 export type QuizOptionRow = {
   position: number;
   text: string;
@@ -36,7 +36,7 @@ export type QuizQuestionSummary = {
   difficulty: QuizDifficulty;
 };
 
-/** A category with the number of questions the installed pack has in it (the base of its medals). */
+/** A category with the number of questions the installed packs have in it. */
 export type QuizCategory = {
   slug: string;
   name: string;

@@ -31,6 +31,7 @@ const PINNED_TIMER = 'question-stage-timer-pinned';
 
 const VIEW: QuestionStageView = {
   key: 'q-1',
+  questionKey: 'al-fatiha/1/1',
   category: 'فئة تجريبية',
   difficulty: 1,
   text: 'نص تجريبي ١ — ليس آية',

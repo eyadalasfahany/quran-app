@@ -1,14 +1,5 @@
-import type { SqlExecutor } from '@/core/db/sql-executor';
-
-const NO_QUIZ_RESOURCE_ID = -1;
-
-/** The installed quiz pack's resource id (the first one), or -1 when none is installed. Like `activeNamesResourceId`. */
-export function activeQuizResourceId(db: SqlExecutor): number {
-  const row = db.get<{ resourceId: number }>(
-    `SELECT resource_id AS resourceId FROM installed_resources
-     WHERE "group" = 'quiz'
-     ORDER BY resource_id ASC
-     LIMIT 1`,
-  );
-  return row?.resourceId ?? NO_QUIZ_RESOURCE_ID;
-}
+/**
+ * The installed quiz packs, as a subquery: Dorar's bank (ADR 0140) and «تحدي الإيمان» (ADR 0155). Each is its own resource,
+ * so either can be withdrawn alone; every read joins what is installed. Question keys are unique across them.
+ */
+export const INSTALLED_QUIZZES = `(SELECT resource_id FROM installed_resources WHERE "group" = 'quiz')`;

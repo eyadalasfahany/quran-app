@@ -82,6 +82,18 @@ describe('V2ListRow', () => {
     expect(view.getByRole('button', { name })).toBeOnTheScreen();
   });
 
+  it('is a radio with a check mark, and no chevron, when it is one choice of several', async () => {
+    const view = await renderUi(
+      <>
+        <V2ListRow checked onPress={() => undefined} testID="on" title="الكل" />
+        <V2ListRow checked={false} onPress={() => undefined} testID="off" title="الحديث" />
+      </>,
+    );
+    expect(view.getByRole('radio', { name: 'الكل' }).props.accessibilityState).toEqual({ checked: true });
+    expect(view.getByTestId('on-check', { includeHiddenElements: true })).toBeTruthy();
+    expect(view.queryByTestId('off-check', { includeHiddenElements: true })).toBeNull();
+  });
+
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('V2ListRow.tsx')).toEqual([]);
   });

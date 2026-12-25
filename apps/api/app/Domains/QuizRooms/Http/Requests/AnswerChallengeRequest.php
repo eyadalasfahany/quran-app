@@ -21,7 +21,7 @@ final class AnswerChallengeRequest extends FormRequest
     {
         return [
             'question_index' => ['required', 'integer', 'min:0', 'max:9'],
-            'position' => ['present', 'nullable', 'integer', 'min:0', 'max:2'],
+            'position' => ['present', 'nullable', 'integer', 'min:0', 'max:3'],
         ];
     }
 

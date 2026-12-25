@@ -22,16 +22,22 @@ use App\Support\QuranText\SearchTextNormalizer;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Imports the quiz from the pinned bank (ADR 0140). The bank is read, the 1,000 questions are picked by code, the verse keys
+ * Imports a quiz bank, Dorar's or the second one, from its pinned file (ADR 0140, 0155). The bank is read, the 1,000 questions are picked by code, the verse keys
  * are linked, and the rows are written in one transaction with the pack. Unchanged input is a no-op. A bank whose checksum
  * differs, or whose pick is not exactly the configured total, is refused and nothing is written.
  */
 final class QuizImporter
 {
+    /** The config keys of the two banks: each is its own resource and pack, so either can be withdrawn alone (ADR 0155). */
+    public const string DORAR = 'quiz';
+
+    public const string IMAN = 'quiz.iman';
+
     public function __construct(
         private readonly QuizBankReader $reader,
         private readonly QuizBankDownloader $downloader,
         private readonly QuestionPicker $picker,
+        private readonly ImanBankReader $iman,
         private readonly VerseLinker $linker,
         private readonly QuranVerseSource $verses,
         private readonly QuizImportFingerprint $fingerprints,
@@ -47,6 +53,7 @@ final class QuizImporter
         bool $buildPacks = false,
         bool $deferPack = false,
         bool $download = false,
+        string $config = self::DORAR,
     ): ImportReport {
         if ($buildPacks && $deferPack) {
             return new ImportReport(ImportReport::STATUS_INVALID, [
@@ -55,7 +62,7 @@ final class QuizImporter
         }
 
         try {
-            $resolved = $this->resolvePath($path, $download);
+            $resolved = $this->resolvePath($path, $download, $config);
         } catch (QuizBankException $exception) {
             return new ImportReport(ImportReport::STATUS_INVALID, ['message' => $exception->getMessage()]);
         }
@@ -68,7 +75,7 @@ final class QuizImporter
         }
 
         try {
-            $built = $this->build($resolved);
+            $built = $this->build($resolved, $config);
         } catch (QuizBankException $exception) {
             return new ImportReport(ImportReport::STATUS_INVALID, [
                 'path' => $resolved,
@@ -78,7 +85,7 @@ final class QuizImporter
         }
 
         $plan = $built['plan'];
-        $sourceCode = (string) config('quiz.source_code');
+        $sourceCode = (string) config($config.'.source_code');
         $sourceId = $this->resources->sourceId($sourceCode);
 
         if ($sourceId === null) {
@@ -87,10 +94,10 @@ final class QuizImporter
             ]);
         }
 
-        $sourceKey = (string) config('quiz.source_key');
+        $sourceKey = (string) config($config.'.source_key');
         $fingerprint = $this->fingerprints->of(
             $plan->sourceSha256,
-            (int) config('quiz.parser_version', 1),
+            (int) config($config.'.parser_version', 1),
             $sourceKey,
             $built['selection_sha256'],
             $built['verses_available'],
@@ -138,17 +145,17 @@ final class QuizImporter
      *
      * @throws QuizBankException
      */
-    private function resolvePath(?string $path, bool $download): ?string
+    private function resolvePath(?string $path, bool $download, string $config): ?string
     {
         if (is_string($path) && $path !== '') {
             return $path;
         }
 
         if ($download) {
-            return $this->downloader->fetch();
+            return $this->downloader->fetch($config);
         }
 
-        $cached = $this->downloader->path();
+        $cached = $this->downloader->path($config);
 
         return is_file($cached) ? $cached : null;
     }
@@ -160,12 +167,11 @@ final class QuizImporter
      *
      * @throws QuizBankException
      */
-    private function build(string $path): array
+    private function build(string $path, string $config): array
     {
-        $rows = $this->reader->read($path);
-        $result = $this->picker->pick($rows);
+        $result = $config === self::IMAN ? $this->iman->read($path) : $this->picker->pick($this->reader->read($path));
         $picks = $result['picks'];
-        $expected = $this->expectedTotal();
+        $expected = $config === self::IMAN ? count($picks) : $this->expectedTotal();
         $keys = array_map(fn (array $picked): string => $picked['row']->key, $picks);
 
         if (count($picks) !== $expected || count(array_unique($keys)) !== $expected) {
@@ -175,13 +181,13 @@ final class QuizImporter
         $verses = $this->verses->all();
         $categories = [];
 
-        foreach ((array) config('quiz.categories', []) as $index => $category) {
+        foreach ((array) config($config.'.categories', []) as $index => $category) {
             if (is_array($category)) {
                 $categories[] = new QuizCategoryEntry(
                     id: $index + 1,
                     slug: (string) ($category['slug'] ?? ''),
                     nameAr: (string) ($category['name_ar'] ?? ''),
-                    sortOrder: $index + 1,
+                    sortOrder: (int) ($category['sort_order'] ?? $index + 1),
                 );
             }
         }
@@ -220,7 +226,7 @@ final class QuizImporter
 
         foreach ($row->answers as $position => $answer) {
             $options[] = new QuizOptionEntry(
-                id: ($questionId - 1) * 3 + $position + 1,
+                id: ($questionId - 1) * count($row->answers) + $position + 1,
                 questionId: $questionId,
                 position: $position,
                 text: (string) $answer['answer'],
@@ -241,7 +247,7 @@ final class QuizImporter
     }
 
     /**
-     * The sum of the configured category totals (1,000 in production).
+     * The sum of Dorar's configured category totals (1,000 in production).
      */
     private function expectedTotal(): int
     {

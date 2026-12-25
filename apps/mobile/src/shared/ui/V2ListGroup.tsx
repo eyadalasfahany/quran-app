@@ -10,9 +10,9 @@ const DIVIDER_INSET = 68;
 
 /**
  * A Redesign v2 list group (ADR 0116): a raised surface with a 1 pt cardStroke and radius 24. Hairline dividers sit
- * between its rows, inset to the title's start edge.
+ * between its rows, inset to the title's start edge. `dividers="full"` is for rows with no icon square.
  */
-export function V2ListGroup({ children, testID }: { children: ReactNode; testID?: string }) {
+export function V2ListGroup({ children, dividers = 'inset', testID }: { children: ReactNode; dividers?: 'inset' | 'full'; testID?: string }) {
   const theme = useTheme();
   const rows = Children.toArray(children);
   // The stroke and dividers strengthen under Increase Contrast (ADR 0012).
@@ -36,7 +36,7 @@ export function V2ListGroup({ children, testID }: { children: ReactNode; testID?
               style={{
                 backgroundColor: strokeColor,
                 height: theme.stroke.hairline,
-                marginStart: DIVIDER_INSET,
+                marginStart: dividers === 'full' ? 0 : DIVIDER_INSET,
               }}
               testID="v2-list-divider"
             />

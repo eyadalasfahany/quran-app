@@ -19,6 +19,12 @@ trait ValidatesRoomOptions
      */
     protected function optionRules(): array
     {
+        // The categories of both banks (ADR 0155).
+        $categories = array_values(array_unique([
+            ...array_column((array) config('quiz.categories'), 'slug'),
+            ...array_column((array) config('quiz.iman.categories'), 'slug'),
+        ]));
+
         return [
             'options' => ['required', 'array'],
             'options.mode' => ['required', Rule::enum(RoomMode::class)],
@@ -26,8 +32,8 @@ trait ValidatesRoomOptions
             'options.seconds' => ['required', 'integer', Rule::in([10, 15, 20, 30])],
             'options.question_count' => ['required', 'integer', Rule::in([5, 10, 20])],
             'options.member_limit' => ['required', 'integer', 'min:2', 'max:10'],
-            'options.categories' => ['present', 'array', 'list', 'distinct', 'max:10'],
-            'options.categories.*' => ['string', Rule::in(array_column((array) config('quiz.categories'), 'slug'))],
+            'options.categories' => ['present', 'array', 'list', 'distinct', 'max:15'],
+            'options.categories.*' => ['string', Rule::in($categories)],
             'options.difficulty' => ['required', Rule::enum(RoomDifficulty::class)],
         ];
     }

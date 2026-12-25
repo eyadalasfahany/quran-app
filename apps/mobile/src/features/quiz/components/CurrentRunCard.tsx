@@ -8,10 +8,12 @@ import { UiText } from '@/shared/ui/UiText';
 import { V2Card } from '@/shared/ui/V2Card';
 import { V2PillButton } from '@/shared/ui/V2PillButton';
 
+import { QuizCategoryField } from './QuizCategoryField';
+
 const SPARKLE: IconName = { ios: 'sparkles', android: 'auto_awesome' };
 
 /**
- * The climb on the quiz home (frame QuizHome, second card): the question it stands at, the right answers in a row, the
+ * The climb on the quiz home (frame QuizHome, second card): the category it asks from, the question it stands at, the right answers in a row, the
  * best result, and «ابدأ» when the climb is at question 1 and unanswered, «متابعة» otherwise. The rule is `start`.
  */
 export function CurrentRunCard({
@@ -20,6 +22,8 @@ export function CurrentRunCard({
   best,
   start,
   onPress,
+  category,
+  onPickCategory,
   testID,
 }: {
   number: number;
@@ -29,6 +33,10 @@ export function CurrentRunCard({
   /** True when the button reads «ابدأ». */
   start: boolean;
   onPress: () => void;
+  /** The name of the category the questions come from («كل الأقسام» for all). */
+  category: string;
+  /** Opens the choice of a category. */
+  onPickCategory: () => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -58,6 +66,7 @@ export function CurrentRunCard({
           </UiText>
         </View>
       </View>
+      <QuizCategoryField onPress={onPickCategory} testID={testID ? `${testID}-category` : undefined} value={category} />
       <V2PillButton
         chevron={false}
         fullWidth

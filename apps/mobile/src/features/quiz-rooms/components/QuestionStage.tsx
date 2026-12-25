@@ -23,6 +23,8 @@ const REVEAL_MS = 4_000;
 export type QuestionStageView = {
   /** Changes with every question (and when one starts again), so the page goes back to its top. */
   key: string;
+  /** The question's own key in its bank: the credit is read from it. */
+  questionKey: string;
   category: string;
   difficulty: number;
   text: string;
@@ -149,7 +151,7 @@ export function QuestionStage({
         closesAtMs={view.closesAtMs}
         difficulty={Math.min(3, Math.max(1, view.difficulty)) as 1 | 2 | 3}
         fontScale={fontScale}
-        footer={reveal === null ? undefined : <QuizCredit align="start" testID={`${testID}-credit`} />}
+        footer={reveal === null ? undefined : <QuizCredit questionKey={view.questionKey} align="start" testID={`${testID}-credit`} />}
         layout={layout}
         lockedLine={t('quizRooms.room.lockedLine')}
         lockedTitle={t('quizRooms.room.lockedOut')}

@@ -89,6 +89,8 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.usage.lastReported,
   storageKeys.usage.pass,
   storageKeys.quiz.climb,
+  storageKeys.quiz.category,
+  storageKeys.quiz.climbs,
   storageKeys.quizRooms.session,
   storageKeys.quizRooms.challenge,
   storageKeys.quizRooms.phoneId,

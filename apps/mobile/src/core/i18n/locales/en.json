@@ -4398,6 +4398,13 @@
   },
 
   "quiz": {
+    "category": {
+      "label": "Category",
+      "hint": "Opens the choice of category",
+      "title": "Choose a category",
+      "all": "All categories",
+      "note": "Each category keeps its own run, so you never lose your place when you switch."
+    },
     "socketCheck": {
       "title": "Connection check",
       "hint": "Developer tool: measures the live connection to the server",
@@ -4528,7 +4535,10 @@
     },
     "credit": {
       "before": "This question and its answer are from",
-      "source": "Al-Durar Al-Saniyya",
+      "sources": {
+        "dorar": "Al-Durar Al-Saniyya",
+        "iman": "Tahaddi al-Iman"
+      },
       "report": "Report a mistake in this question"
     },
     "report": {
@@ -4573,6 +4583,10 @@
       "dorar": {
         "title": "Al-Durar Al-Saniyya",
         "subtitle": "The questions and answers of “Test your knowledge”"
+      },
+      "iman": {
+        "title": "Tahaddi al-Iman",
+        "subtitle": "More questions and answers of “Test your knowledge” (Ramy El-Shabory)"
       }
     }
   },

@@ -75,6 +75,8 @@ Checked 23 Dec 2026.
 | [MirathQA](https://data.mendeley.com/datasets/7jhycpbdpw/4) | Inheritance MCQs | CC BY 4.0, but inheritance calculation is too specialised. Not used. |
 | [English JSON gist](https://gist.github.com/Muhammed-Rahif/aa3c2d77e2bc218e2a1b8658f8a6633d) | English | No licence seen. Not used. |
 | [QuranicBenchmarking survey](https://github.com/llm-lab-org/QuranicBenchmarking/blob/main/datasets.md) (found by the developer) | A list of datasets, not a bank | Mostly passages for testing AI, not quiz questions. Its MCQ sets are private (FiqhQA, Aljaji), inheritance (QIAS) or Maliki fiqh (MizanQA, about 1,700). It says itself that licences are "almost entirely absent". Nothing to use. |
+| [تحدي الإيمان](https://github.com/ramyelshabory/islamic-quiz-game) (25 Dec 2026) | 1,748 Arabic MCQs | No licence. **Used since ADR 0155**, by the developer's decision, after a review that left out 236. |
+| [islamic-question-bank](https://github.com/ebrahim-youssef/islamic-question-bank) (25 Dec 2026) | Arabic | No licence, and wrong answers in the sample read. Not used. |
 | Q&A books and quiz apps | Many | Rights unclear. Some search results are from Shia libraries, which the project excludes. Not used. |
 
 ### 2.2 The 1,000, by category

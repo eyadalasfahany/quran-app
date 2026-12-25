@@ -89,3 +89,46 @@ export function loadQuizFixture(executor: SqlExecutor, questions: readonly Fixtu
     }
   }
 }
+
+export const IMAN_FIXTURE_RESOURCE_ID = 901;
+
+/**
+ * The second bank's placeholder pack (ADR 0155), beside the first: four options, keys `iman/…`, one category it shares with
+ * the first pack (`fixture-beta`) and one of its own (`fixture-gamma`). `perLevel` questions of each difficulty in each.
+ */
+export function loadImanFixture(executor: SqlExecutor, perLevel = 2): void {
+  const resource = IMAN_FIXTURE_RESOURCE_ID;
+  executor.run(`INSERT INTO installed_resources (resource_id, "group", version, sha256, last_checked_at) VALUES (?, 'quiz', 1, 'fixture', 0)`, [resource]);
+  const categories = [
+    { id: 1, slug: 'fixture-beta', nameAr: 'فئة تجريبية ٢', sortOrder: 2 },
+    { id: 2, slug: 'fixture-gamma', nameAr: 'فئة تجريبية ٣', sortOrder: 11 },
+  ];
+  let id = 0;
+  for (const category of categories) {
+    executor.run(`INSERT INTO quiz_categories (resource_id, id, slug, name_ar, sort_order) VALUES (?, ?, ?, ?, ?)`, [
+      resource,
+      category.id,
+      category.slug,
+      category.nameAr,
+      category.sortOrder,
+    ]);
+    for (let index = 0; index < perLevel * 3; index += 1) {
+      id += 1;
+      const text = `سؤال تجريبي ثانٍ ${id}`;
+      executor.run(
+        `INSERT INTO quiz_questions (resource_id, id, question_key, category_id, difficulty, text, text_search) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [resource, id, `iman/${category.slug}/${id}`, category.id, Math.floor(index / perLevel) + 1, text, text],
+      );
+      for (let position = 0; position < 4; position += 1) {
+        executor.run(`INSERT INTO quiz_options (resource_id, id, question_id, position, text, is_right) VALUES (?, ?, ?, ?, ?, ?)`, [
+          resource,
+          (id - 1) * 4 + position + 1,
+          id,
+          position,
+          `خيار تجريبي ثانٍ ${id}-${position}`,
+          position === 3 ? 1 : 0,
+        ]);
+      }
+    }
+  }
+}

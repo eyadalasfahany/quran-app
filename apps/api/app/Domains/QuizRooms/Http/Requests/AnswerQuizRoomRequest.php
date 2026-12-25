@@ -21,7 +21,7 @@ final class AnswerQuizRoomRequest extends FormRequest
         return [
             'game_number' => ['required', 'integer', 'min:1'],
             'question_index' => ['required', 'integer', 'min:0', 'max:19'],
-            'position' => ['required', 'integer', 'min:0', 'max:2'],
+            'position' => ['required', 'integer', 'min:0', 'max:3'],
         ];
     }
 

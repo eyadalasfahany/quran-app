@@ -7,6 +7,7 @@ import { Linking, ScrollView, View } from 'react-native';
 import { ContentColumn } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { AMGAD_SAMIR_URL } from '@/features/muhasaba/routes';
+import { QUIZ_SOURCE_URL } from '@/features/quiz/data/source';
 import { SettingsGroup } from '@/features/settings/components/SettingsGroup';
 import { SettingsHeader } from '@/features/settings/components/SettingsHeader';
 import { useSeerahBook } from '@/features/seerah/hooks';
@@ -41,8 +42,9 @@ const SOURCES: readonly SourceEntry[] = [
   // Phase 8: the Seerah book (ADR 0091) and the coastlines its map is drawn from (frame SeerahSources).
   { key: 'seerahOpeniti', text: 'openiti', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', i18n: 'seerah.sources', seerahBook: true },
   { key: 'naturalEarth', url: 'https://www.naturalearthdata.com', i18n: 'seerah.sources' },
-  // The quiz questions and answers (ADR 0140, frame QuizSources): the last row.
+  // The quiz questions and answers (ADR 0140, 0155, frame QuizSources): the last rows.
   { key: 'dorar', url: 'https://dorar.net', i18n: 'quiz.sources' },
+  { key: 'iman', url: QUIZ_SOURCE_URL.iman, i18n: 'quiz.sources' },
 ];
 
 export function SourcesScreen({ testID }: { testID?: string }) {
