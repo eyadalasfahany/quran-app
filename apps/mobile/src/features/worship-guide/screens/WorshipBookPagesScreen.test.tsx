@@ -131,6 +131,25 @@ describe('WorshipBookPagesScreen', () => {
     expect(pager.props.scrollEnabled).toBe(true);
   });
 
+  it('puts the pager back on its page when a pinch starts a zoom, since two fingers can drag it between two pages', async () => {
+    await renderUi(<WorshipBookPagesScreen book={khatwa} />);
+    await act(async () => {
+      pager.props.onViewableItemsChanged(visible(1));
+    });
+    const scrollToIndex = jest.fn();
+    pager.props.ref.current = { scrollToIndex };
+
+    await act(async () => {
+      pageProps[1]?.onZoomChange(true);
+    });
+    expect(scrollToIndex).toHaveBeenCalledWith({ animated: false, index: pager.props.initialScrollIndex });
+
+    await act(async () => {
+      pageProps[1]?.onZoomChange(false);
+    });
+    expect(scrollToIndex).toHaveBeenCalledTimes(1);
+  });
+
   it('fetches the next two pages ahead of the one on screen', async () => {
     await renderUi(<WorshipBookPagesScreen book={khatwa} />);
 

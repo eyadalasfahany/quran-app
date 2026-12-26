@@ -10,6 +10,8 @@ export const PAGE_ZOOM = { min: 1, max: 4 } as const;
 export const DOUBLE_TAP_SCALE = 2.5;
 
 const REST = 1.001;
+/** A zoom that ends below this looks fitted, so it settles there: otherwise the pager would stay locked for no visible reason. */
+export const SNAP_TO_FIT = 1.1;
 export const FIT_VIEW: MapView = { scale: 1, tx: 0, ty: 0 };
 
 /** Whether a view is zoomed in past the fitted picture. */
@@ -39,8 +41,8 @@ export function doubleTapPage(view: MapView, tap: Point, frame: Size): MapView {
   return clampView(pinchView(FIT_VIEW, DOUBLE_TAP_SCALE, tap, PAGE_ZOOM), frame, frame);
 }
 
-/** Where a view comes to rest when a gesture ends: fitted when at or below 1×, else clamped in the frame. */
+/** Where a view comes to rest when a gesture ends: fitted when it is barely zoomed, else clamped in the frame. */
 export function settlePage(view: MapView, frame: Size): MapView {
   'worklet';
-  return isZoomed(view) ? clampView(view, frame, frame) : FIT_VIEW;
+  return view.scale >= SNAP_TO_FIT ? clampView(view, frame, frame) : FIT_VIEW;
 }

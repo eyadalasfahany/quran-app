@@ -1,6 +1,5 @@
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
-import { DISCOVER_ENTRIES } from './registry';
 import {
   completeTourStep,
   endTour,
@@ -14,8 +13,6 @@ import {
   startTour,
   subscribeDiscover,
 } from './store';
-
-const ALL_IDS = DISCOVER_ENTRIES.map((entry) => entry.id);
 
 beforeEach(() => {
   storage.clearAll();

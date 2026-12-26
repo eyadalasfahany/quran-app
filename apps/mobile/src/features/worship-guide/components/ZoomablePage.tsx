@@ -48,6 +48,8 @@ export function ZoomablePage({
 }) {
   const reduceMotion = useReducedMotion();
   const frame = { height, width };
+  // Made here, on the JS thread: `spring()` is not a worklet, and calling it inside a gesture crashed the app (26 Dec 2026).
+  const springConfig = spring();
   const scale = useSharedValue(FIT_VIEW.scale);
   const tx = useSharedValue(FIT_VIEW.tx);
   const ty = useSharedValue(FIT_VIEW.ty);
@@ -82,9 +84,9 @@ export function ZoomablePage({
       writeView(values, view);
       return;
     }
-    scale.value = withSpring(view.scale, spring());
-    tx.value = withSpring(view.tx, spring());
-    ty.value = withSpring(view.ty, spring());
+    scale.value = withSpring(view.scale, springConfig);
+    tx.value = withSpring(view.tx, springConfig);
+    ty.value = withSpring(view.ty, springConfig);
   };
 
   const pan = usePanGesture({
@@ -121,11 +123,9 @@ export function ZoomablePage({
   });
   const gesture = useSimultaneousGestures(pan, pinch, tap);
 
+  // A transform, never width and height: React Native requests and decodes the picture again at each new layout size.
   const pictureStyle = useAnimatedStyle(() => ({
-    height: height * scale.value,
-    left: tx.value,
-    top: ty.value,
-    width: width * scale.value,
+    transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }],
   }));
 
   return (
@@ -134,11 +134,11 @@ export function ZoomablePage({
         accessibilityLabel={label}
         accessibilityRole="image"
         accessible
-        // The picture is positioned with left/top, which React Native mirrors under RTL: the frame stays LTR.
+        // The picture's origin is its top-left corner in both directions: the frame stays LTR.
         style={{ direction: 'ltr', height, overflow: 'hidden', width }}
         testID={testID}
       >
-        <Animated.View style={[{ position: 'absolute' }, pictureStyle]}>
+        <Animated.View style={[{ height, left: 0, position: 'absolute', top: 0, transformOrigin: 'top left', width }, pictureStyle]}>
           <Image resizeMode="contain" source={{ uri }} style={{ height: '100%', width: '100%' }} testID={`${testID}-image`} />
         </Animated.View>
       </View>

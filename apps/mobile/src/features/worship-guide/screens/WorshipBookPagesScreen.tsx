@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { I18nManager, useWindowDimensions, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { Href } from 'expo-router';
 
 import { formatNumber, useLocale } from '@/core/i18n';
@@ -9,7 +10,7 @@ import { useIsShortWindow } from '@/core/layout/useWindowClass';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
-import { MushafPager } from '@/features/reader/components/MushafPager';
+import { MushafPager, type MushafPagerRef } from '@/features/reader/components/MushafPager';
 import { PrayerGuideTopBar } from '@/features/prayer-guide/components/PrayerGuideTopBar';
 import { Screen, UiText } from '@/shared/ui';
 
@@ -60,6 +61,15 @@ export function WorshipBookPagesScreen({ book }: { book: WorshipBook }) {
   const pages = useMemo(() => pagesInOrder(total, I18nManager.isRTL), [total]);
   const initialScrollIndex = Math.max(pages.indexOf(page), 0);
 
+  // Two fingers can drag the pager a little before the pinch takes over, and it then stops between two pages: put it back.
+  const pager = useRef<MushafPagerRef>(null);
+  const onZoomChange = (next: boolean) => {
+    setZoomed(next);
+    if (next) {
+      void pager.current?.scrollToIndex({ animated: false, index: initialScrollIndex });
+    }
+  };
+
   // The next two pages are fetched while this one is read.
   useEffect(() => {
     for (const next of [page + 1, page + 2]) {
@@ -81,54 +91,57 @@ export function WorshipBookPagesScreen({ book }: { book: WorshipBook }) {
   const back = () => goBackOr(worshipBookRoute(book.id) as Href);
 
   return (
-    <Screen testID={`screen-worship-book-pages-${book.id}`}>
-      <ContentColumn gutter={0}>
-        <View style={{ flex: 1, paddingTop: theme.space[2] }}>
-          <PrayerGuideTopBar
-            leading="back"
-            onClose={back}
-            progressLabel={position}
-            testID="worship-book-pages-top-bar"
-            title={t(worshipBookTitleKey(book.id))}
-          />
-          <View style={{ height: pageHeight, marginTop: theme.space[4], width: pageWidth }} testID="worship-book-pages">
-            <MushafPager
-              data={pages}
-              extraData={page}
-              initialScrollIndex={initialScrollIndex}
-              itemWidth={pageWidth}
-              keyExtractor={(item) => String(item)}
-              onViewableItemsChanged={onViewableItemsChanged}
-              renderItem={({ item }) => (
-                <WorshipBookPage
-                  active={item === page}
-                  bookId={book.id}
-                  height={pageHeight}
-                  onZoomChange={setZoomed}
-                  page={item}
-                  total={total}
-                  width={pageWidth}
-                />
-              )}
-              scrollEnabled={!zoomed}
-              testID="worship-book-pages-pager"
-              viewabilityConfig={VIEWABLE}
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Screen testID={`screen-worship-book-pages-${book.id}`}>
+        <ContentColumn gutter={0}>
+          <View style={{ flex: 1, paddingTop: theme.space[2] }}>
+            <PrayerGuideTopBar
+              leading="back"
+              onClose={back}
+              progressLabel={position}
+              testID="worship-book-pages-top-bar"
+              title={t(worshipBookTitleKey(book.id))}
             />
-          </View>
-          {short ? null : (
-          <View style={{ alignItems: 'center', gap: theme.space[3], paddingHorizontal: theme.space[4], paddingTop: theme.space[3] }}>
-            <UiText align="center" testID="worship-book-pages-hint" tone="muted" variant="caption">
-                {t('worshipGuide.books.zoomHint')}
+            <View style={{ height: pageHeight, marginTop: theme.space[4], width: pageWidth }} testID="worship-book-pages">
+              <MushafPager
+                data={pages}
+                extraData={page}
+                initialScrollIndex={initialScrollIndex}
+                itemWidth={pageWidth}
+                keyExtractor={(item) => String(item)}
+                onViewableItemsChanged={onViewableItemsChanged}
+                renderItem={({ item }) => (
+                  <WorshipBookPage
+                    active={item === page}
+                    bookId={book.id}
+                    height={pageHeight}
+                    onZoomChange={onZoomChange}
+                    page={item}
+                    total={total}
+                    width={pageWidth}
+                  />
+                )}
+                ref={pager}
+                scrollEnabled={!zoomed}
+                testID="worship-book-pages-pager"
+                viewabilityConfig={VIEWABLE}
+              />
+            </View>
+            {short ? null : (
+            <View style={{ alignItems: 'center', gap: theme.space[3], paddingHorizontal: theme.space[4], paddingTop: theme.space[3] }}>
+              <UiText align="center" testID="worship-book-pages-hint" tone="muted" variant="caption">
+                  {t('worshipGuide.books.zoomHint')}
+                </UiText>
+              <UiText align="center" testID="worship-book-pages-note" tone="muted" variant="caption">
+                {t('worshipGuide.books.copiedPages')}
               </UiText>
-            <UiText align="center" testID="worship-book-pages-note" tone="muted" variant="caption">
-              {t('worshipGuide.books.copiedPages')}
-            </UiText>
-            <WorshipBookPdfButton url={book.pdf} />
+              <WorshipBookPdfButton url={book.pdf} />
+            </View>
+            )}
+            <View style={{ height: insets.bottom }} />
           </View>
-          )}
-          <View style={{ height: insets.bottom }} />
-        </View>
-      </ContentColumn>
-    </Screen>
+        </ContentColumn>
+      </Screen>
+    </GestureHandlerRootView>
   );
 }

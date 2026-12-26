@@ -126,6 +126,17 @@ describe('ZoomablePage', () => {
     expect(lastCallbacks(usePanGesture).enabled).toBe(false);
   });
 
+  it('zooms with a transform and never changes the picture\'s size, which would decode it again on every frame', async () => {
+    await renderPage();
+    const picture = () => screen.getByTestId('worship-book-zoomable-page-image').parent;
+
+    await act(async () => {
+      fire(useTapGesture, 'onActivate', { x: 0, y: 0 });
+    });
+
+    expect(picture()).toHaveStyle({ height: frame.height, width: frame.width });
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/worship-guide/components/ZoomablePage.tsx')).toEqual([]);
   });

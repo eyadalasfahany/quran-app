@@ -51,3 +51,13 @@ describe('zoom-values', () => {
     expect(settlePage({ scale: 1, tx: 30, ty: 0 }, frame)).toEqual(FIT_VIEW);
   });
 });
+
+describe('a zoom too small to see', () => {
+  it('settles back to fitted, so the pager is not left locked', () => {
+    expect(settlePage({ scale: 1.05, tx: -4, ty: -4 }, { height: 500, width: 360 })).toEqual(FIT_VIEW);
+  });
+
+  it('keeps a zoom the reader can see', () => {
+    expect(settlePage({ scale: 1.3, tx: -4, ty: -4 }, { height: 500, width: 360 }).scale).toBe(1.3);
+  });
+});
