@@ -41,7 +41,7 @@ No score is compared between sections: their numbers mean different things.
 
 ## Steps
 
-- [ ] 1. Approve this plan and the frame `SearchAll`; draw its empty, no-result, English and wide-window states.
+- [x] (26 Dec 2026, developer: «okay for the search screen») 1. Approve this plan and the frame `SearchAll`; draw its empty, no-result, English and wide-window states.
 - [x] (26 Dec 2026) 2. `SearchProvider`: one small interface (`id`, `available`, `search(query, limit)` → `{ total, hits: { title, snippet, match, href } }`),
   one per section, wrapping the searches that exist. Shared normalising and prefix handling, tested on real text.
 - [x] (26 Dec 2026) 3. New providers: worship guides and booklets (opens the exact step, question or chapter), prayer guide, Seerah, app pages.

@@ -2660,18 +2660,8 @@
   "discover": {
     "title": "اكتشف طيبة",
     "menuTitle": "اكتشف طيبة",
-    "progress": "{{done}} من {{total}}",
     "progressSummary": "{{done}} من {{total}} مكتملة",
-    "viewAll": "عرض الكل",
-    "viewAllLabel": "عرض كل خطوات اكتشف طيبة",
-    "hide": "إخفاء",
     "newBadge": "جديد",
-    "newSubtitle": "ميزات جديدة تنتظرك",
-    "done": {
-      "title": "أحسنت",
-      "body": "أكملت جولة اكتشف طيبة.",
-      "action": "تم"
-    },
     "a11y": {
       "done": "تم",
       "notDone": "لم يتم",

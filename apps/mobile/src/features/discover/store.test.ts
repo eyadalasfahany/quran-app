@@ -4,10 +4,8 @@ import { DISCOVER_ENTRIES } from './registry';
 import {
   completeTourStep,
   endTour,
-  finishDiscoverSet,
   getDiscoverSnapshot,
   getDiscoverVersion,
-  hideDiscoverCard,
   lastTourFinished,
   markDiscovered,
   nextTourStep,
@@ -28,7 +26,6 @@ describe('readDiscoverState', () => {
     expect(readDiscoverState()).toEqual({
       done: [],
       acknowledged: null,
-      hidden: false,
       tourStep: null,
     });
   });
@@ -67,21 +64,6 @@ describe('markDiscovered', () => {
     unsubscribe();
     markDiscovered('app.settings');
     expect(listener).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('finishDiscoverSet and hideDiscoverCard', () => {
-  it('finishing acknowledges every current registry id', () => {
-    finishDiscoverSet();
-    expect(readDiscoverState().acknowledged).toEqual(ALL_IDS);
-    expect(readDiscoverState().hidden).toBe(false);
-  });
-
-  it('hiding acknowledges every id and sets hidden', () => {
-    hideDiscoverCard();
-    const state = readDiscoverState();
-    expect(state.acknowledged).toEqual(ALL_IDS);
-    expect(state.hidden).toBe(true);
   });
 });
 

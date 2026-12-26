@@ -1583,12 +1583,12 @@
     {
       "id": "DiscoverV2Cards",
       "stack": "redesign-v2",
-      "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)",
+      "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026) · removed from Home, 26 Dec 2026",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/DiscoverV2Cards.html",
-      "bytes": 6614
+      "bytes": 6648
     },
     {
       "id": "DiscoverV2Tip",
@@ -2003,12 +2003,12 @@
     {
       "id": "SearchAll",
       "stack": "reading",
-      "caption": "البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026) (بانتظار الموافقة)",
+      "caption": "البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/reading/SearchAll.html",
-      "bytes": 7576
+      "bytes": 7542
     },
     {
       "id": "SearchGrouped",
@@ -4533,32 +4533,32 @@
     {
       "id": "DiscoverCard",
       "stack": "discover",
-      "caption": "Home · Discover card · in progress · Arabic · Light · awaiting approval",
+      "caption": "Home · Discover card · in progress · Arabic · Light · removed from Home, 26 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/discover/DiscoverCard.html",
-      "bytes": 3996
+      "bytes": 4009
     },
     {
       "id": "DiscoverCardNew",
       "stack": "discover",
-      "caption": "Home · Discover card · only new rows marked جديد · Arabic · Light · awaiting approval",
+      "caption": "Home · Discover card · only new rows marked جديد · Arabic · Light · removed from Home, 26 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/discover/DiscoverCardNew.html",
-      "bytes": 3832
+      "bytes": 3845
     },
     {
       "id": "DiscoverCardDone",
       "stack": "discover",
-      "caption": "Home · Discover card · all done (أحسنت) · Arabic · Light · awaiting approval",
+      "caption": "Home · Discover card · all done (أحسنت) · Arabic · Light · removed from Home, 26 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/discover/DiscoverCardDone.html",
-      "bytes": 2222
+      "bytes": 2235
     },
     {
       "id": "DiscoverScreen",

@@ -23,7 +23,6 @@ import { pause } from '@/features/audio/player';
 import { isStartingFor, listenMatch, useStartState } from '@/features/audio/hooks/useIsStarting';
 import { usePlayerStore } from '@/features/audio/playerStore';
 import { playRecentListen } from '@/features/audio/reciter-playback';
-import { DiscoverHomeCard } from '@/features/discover/components/DiscoverHomeCard';
 import { ContinueAzkarHomeCard } from '@/features/home/components/ContinueAzkarHomeCard';
 import { ContinueReadingSection } from '@/features/home/components/ContinueReadingSection';
 import { DailyProgressCard } from '@/features/home/components/DailyProgressCard';
@@ -102,7 +101,7 @@ const SEERAH_ICON = { xml: seerahTileIcon };
 
 /**
  * Home (frame «HomeV3», ADR 0116, 0153; ADR 0034 §7). The prayer hero at the top, full-bleed, then the body: the stale notice,
- * the discover card, continue reading, today's progress (with «محاسبة اليوم» under it), continue Azkar, the wird, «العب مع الآخرين», the tiles, selected
+ * continue reading, today's progress (with «محاسبة اليوم» under it), continue Azkar, the wird, «العب مع الآخرين», the tiles, selected
  * Azkar, recent Azkar, and recent listens. Every Azkar block hides without Azkar content. The list scrolls under the tab
  * bar and the mini player, and its end clears both (`useTabContentBottom`).
  */
@@ -350,7 +349,6 @@ export function HomeScreen() {
             <ContentColumn gutter={theme.size.gutterHome}>
               <View style={{ gap: theme.space[3] }} testID="home-body">
                 <StaleContentBanner visible={stale} />
-                <DiscoverHomeCard />
                 <ContinueReadingSection />
                 <DailyProgressCard
                   lines={progress.lines}

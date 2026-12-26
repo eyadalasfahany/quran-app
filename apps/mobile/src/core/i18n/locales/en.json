@@ -2582,18 +2582,8 @@
   "discover": {
     "title": "Discover Taybah",
     "menuTitle": "Discover Taybah",
-    "progress": "{{done}} of {{total}}",
     "progressSummary": "{{done}} of {{total}} done",
-    "viewAll": "View all",
-    "viewAllLabel": "View all Discover Taybah steps",
-    "hide": "Hide",
     "newBadge": "New",
-    "newSubtitle": "New features are waiting",
-    "done": {
-      "title": "Well done",
-      "body": "You finished the Discover Taybah tour.",
-      "action": "Done"
-    },
     "a11y": {
       "done": "Done",
       "notDone": "Not done",

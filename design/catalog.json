@@ -1054,7 +1054,7 @@
   {
    "id": "DiscoverV2Cards",
    "stack": "redesign-v2",
-   "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)",
+   "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026) · removed from Home, 26 Dec 2026",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -1075,12 +1075,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "DiscoverV2Cards",
-     "untranslated": 4
+     "untranslated": 7
     },
     "dark-ltr": {
      "how": "derived",
      "from": "DiscoverV2Cards",
-     "untranslated": 4
+     "untranslated": 7
     }
    },
    "frames": [
@@ -5235,8 +5235,8 @@
   {
    "id": "SearchAll",
    "stack": "reading",
-   "caption": "البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026) (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -12313,8 +12313,8 @@
   {
    "id": "DiscoverCard",
    "stack": "discover",
-   "caption": "Home · Discover card · in progress · Arabic · Light · awaiting approval",
-   "status": "awaiting-approval",
+   "caption": "Home · Discover card · in progress · Arabic · Light · removed from Home, 26 Dec 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -12334,12 +12334,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "DiscoverCard",
-     "untranslated": 0
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "DiscoverCard",
-     "untranslated": 0
+     "untranslated": 1
     }
    },
    "frames": [
@@ -12349,8 +12349,8 @@
   {
    "id": "DiscoverCardDone",
    "stack": "discover",
-   "caption": "Home · Discover card · all done (أحسنت) · Arabic · Light · awaiting approval",
-   "status": "awaiting-approval",
+   "caption": "Home · Discover card · all done (أحسنت) · Arabic · Light · removed from Home, 26 Dec 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -12370,12 +12370,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "DiscoverCardDone",
-     "untranslated": 0
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "DiscoverCardDone",
-     "untranslated": 0
+     "untranslated": 1
     }
    },
    "frames": [
@@ -12385,8 +12385,8 @@
   {
    "id": "DiscoverCardNew",
    "stack": "discover",
-   "caption": "Home · Discover card · only new rows marked جديد · Arabic · Light · awaiting approval",
-   "status": "awaiting-approval",
+   "caption": "Home · Discover card · only new rows marked جديد · Arabic · Light · removed from Home, 26 Dec 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -12406,12 +12406,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "DiscoverCardNew",
-     "untranslated": 0
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "DiscoverCardNew",
-     "untranslated": 0
+     "untranslated": 2
     }
    },
    "frames": [

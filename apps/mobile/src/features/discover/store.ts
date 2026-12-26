@@ -4,9 +4,8 @@ import { DISCOVER_ENTRIES, isDiscoverId, type DiscoverId } from './registry';
 
 export type DiscoverState = {
   done: readonly DiscoverId[];
-  /** Null until the person finishes the set or hides the card; then every registry id at that moment. */
+  /** The ids seen as a set when the old Home card was finished or hidden, or null. Rows added since are badged «جديد». */
   acknowledged: readonly DiscoverId[] | null;
-  hidden: boolean;
   /** The guided tour's current step, or null when no tour runs (ADR 0053, amended 3 Nov 2026). */
   tourStep: DiscoverId | null;
 };
@@ -36,7 +35,6 @@ export function readDiscoverState(): DiscoverState {
   return {
     done,
     acknowledged,
-    hidden: storage.getBoolean(storageKeys.discover.hidden) === true,
     tourStep: stepRaw !== undefined && isDiscoverId(stepRaw) ? stepRaw : null,
   };
 }
@@ -72,7 +70,6 @@ export function getDiscoverSnapshot(): DiscoverState {
   const raw = JSON.stringify([
     storage.getString(keys.done),
     storage.getString(keys.acknowledged),
-    storage.getBoolean(keys.hidden),
     storage.getString(keys.tourStep),
   ]);
   if (snapshot === null || snapshot.raw !== raw) {
@@ -162,20 +159,4 @@ export function completeTourStep(): void {
 export function endTour(): void {
   tourFinished = false;
   setTourStep(null);
-}
-
-/** The person finished the set («تم»): every current id is acknowledged, so the done state goes away. */
-export function finishDiscoverSet(): void {
-  writeStringArray(
-    storageKeys.discover.acknowledged,
-    DISCOVER_ENTRIES.map((entry) => entry.id),
-  );
-  notify();
-}
-
-/** The person hid the card («إخفاء»). It comes back only when an update adds a row. */
-export function hideDiscoverCard(): void {
-  finishDiscoverSet();
-  storage.set(storageKeys.discover.hidden, true);
-  notify();
 }

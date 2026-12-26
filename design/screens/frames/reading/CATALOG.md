@@ -14,7 +14,7 @@ Index, search, reading/focus modes, tafsir
 | `SearchDuasDark` | compact | dark | source | Search · Duas scope · Dark. Approved by the developer |
 | `SearchDuasEnglish` | compact | en | source | Search · Duas scope · English (LTR). Approved by the developer |
 | `SearchNumber` | compact | ar-light | source | البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
-| `SearchAll` | compact | ar-light | awaiting-approval | البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026) (بانتظار الموافقة) |
+| `SearchAll` | compact | ar-light | source | البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026) |
 | `SearchGrouped` | compact | ar-light | source | البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
 | `SearchEmpty` | compact | ar-light | source | البحث · القرآن، بلا كلمة بحث |
 | `SearchHadithEmpty` | compact | ar-light | source | البحث · الحديث، بلا كلمة بحث |

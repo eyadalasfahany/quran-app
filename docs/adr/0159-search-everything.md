@@ -18,6 +18,8 @@ Date: 2026-12-26 · Status: **accepted** (developer, 26 Dec 2026: build the plan
    - A keystroke redraws the field, not the results.
 5. No package, no native change, no schema change: released by OTA. Nothing typed leaves the device.
 
+6. **Entry points** (developer, 26 Dec 2026): the search buttons on Home and in القائمة open this search. The القرآن tab keeps its own search field, unchanged.
+
 ## Consequences
 
 - Word matches grow in the existing Quran and hadith searches as well, so «عرض الكل» shows the same results.

@@ -10,7 +10,7 @@ export function useDiscoverState(): DiscoverState {
   return useSyncExternalStore(subscribeDiscover, getDiscoverSnapshot, getDiscoverSnapshot);
 }
 
-/** The rows, their badges and the card mode, for the Home card and the full screen. */
+/** The rows and their badges, for the Discover screen. */
 export function useDiscoverProgress(): DiscoverProgress {
   const state = useDiscoverState();
   return useMemo(() => computeDiscoverProgress(DISCOVER_ENTRIES, state), [state]);

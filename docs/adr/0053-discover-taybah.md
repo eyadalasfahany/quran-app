@@ -63,3 +63,10 @@ The developer asked for the list to lead the person through the features one aft
 ## Amended 1 Dec 2026: the Seerah row
 
 The developer asked for the Seerah in the tour. The registry gains `seerah` («السيرة النبوية», group القراءة, right after «التفسير», `since` 1.0.5), so it now has 14 entries: القراءة 5, مصحفي 1, الاستماع 1, العبادات 4, التطبيق 3. It is a show step: it opens `/seerah?view=map` (the map whatever view the person stored; the parameter is never saved), the tip sits above the timeline on every window class (on the download card before the pack is on the device), the map's bottom chips and docked cards rise above it while it shows, and «التالي» completes it. Opening the Seerah screen outside the tour ticks it.
+
+## Amended 26 Dec 2026: no card on Home
+
+The developer removed the Home card. «اكتشف طيبة» opens only from القائمة, and its screen and tour are unchanged.
+
+- The card, its «إخفاء» and «أحسنت» states and their strings are deleted; the frames `DiscoverCard`, `DiscoverCardNew`, `DiscoverCardDone` and `DiscoverV2Cards` are history.
+- The «جديد» badge stays for people who finished or hid the card before: a row added since is badged. Nothing records the set as seen any more, so new people get no badges.

@@ -96,7 +96,7 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `TabIntroV2Menu` | watch | ar-light | source | تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026) |
 | `DiscoverV2` | watch | ar-light | source | جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026) |
 | `DiscoverV2Dark` | watch | dark | source | جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026) |
-| `DiscoverV2Cards` | watch | ar-light | source | جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026) |
+| `DiscoverV2Cards` | watch | ar-light | source | جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026) · removed from Home, 26 Dec 2026 |
 | `DiscoverV2Tip` | watch | ar-light | source | جولة التطبيق v2 · تلميح داخل الشاشة (موافَق 14 ديسمبر 2026) |
 | `DiscoverV2WidgetSheet` | watch | ar-light | source | جولة التطبيق v2 · أضف الودجت (موافَق 14 ديسمبر 2026) |
 

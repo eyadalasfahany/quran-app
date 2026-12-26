@@ -89,7 +89,7 @@ TabIntroV2Listen	redesign-v2	compact	ar-light	source	تعريف التبويب v
 TabIntroV2Menu	redesign-v2	watch	ar-light	source	تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026)
 DiscoverV2	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026)
 DiscoverV2Dark	redesign-v2	watch	dark	source	جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026)
-DiscoverV2Cards	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)
+DiscoverV2Cards	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026) · removed from Home, 26 Dec 2026
 DiscoverV2Tip	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · تلميح داخل الشاشة (موافَق 14 ديسمبر 2026)
 DiscoverV2WidgetSheet	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · أضف الودجت (موافَق 14 ديسمبر 2026)
 Main	core	compact	ar-light	source	Home
@@ -131,7 +131,7 @@ SearchDuas	reading	compact	ar-light	source	Search · Duas scope (4th chip): cate
 SearchDuasDark	reading	compact	dark	source	Search · Duas scope · Dark. Approved by the developer
 SearchDuasEnglish	reading	compact	en	source	Search · Duas scope · English (LTR). Approved by the developer
 SearchNumber	reading	compact	ar-light	source	البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)
-SearchAll	reading	compact	ar-light	awaiting-approval	البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026) (بانتظار الموافقة)
+SearchAll	reading	compact	ar-light	source	البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026)
 SearchGrouped	reading	compact	ar-light	source	البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)
 SearchEmpty	reading	compact	ar-light	source	البحث · القرآن، بلا كلمة بحث
 SearchHadithEmpty	reading	compact	ar-light	source	البحث · الحديث، بلا كلمة بحث
@@ -384,9 +384,9 @@ HomeHijriDateDark	entry-points	compact	dark	source	Home · Hijri date line · da
 MenuSections	entry-points	compact	ar-light	source	Menu · sections and colour · Arabic · Approved by the developer, 26 Nov 2026
 MenuSectionsDark	entry-points	compact	dark	source	Menu · sections and colour · Dark · Approved by the developer, 26 Nov 2026
 MenuSectionsEnglish	entry-points	compact	en	source	Menu · sections and colour · English (LTR) · Approved by the developer, 26 Nov 2026
-DiscoverCard	discover	compact	ar-light	awaiting-approval	Home · Discover card · in progress · Arabic · Light · awaiting approval
-DiscoverCardNew	discover	compact	ar-light	awaiting-approval	Home · Discover card · only new rows marked جديد · Arabic · Light · awaiting approval
-DiscoverCardDone	discover	compact	ar-light	awaiting-approval	Home · Discover card · all done (أحسنت) · Arabic · Light · awaiting approval
+DiscoverCard	discover	compact	ar-light	source	Home · Discover card · in progress · Arabic · Light · removed from Home, 26 Dec 2026
+DiscoverCardNew	discover	compact	ar-light	source	Home · Discover card · only new rows marked جديد · Arabic · Light · removed from Home, 26 Dec 2026
+DiscoverCardDone	discover	compact	ar-light	source	Home · Discover card · all done (أحسنت) · Arabic · Light · removed from Home, 26 Dec 2026
 DiscoverScreen	discover	compact	ar-light	awaiting-approval	Discover · full checklist · Arabic · Light · awaiting approval
 DiscoverTip	discover	compact	ar-light	awaiting-approval	Reader settings · one-time tip · Arabic · Light · awaiting approval
 DiscoverWidgetSheet	discover	compact	ar-light	awaiting-approval	Discover · add widget sheet · Arabic · Light · awaiting approval

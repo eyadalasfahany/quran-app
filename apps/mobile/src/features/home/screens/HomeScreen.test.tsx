@@ -251,6 +251,12 @@ describe('HomeScreen', () => {
     expect(view.getByRole('header', { name: 'السلام عليكم' })).toBeOnTheScreen();
   });
 
+  it('has no «اكتشف طيبة» card: it is only in the menu (developer, 26 Dec 2026)', async () => {
+    const view = await renderUi(<HomeScreen />);
+
+    expect(view.queryByText('اكتشف طيبة')).toBeNull();
+  });
+
   it('opens the search screen from the header button', async () => {
     const view = await renderUi(<HomeScreen />);
     await fireEvent.press(view.getByRole('button', { name: 'بحث' }));

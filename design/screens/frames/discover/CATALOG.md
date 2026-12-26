@@ -6,9 +6,9 @@ Discover Taybah
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
-| `DiscoverCard` | compact | ar-light | awaiting-approval | Home · Discover card · in progress · Arabic · Light · awaiting approval |
-| `DiscoverCardNew` | compact | ar-light | awaiting-approval | Home · Discover card · only new rows marked جديد · Arabic · Light · awaiting approval |
-| `DiscoverCardDone` | compact | ar-light | awaiting-approval | Home · Discover card · all done (أحسنت) · Arabic · Light · awaiting approval |
+| `DiscoverCard` | compact | ar-light | source | Home · Discover card · in progress · Arabic · Light · removed from Home, 26 Dec 2026 |
+| `DiscoverCardNew` | compact | ar-light | source | Home · Discover card · only new rows marked جديد · Arabic · Light · removed from Home, 26 Dec 2026 |
+| `DiscoverCardDone` | compact | ar-light | source | Home · Discover card · all done (أحسنت) · Arabic · Light · removed from Home, 26 Dec 2026 |
 | `DiscoverScreen` | compact | ar-light | awaiting-approval | Discover · full checklist · Arabic · Light · awaiting approval |
 | `DiscoverTip` | compact | ar-light | awaiting-approval | Reader settings · one-time tip · Arabic · Light · awaiting approval |
 | `DiscoverWidgetSheet` | compact | ar-light | awaiting-approval | Discover · add widget sheet · Arabic · Light · awaiting approval |

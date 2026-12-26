@@ -91,10 +91,8 @@ export const storageKeys = {
   discover: {
     // JSON array of the registry ids the person has completed.
     done: 'discover.done',
-    // JSON array of the ids the person has seen as a set (written when the set is finished or the card hidden).
+    // JSON array of the ids the person has seen as a set (written by the Home card until it was removed, ADR 0053 amended 26 Dec 2026).
     acknowledged: 'discover.acknowledged',
-    // Boolean: the card was hidden with «إخفاء».
-    hidden: 'discover.hidden',
     // The registry id of the guided tour's current step, or absent when no tour runs.
     tourStep: 'discover.tourStep',
   },
