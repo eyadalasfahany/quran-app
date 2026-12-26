@@ -10,6 +10,10 @@ Branch `feat/worship-guides` from `main` (0d787adf). Amends ADR 0101 (How to pra
 - [x] 17 Dec 2026: developer approved the sources, outlines and frames («Start building»).
 - [x] 17 Dec 2026: steps 1–2 built (tabbed screen), then revised by the developer to separate screens (step 3 brief).
 - [ ] Developer: ask the Ibn Baz Foundation for written confirmation (§2.2), or accept the site's footer as the record.
+- [x] 26 Dec 2026: fuller Hajj and Umrah guides, questions and «أحكام وأسئلة» (ADR 0157, §7).
+- [ ] Developer: read the 76 answers and approve the frames `WorshipGuideUmrah` and `WorshipGuideRulings`.
+- [ ] Developer: send the permission letter (`worship-guides-permission-letter.md`) to the Presidency.
+- [ ] Developer: drawings for tawaf, sa'y and the miqats (§4).
 - [ ] Build steps (§6), one at a time, each through a Haiku implementer and a diff review.
 
 ## 1. Structure: one screen per guide (revised, developer, 17 Dec 2026)
@@ -177,3 +181,22 @@ own order and the developer approves the list.
 5. Gates `npm run lint && npx tsc --noEmit && npm test`; emulator review against the frames.
 
 OTA only: no package, no native change.
+
+## 7. Fuller guides (26 Dec 2026, ADR 0157)
+
+**Sources looked at:**
+
+| Source | What it has | Status |
+|---|---|---|
+| binbaz.org.sa articles 196 and 180, مجموع الفتاوى 16–17 | The full Umrah and Hajj articles, several hundred fatwas, typed text | **Used** (footer allows copying with the source named) |
+| رسالة الحرمين 209: Ibn Baz, «التحقيق والإيضاح» | The whole book as typed text (about 13,000 words), also in English | Permission needed. Solves the 19 Dec PDF problem |
+| رسالة الحرمين 65: «الحج خطوة بخطوة» | 35 illustrated pages: miqat map, tawaf and sa'y diagrams | Permission needed |
+| رسالة الحرمين 780 and 779: «صفة العمرة», «صفة الحج» | The Presidency's own booklets (37 and 54 pages) | Permission needed |
+| رسالة الحرمين 265: Ibn Uthaymeen, «المنهج لمريد العمرة والحج» | About 12,000 words, typed text | Permission needed |
+| ebook.moia.gov.sa | The Ministry of Islamic Affairs' library | Not checked: refused the connection |
+
+**Built:** passages and questions by script (`tools/worship-guide/`), step and topic lists (`data/steps.ts`,
+`data/topics.ts`), the UI by `worship-guides-step5-brief.md`.
+
+**To add a question:** add it to `questions.py`, its page to `question_pages.json`, a title in both locale files (the
+Arabic one is the page's own title), and its id to a step or topic; then run `build_sources.py`.

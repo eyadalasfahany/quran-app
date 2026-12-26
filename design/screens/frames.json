@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 608,
+  "frameCount": 609,
   "assetCount": 74,
   "bytesSavedVsInline": 48529150,
   "stacks": {
@@ -554,6 +554,7 @@
       "PrayerGuideFiqhLinked",
       "WorshipGuideHajj",
       "WorshipGuideUmrah",
+      "WorshipGuideRulings",
       "WorshipGuideSiyam"
     ],
     "admin": [
@@ -682,7 +683,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2.html",
-      "bytes": 9026
+      "bytes": 9023
     },
     {
       "id": "AzkarHomeV2Dark",
@@ -692,7 +693,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Dark.html",
-      "bytes": 9016
+      "bytes": 9013
     },
     {
       "id": "AzkarHomeV2Start",
@@ -702,7 +703,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Start.html",
-      "bytes": 8793
+      "bytes": 8790
     },
     {
       "id": "AzkarHomeV2Done",
@@ -712,7 +713,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarHomeV2Done.html",
-      "bytes": 9890
+      "bytes": 9887
     },
     {
       "id": "DuasHomeV2",
@@ -842,7 +843,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AzkarCategoryV2.html",
-      "bytes": 6915
+      "bytes": 6912
     },
     {
       "id": "AzkarReaderV2",
@@ -1212,7 +1213,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/HomeV3.html",
-      "bytes": 41890
+      "bytes": 41682
     },
     {
       "id": "HomeV2Isha",
@@ -3662,7 +3663,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/DailyGoalsSheet.html",
-      "bytes": 18147
+      "bytes": 18042
     },
     {
       "id": "MuhasabaFriday",
@@ -3862,7 +3863,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/KhatmaDetails.html",
-      "bytes": 8451
+      "bytes": 8448
     },
     {
       "id": "KhatmaReminderSheet",
@@ -5652,17 +5653,27 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/WorshipGuideHajj.html",
-      "bytes": 6738
+      "bytes": 7510
     },
     {
       "id": "WorshipGuideUmrah",
       "stack": "prayer-guide",
-      "caption": "كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+      "caption": "كيفية العمرة · الخطوات: ركعتا الطواف · نص ابن باز كاملًا مع أسئلة عن الخطوة (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/prayer-guide/WorshipGuideUmrah.html",
-      "bytes": 7147
+      "bytes": 7834
+    },
+    {
+      "id": "WorshipGuideRulings",
+      "stack": "prayer-guide",
+      "caption": "كيفية الحج والعمرة · «أحكام وأسئلة»: موضوع المواقيت وسؤال مفتوح · فتاوى ابن باز بحروفها (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/prayer-guide/WorshipGuideRulings.html",
+      "bytes": 8302
     },
     {
       "id": "WorshipGuideSiyam",

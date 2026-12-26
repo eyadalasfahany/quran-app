@@ -2,6 +2,7 @@ import ar from '@/core/i18n/locales/ar.json';
 import en from '@/core/i18n/locales/en.json';
 
 import { SOURCE_PAGES, SOURCE_QUOTES, type SourceQuoteId } from './sourceTexts';
+import { QUESTION_TEXTS } from './questionTexts';
 import { WORSHIP_STEPS, type GuideTab } from './steps';
 import { WORSHIP_TEXTS } from './texts';
 
@@ -17,7 +18,16 @@ function lookup(catalogue: unknown, path: readonly string[]): unknown {
 
 describe('worship guide steps', () => {
   it('lists the steps of each tab in order', () => {
-    expect(WORSHIP_STEPS.umrah.map((step) => step.id)).toEqual(['ihram', 'tawaf', 'tawafRakahs', 'sai', 'halq', 'after']);
+    expect(WORSHIP_STEPS.umrah.map((step) => step.id)).toEqual([
+      'prepare',
+      'ihram',
+      'arrive',
+      'tawaf',
+      'tawafRakahs',
+      'sai',
+      'halq',
+      'after',
+    ]);
     expect(WORSHIP_STEPS.hajj.map((step) => step.id)).toEqual([
       'ihram',
       'mina',
@@ -59,6 +69,14 @@ describe('worship guide steps', () => {
   it.each(TABS)('gives every step of %s a quote', (tab) => {
     for (const step of WORSHIP_STEPS[tab]) {
       expect(Object.keys(SOURCE_QUOTES)).toContain(step.quote);
+    }
+  });
+
+  it.each(TABS)('has a known question for every question of a step in %s', (tab) => {
+    for (const step of WORSHIP_STEPS[tab]) {
+      for (const id of step.questions ?? []) {
+        expect(Object.keys(QUESTION_TEXTS)).toContain(id);
+      }
     }
   });
 

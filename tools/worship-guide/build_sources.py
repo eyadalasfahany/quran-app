@@ -7,9 +7,13 @@ script only removes markup (tags, footnote markers) and decodes HTML entities. I
 Checks, any failure stops the build:
 - each page's canonical URL and title match what is recorded below (a bare id on the site can open another fatwa);
 - each page's article text still hashes to its pin (a changed page must be read and approved again);
-- each quote is cut between a start and an end anchor that each occur exactly once in its page;
-- a quote stays inside one paragraph, and holds no Quran (the site marks it with `aaya` spans; the guides show no
+- each passage is cut between a start and an end anchor that each occur exactly once in its page;
+- the passages of a quote follow the page's order and never overlap;
+- a passage stays inside one paragraph, and holds no Quran (the site marks it with `aaya` spans; the guides show no
   Quran text, ADR 0014 and ADR 0101 §2) and no `arabisque` glyph (a private-use character drawn by the site's font).
+
+The questions under the steps and in «أحكام وأسئلة» are his fatwas: `questions.py` lists them, by paragraph number, and
+`question_pages.json` pins each page's path, title and text hash. They are written to questionTexts.ts by the same rules.
 
 Usage: python -I tools/worship-guide/build_sources.py <cache-dir>
 Pages missing from <cache-dir> are downloaded into it first, as <page-id>.html.
@@ -25,7 +29,15 @@ import sys
 import urllib.request
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / 'apps/mobile/src/features/worship-guide/data/sourceTexts.ts'
+HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE))  # `python -I` leaves the script's own folder out
+
+from questions import QUESTIONS  # noqa: E402
+
+DATA = HERE.parents[1] / 'apps/mobile/src/features/worship-guide/data'
+OUT = DATA / 'sourceTexts.ts'
+QUESTIONS_OUT = DATA / 'questionTexts.ts'
+QUESTION_PAGES = HERE / 'question_pages.json'
 
 SITE = 'https://binbaz.org.sa'
 
@@ -73,31 +85,71 @@ PAGES = {
     ),
 }
 
-# quote id: (page id, start anchor, end anchor). The quote runs from the start of the first through the end of the last.
+# quote id: (page id, passages). A passage is (start anchor, end anchor): it runs from the start of the first through the
+# end of the last. Passages follow the page's own order; where the page's text between two of them is left out, the app
+# shows «…».
 QUOTES = {
-    'umrah-ihram': ('umrah', 'ثم ينوي الدخول في النسك بقلبه', 'لحديث ضباعة بنت الزبير رضي الله عنها.'),
-    'umrah-tawaf': ('umrah', 'يجعل البيت عن يساره ويطوف به سبعة أشواط', 'لأن ذلك لم ينقل عن النبي ﷺ.'),
-    'umrah-tawaf-rakahs': ('umrah', 'ثم يصلي ركعتين خلف المقام إن تيسر', 'صلاهما في أي موضع من المسجد.'),
-    'umrah-sai': ('umrah', 'ثم ينزل فيمشي في موضع مشيه', 'ولاسيما عند الحاجة.'),
-    'umrah-halq': ('umrah', 'فإذا كمل السعي يحلق الرجل رأسه', 'وتأخذ منه قدر أنملة فأقل'),
-    'umrah-after': ('umrah', 'فإذا فعل المحرم ما ذكر فقد تمت عمرته', 'وحل له كل شيء حرم عليه بالإحرام.'),
-    'hajj-ihram': ('hajj', 'ويستحب للمسلم عند إحرامه بالحج', 'فصارت قارنة بين الحج والعمرة.'),
-    'hajj-mina': ('hajj', 'فدل ذلك على أن السنة لمن أراد الحج', 'للطواف بالكعبة طواف الوداع.'),
-    'hajj-arafah': ('hajj', 'ثم إنه ﷺ صلى بالناس الظهر والعصر', 'وأن يكونوا مفطرين لا صائمين'),
-    'hajj-muzdalifah': ('hajj', 'ثم إن رسول الله ﷺ بعد الغروب توجه ملبيًا إلى مزدلفة', 'ولا حاجة إلى أن يتوجه إلى موقف النبي ﷺ.'),
-    'hajj-aqabah': ('hajj', 'ثم إنه ﷺ بعد ما أسفر جدًا', 'فرماها بسبع حصيات يكبر مع كل حصاة'),
-    'hajj-hady': ('hajj', 'فعلم بهذا أن السنة للحجاج', 'ثم يحلقوا أو يقصروا.'),
-    'hajj-halq': ('hajj', 'والحلق أفضل من التقصير', 'ومرة واحدة للمقصرين.'),
-    'hajj-ifadah': ('hajj', 'وبذلك حصل للحاج التحلل الأول', 'حرُم عليه بالإحرام حتى النساء.'),
-    'hajj-sai': ('hajj', 'أما إن كان الحاج مفردًا أو قارنًا', 'وجب عليه أن يسعى مع طواف الإفاضة.'),
-    'hajj-tashreeq': ('hajj', 'فعلم من ذلك أن السنة للحاج أن يفعل كفعله', 'ولا يقف بعد رمي الثالثة.'),
-    'hajj-wada': ('hajj', 'ومتى أراد الحاج السفر إلى بلاده', 'أجزأه عن الوداع؛ لعموم الحديثين المذكورين.'),
-    'siyam-hilal': ('hilal', 'والمقصود أنه يصام بالرؤية ويفطر بالرؤية', 'أما إذا ثبتت الرؤية فالحمد لله.'),
-    'siyam-niyyah': ('niyyah', 'واجب عليه الأعمال بالنيات', 'اليوم مستقل، هذا الصواب.'),
-    'siyam-suhur': ('suhur', 'السنة تأخير السحور لآخر الليل', 'قال: قدر خمسين آية.'),
-    'siyam-imsak': ('imsak', 'فإذا سمع الأذان وعلم أنه يؤذن على الفجر', 'وجاز له الأكل والشرب حتى يتبين له الفجر.'),
-    'siyam-insult': ('insult', 'وهكذا النميمة والسب والشتم والكذب', 'والأحاديث في هذا المعنى كثيرة.'),
-    'siyam-iftar': ('iftar', 'ما تيسّر، لكن بالتمر أفضل', 'وإن أفطر بالخبز أو غيره؛ فلا بأس.'),
+    'umrah-prepare': ('umrah', [
+        ('إذا وصل من يريد العمرة إلى الميقات', 'حتى تطهر وتغتسل.'),
+        ('ويتطيب الرجل في بدنه دون ملابس إحرامه', 'قبل الطواف إذا تيسر ذلك.'),
+        ('يتجرد الرجل من جميع الملابس المخيطة', 'ويستحب أن يكونا أبيضين نظيفين.'),
+    ]),
+    'umrah-ihram': ('umrah', [
+        ('ثم ينوي الدخول في النسك بقلبه', 'لحديث ضباعة بنت الزبير رضي الله عنها.'),
+        ('ثم يلبي بتلبية النبي ﷺ', 'حتى يصل إلى البيت "الكعبة".'),
+    ]),
+    'umrah-arrive': ('umrah', [
+        ('فإذا وصل إلى المسجد الحرام قدم رجله اليمنى', 'اللهم افتح لي أبواب رحمتك.'),
+        ('فإذا وصل إلى البيت قطع التلبية', 'ولا يقبل ما يشير به.'),
+        ('ويشترط لصحة الطواف أن يكون الطائف على طهارة', 'غير أنه رخص فيه في الكلام.'),
+    ]),
+    'umrah-tawaf': ('umrah', [
+        ('يجعل البيت عن يساره ويطوف به سبعة أشواط', 'لأن ذلك لم ينقل عن النبي ﷺ.'),
+        ('أما الحجر السود فكلما حاذاه', 'من طواف القدوم للرجل خاصة.'),
+        ('كما يستحب للرجل أن يضطبع', 'وطرفيه على عاتقه الأيسر.'),
+        ('ويختم الشوط السابع باستلام الحجر الأسود', 'وطرفيه على صدره.'),
+    ]),
+    'umrah-tawaf-rakahs': ('umrah', [
+        ('ثم يصلي ركعتين خلف المقام إن تيسر', 'صلاهما في أي موضع من المسجد.'),
+        ('ثم بعد أن يسلم من الركعتين', 'يقصد الحجر الأسود إن تيسر ذلك.'),
+    ]),
+    'umrah-sai': ('umrah', [
+        ('ثم يخرج إلى الصفا فيرقاه', 'أو يقف عنده والرقي أفضل إن تيسر'),
+        ('ويستحب أن يستقبل القبلة ويحمد الله', 'ويكرر هذا الذكر والدعاء ثلاث مرات.'),
+        ('ثم ينزل فيمشي إلى المروة', 'إلى أن يصل إلى العلم الثاني.'),
+        ('أما المرأة فلا يشرع لها الإسراع', 'ولاسيما عند الحاجة.'),
+        ('ويستحب أن يكثر في سعيه من الذكر', 'ولو سعى على غير طهارة أجزأه ذلك.'),
+    ]),
+    'umrah-halq': ('umrah', [('فإذا كمل السعي يحلق الرجل رأسه', 'وتأخذ منه قدر أنملة فأقل')]),
+    'umrah-after': ('umrah', [('فإذا فعل المحرم ما ذكر فقد تمت عمرته', 'وحل له كل شيء حرم عليه بالإحرام.')]),
+    'hajj-ihram': ('hajj', [('ويستحب للمسلم عند إحرامه بالحج', 'فصارت قارنة بين الحج والعمرة.')]),
+    'hajj-mina': ('hajj', [('فدل ذلك على أن السنة لمن أراد الحج', 'للطواف بالكعبة طواف الوداع.')]),
+    'hajj-arafah': ('hajj', [('ثم إنه ﷺ صلى بالناس الظهر والعصر', 'وقفت ها هنا وعرفة كلها موقف')]),
+    'hajj-muzdalifah': ('hajj', [
+        ('ثم إن رسول الله ﷺ بعد الغروب توجه ملبيًا إلى مزدلفة', 'ولا حاجة إلى أن يتوجه إلى موقف النبي ﷺ.'),
+        ('وقد رخص النبي ﷺ ليلة مزدلفة للضعفة', 'ويجوز لهم أن يرموا الجمرة ليلا'),
+    ]),
+    'hajj-aqabah': ('hajj', [('ثم إنه ﷺ بعد ما أسفر جدًا', 'فرماها بسبع حصيات يكبر مع كل حصاة')]),
+    'hajj-hady': ('hajj', [
+        ('وسئل ﷺ في يوم النحر عمن ذبح قبل أن يرمي', 'إلا قال: افعل ولا حرج'),
+        ('فعلم بهذا أن السنة للحجاج', 'ثم يحلقوا أو يقصروا.'),
+    ]),
+    'hajj-halq': ('hajj', [('والحلق أفضل من التقصير', 'ومرة واحدة للمقصرين.')]),
+    'hajj-ifadah': ('hajj', [('وبذلك حصل للحاج التحلل الأول', 'حرُم عليه بالإحرام حتى النساء.')]),
+    'hajj-sai': ('hajj', [('أما إن كان الحاج مفردًا أو قارنًا', 'وجب عليه أن يسعى مع طواف الإفاضة.')]),
+    'hajj-tashreeq': ('hajj', [
+        ('فعلم من ذلك أن السنة للحاج أن يفعل كفعله', 'رحمة من الله سبحانه بعباده وتوسعة عليهم.'),
+        ('ومن شاء أن يتعجل في اليوم الثاني عشر', 'لكونه موافقًا لفعل النبي ﷺ.'),
+        ('والسنة للحاج أن يبيت في منى', 'ونحوهم فلا مبيت عليه.'),
+        ('أما ليلة الثالث عشر فلا يجب', 'ولو أقام بمنى.'),
+    ]),
+    'hajj-wada': ('hajj', [('ومتى أراد الحاج السفر إلى بلاده', 'أجزأه عن الوداع؛ لعموم الحديثين المذكورين.')]),
+    'siyam-hilal': ('hilal', [('والمقصود أنه يصام بالرؤية ويفطر بالرؤية', 'أما إذا ثبتت الرؤية فالحمد لله.')]),
+    'siyam-niyyah': ('niyyah', [('واجب عليه الأعمال بالنيات', 'اليوم مستقل، هذا الصواب.')]),
+    'siyam-suhur': ('suhur', [('السنة تأخير السحور لآخر الليل', 'قال: قدر خمسين آية.')]),
+    'siyam-imsak': ('imsak', [('فإذا سمع الأذان وعلم أنه يؤذن على الفجر', 'وجاز له الأكل والشرب حتى يتبين له الفجر.')]),
+    'siyam-insult': ('insult', [('وهكذا النميمة والسب والشتم والكذب', 'والأحاديث في هذا المعنى كثيرة.')]),
+    'siyam-iftar': ('iftar', [('ما تيسّر، لكن بالتمر أفضل', 'وإن أفطر بالخبز أو غيره؛ فلا بأس.')]),
 }
 
 QURAN = '\ue000'  # stands in for an `aaya` span, so a quote that crosses one fails
@@ -110,8 +162,7 @@ def fetch(path: str, dest: Path) -> None:
         dest.write_bytes(response.read())
 
 
-def article(page_id: str, raw: str) -> str:
-    path, title, _ = PAGES[page_id]
+def article(page_id: str, raw: str, path: str, title: str) -> str:
     canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
     if not canonical or canonical.group(1) != SITE + path:
         sys.exit(f'{page_id}: the canonical URL is {canonical and canonical.group(1)}, expected {SITE + path}')
@@ -147,45 +198,101 @@ def once(text: str, anchor: str, quote_id: str) -> int:
     return text.index(anchor)
 
 
+def clean(passage: str, owner: str) -> str:
+    if '\n' in passage:
+        sys.exit(f'{owner}: a passage crosses a paragraph')
+    if QURAN in passage:
+        sys.exit(f'{owner}: a passage holds Quran text')
+    if GLYPH in passage:
+        sys.exit(f'{owner}: a passage holds a private-use glyph')
+    return passage
+
+
+def with_gaps(text: str, spans: list[tuple[int, int]], owner: str) -> list[dict]:
+    """The passages, each marked when text between it and the one before is left out."""
+    passages = []
+    before = None
+    for start, end in spans:
+        if before is not None and start < before:
+            sys.exit(f'{owner}: the passages overlap or are out of order')
+        gap = before is not None and text[before:start].strip() != ''
+        passages.append({'arabic': clean(text[start:end], owner), 'gap': gap})
+        before = end
+    return passages
+
+
+def paragraph_spans(text: str) -> list[tuple[int, int]]:
+    """Every paragraph with text, without its outer white space and the label «الجواب:» that opens an answer."""
+    spans = []
+    for match in re.finditer(r'[^\n]+', text):
+        line = match.group(0)
+        if not line.strip():
+            continue
+        start = match.start() + len(line) - len(line.lstrip())
+        if not spans and text.startswith('الجواب:', start):
+            start += len('الجواب:')
+            start += len(text[start:match.end()]) - len(text[start:match.end()].lstrip())
+        spans.append((start, match.start() + len(line.rstrip())))
+    return spans
+
+
+def question_spans(text: str, picks: list, owner: str) -> list[tuple[int, int]]:
+    paragraphs = paragraph_spans(text)
+    spans = []
+    for pick in picks:
+        number, first, last = pick if isinstance(pick, tuple) else (pick, None, None)
+        start, end = paragraphs[number - 1]
+        paragraph = text[start:end]
+        cut_start = 0 if first is None else once(paragraph, first, owner)
+        cut_end = len(paragraph) if last is None else once(paragraph, last, owner) + len(last)
+        if cut_end <= cut_start:
+            sys.exit(f'{owner}: the end anchor comes before the start anchor')
+        spans.append((start + cut_start, start + cut_end))
+    return spans
+
+
+def load(page_id: str, path: str, title: str, pin: str, cache: Path, failed_pins: list[str]) -> str:
+    dest = cache / f'{page_id}.html'
+    if not dest.exists():
+        fetch(path, dest)
+    text = article(page_id, dest.read_text(encoding='utf-8'), path, title)
+    digest = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    if digest != pin:
+        failed_pins.append(f'{page_id}: article text sha256 is {digest}, pinned {pin}')
+    return text
+
+
+def passage_lines(passages: list[dict]) -> list[str]:
+    lines = ['    passages: [']
+    for passage in passages:
+        gap = ', gap: true' if passage['gap'] else ''
+        lines.append(f'      {{ arabic: {json.dumps(passage["arabic"], ensure_ascii=False)}{gap} }},')
+    return [*lines, '    ],']
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     cache = Path(sys.argv[1])
     cache.mkdir(parents=True, exist_ok=True)
 
-    texts: dict[str, str] = {}
-    failed_pins = []
-    for page_id, (path, _, pin) in PAGES.items():
-        dest = cache / f'{page_id}.html'
-        if not dest.exists():
-            fetch(path, dest)
-        texts[page_id] = article(page_id, dest.read_text(encoding='utf-8'))
-        digest = hashlib.sha256(texts[page_id].encode('utf-8')).hexdigest()
-        if digest != pin:
-            failed_pins.append(f'{page_id}: article text sha256 is {digest}, pinned {pin}')
+    failed_pins: list[str] = []
+    texts = {page_id: load(page_id, *page, cache, failed_pins) for page_id, page in PAGES.items()}
+    question_pages = json.loads(QUESTION_PAGES.read_text(encoding='utf-8'))
+    question_texts = {
+        question_id: load(f'fatwa-{fatwa}', *question_pages[str(fatwa)], cache, failed_pins)
+        for question_id, (fatwa, _) in QUESTIONS.items()
+    }
     if failed_pins:
         sys.exit('\n'.join(failed_pins))
 
-    quotes = {}
-    for quote_id, (page_id, first, last) in QUOTES.items():
-        text = texts[page_id]
-        start = once(text, first, quote_id)
-        end = once(text, last, quote_id) + len(last)
-        if end <= start:
-            sys.exit(f'{quote_id}: the end anchor comes before the start anchor')
-        quote = text[start:end]
-        if '\n' in quote:
-            sys.exit(f'{quote_id}: the quote crosses a paragraph')
-        if QURAN in quote:
-            sys.exit(f'{quote_id}: the quote holds Quran text')
-        if GLYPH in quote:
-            sys.exit(f'{quote_id}: the quote holds a private-use glyph')
-        quotes[quote_id] = {'arabic': quote, 'page': page_id}
-
     lines = [
-        '// Generated by tools/worship-guide/build_sources.py (ADR 0126). Do not edit.',
+        '// Generated by tools/worship-guide/build_sources.py (ADR 0126, ADR 0157). Do not edit.',
         '// Passages copied exactly from pages on binbaz.org.sa; only markup removed.',
         'export type SourcePage = { title: string; url: string };',
+        '',
+        "/** One passage. `gap`: the page's text between it and the passage before is left out. */",
+        'export type SourcePassage = { arabic: string; gap?: boolean };',
         '',
         'export const SOURCE_PAGES = {',
     ]
@@ -196,23 +303,60 @@ def main() -> None:
         '',
         'export type SourcePageId = keyof typeof SOURCE_PAGES;',
         '',
-        'export type SourceQuote = { arabic: string; page: SourcePageId };',
+        'export type SourceQuote = { passages: readonly SourcePassage[]; page: SourcePageId };',
         '',
-        'export const SOURCE_QUOTES = {',
+        'const QUOTES = {',
     ]
-    for quote_id, quote in quotes.items():
+    for quote_id, (page_id, anchors) in QUOTES.items():
+        text = texts[page_id]
+        spans = []
+        for first, last in anchors:
+            start = once(text, first, quote_id)
+            end = once(text, last, quote_id) + len(last)
+            if end <= start:
+                sys.exit(f'{quote_id}: the end anchor comes before the start anchor')
+            spans.append((start, end))
         lines.append(f'  {json.dumps(quote_id)}: {{')
-        lines.append(f'    arabic: {json.dumps(quote["arabic"], ensure_ascii=False)},')
-        lines.append(f'    page: {json.dumps(quote["page"])},')
+        lines += passage_lines(with_gaps(text, spans, quote_id))
+        lines.append(f'    page: {json.dumps(page_id)},')
         lines.append('  },')
     lines += [
         '} as const satisfies Record<string, SourceQuote>;',
         '',
-        'export type SourceQuoteId = keyof typeof SOURCE_QUOTES;',
+        'export type SourceQuoteId = keyof typeof QUOTES;',
+        '',
+        'export const SOURCE_QUOTES: Record<SourceQuoteId, SourceQuote> = QUOTES;',
         '',
     ]
     OUT.write_text('\n'.join(lines), encoding='utf-8', newline='\n')
-    print(f'wrote {OUT}: {len(quotes)} quotes from {len(PAGES)} pages')
+    print(f'wrote {OUT}: {len(QUOTES)} quotes from {len(PAGES)} pages')
+
+    lines = [
+        '// Generated by tools/worship-guide/build_sources.py (ADR 0157). Do not edit.',
+        "// Ibn Baz's fatwas, copied exactly from binbaz.org.sa; only markup removed. The title is the page's own.",
+        "import type { SourcePage, SourcePassage } from './sourceTexts';",
+        '',
+        'export type QuestionText = { page: SourcePage; passages: readonly SourcePassage[] };',
+        '',
+        'const QUESTIONS = {',
+    ]
+    for question_id, (fatwa, picks) in QUESTIONS.items():
+        path, title, _ = question_pages[str(fatwa)]
+        text = question_texts[question_id]
+        lines.append(f'  {question_id}: {{')
+        lines.append(f'    page: {{ title: {json.dumps(title, ensure_ascii=False)}, url: {json.dumps(SITE + path)} }},')
+        lines += passage_lines(with_gaps(text, question_spans(text, picks, question_id), question_id))
+        lines.append('  },')
+    lines += [
+        '} as const satisfies Record<string, QuestionText>;',
+        '',
+        'export type QuestionId = keyof typeof QUESTIONS;',
+        '',
+        'export const QUESTION_TEXTS: Record<QuestionId, QuestionText> = QUESTIONS;',
+        '',
+    ]
+    QUESTIONS_OUT.write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+    print(f'wrote {QUESTIONS_OUT}: {len(QUESTIONS)} questions')
 
 
 if __name__ == '__main__':

@@ -2,6 +2,8 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderUi } from '../../../../jest/render-ui';
 
 import { WorshipStepPanel } from './WorshipStepPanel';
+import ar from '@/core/i18n/locales/ar.json';
+import en from '@/core/i18n/locales/en.json';
 import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 // Fixture data only: placeholder words and real step ids, so the step titles come from the locale files.
@@ -16,7 +18,7 @@ jest.mock('../data/steps', () => ({
   WORSHIP_STEPS: {
     hajj: [
       { id: 'ihram', quote: 'fixture-quote' },
-      { id: 'mina', quote: 'fixture-quote' },
+      { id: 'mina', quote: 'fixture-quote', questions: ['perfume'] },
       { id: 'arafah', quote: 'fixture-quote', texts: ['fixture-text'] },
     ],
     umrah: [
@@ -32,7 +34,16 @@ jest.mock('../data/sourceTexts', () => ({
     'fixture-page': { title: 'FIXTURE page title', url: 'https://example.invalid/fixture' },
   },
   SOURCE_QUOTES: {
-    'fixture-quote': { arabic: 'FIXTURE quote — not a ruling', page: 'fixture-page' },
+    'fixture-quote': { passages: [{ arabic: 'FIXTURE quote — not a ruling' }], page: 'fixture-page' },
+  },
+}));
+
+jest.mock('../data/questionTexts', () => ({
+  QUESTION_TEXTS: {
+    perfume: {
+      page: { title: 'FIXTURE question page', url: 'https://binbaz.org.sa/fatwas/fixture' },
+      passages: [{ arabic: 'FIXTURE question passage — not a ruling' }],
+    },
   },
 }));
 
@@ -63,23 +74,22 @@ async function renderPanel({ index = 0 }: { index?: number } = {}) {
 }
 
 describe('WorshipStepPanel', () => {
-  it('shows the guide title, the progress and the step heading', async () => {
+  it('shows the step heading, and no top bar of its own', async () => {
     await renderPanel();
 
-    expect(screen.getByRole('header', { name: 'كيفية الحج' })).toBeOnTheScreen();
-    expect(screen.getByText('١ من ٣')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'الإحرام يوم التروية' })).toBeOnTheScreen();
     expect(screen.getByText('الخطوة ١')).toBeOnTheScreen();
+    expect(screen.queryByTestId('prayer-guide-top-bar')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'إغلاق' })).toBeNull();
   });
 
-  it('titles each guide and names its strip from the guide', async () => {
+  it('names its strip from the guide', async () => {
     await renderUi(<WorshipStepPanel index={0} onClose={jest.fn()} onIndexChange={jest.fn()} tab="siyam" />);
 
-    expect(screen.getByRole('header', { name: 'كيفية الصيام' })).toBeOnTheScreen();
     expect(screen.getByTestId('worship-step-strip')).toHaveProp('accessibilityLabel', 'خطوات الصيام');
   });
 
-  it('puts the step strip under the top bar, with no tab row', async () => {
+  it('puts the step strip above the heading, with no tab row', async () => {
     await renderPanel();
 
     expect(screen.getByTestId('worship-step-strip')).toBeOnTheScreen();
@@ -126,13 +136,6 @@ describe('WorshipStepPanel', () => {
     expect(onIndexChange).not.toHaveBeenCalled();
   });
 
-  it('closes from the close control', async () => {
-    const { onClose } = await renderPanel();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'إغلاق' }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
   it('shows the quoted passage and its page title on every step', async () => {
     await renderPanel({ index: 1 });
 
@@ -155,14 +158,36 @@ describe('WorshipStepPanel', () => {
     expect(screen.getByText('نص تجريبي ١ — ليس ذكرًا')).toBeOnTheScreen();
   });
 
-  it('shows the English title and the finish label in English', async () => {
+  it('shows the English step title and the finish label in English', async () => {
     await renderUi(
       <WorshipStepPanel index={2} onClose={jest.fn()} onIndexChange={jest.fn()} tab="hajj" />,
       { locale: 'en' },
     );
 
-    expect(screen.getByRole('header', { name: 'How to perform Hajj' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: en.worshipGuide.hajj.steps.arafah.title })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+  });
+
+  it('lists the questions of a step under its label', async () => {
+    await renderPanel({ index: 1 });
+
+    expect(screen.getByText('أسئلة عن هذه الخطوة')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: ar.worshipGuide.questions.perfume })).toBeOnTheScreen();
+  });
+
+  it('shows no question list on a step without questions', async () => {
+    await renderPanel({ index: 2 });
+
+    expect(screen.queryByText('أسئلة عن هذه الخطوة')).toBeNull();
+    expect(screen.queryByTestId('worship-step-questions')).toBeNull();
+  });
+
+  it('opens a question of the step to its passage', async () => {
+    await renderPanel({ index: 1 });
+
+    expect(screen.queryByText('FIXTURE question passage — not a ruling')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: ar.worshipGuide.questions.perfume }));
+    expect(screen.getByText('FIXTURE question passage — not a ruling')).toBeOnTheScreen();
   });
 });
 

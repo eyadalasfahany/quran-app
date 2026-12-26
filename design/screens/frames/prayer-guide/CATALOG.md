@@ -2,7 +2,7 @@
 
 
 
-18 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
+19 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -22,7 +22,8 @@
 | `PrayerGuideFiqhArticle` | compact | ar-light | awaiting-approval | أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة) |
 | `PrayerGuideFiqhLinked` | compact | ar-light | awaiting-approval | أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة) |
 | `WorshipGuideHajj` | compact | ar-light | source | كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
-| `WorshipGuideUmrah` | compact | ar-light | source | كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
+| `WorshipGuideUmrah` | compact | ar-light | awaiting-approval | كيفية العمرة · الخطوات: ركعتا الطواف · نص ابن باز كاملًا مع أسئلة عن الخطوة (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipGuideRulings` | compact | ar-light | awaiting-approval | كيفية الحج والعمرة · «أحكام وأسئلة»: موضوع المواقيت وسؤال مفتوح · فتاوى ابن باز بحروفها (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
 | `WorshipGuideSiyam` | compact | ar-light | source | كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
 
 ## Model rule

@@ -1,0 +1,93 @@
+"""The questions of the Hajj and Umrah guides (ADR 0157): fatwas of Ibn Baz on binbaz.org.sa, quoted word for word.
+
+question id: (fatwa id on the site, passages). A passage is a paragraph number of the answer, counted from 1, or
+(number, start anchor, end anchor) to cut inside it; None keeps that end of the paragraph. Cuts leave out Quran text and
+the site's private-use glyphs, which the guides never show, greetings, and words that only answer the asker's own case.
+Only answers that stand on their own under the page's title are listed.
+"""
+
+QUESTIONS = {
+    # Before you travel
+    'hajjWhenAble': (13922, [(1, 'فالحج هو الركن الخامس', None)]),
+    'umrahOnce': (13917, [(1, 'والصواب أنها واجبة مرة في العمر', 'بإسناد صحيح.')]),
+    'mahram': (14040, [1]),
+    'tamattu': (14765, [1]),
+    'onBehalf': (14254, [1]),
+    # The miqats
+    'passedMiqat': (14506, [1, 2, 3, 4]),
+    'byAir': (14601, [1]),
+    'jeddah': (14550, [1, 2]),
+    'insideMiqats': (14533, [1]),
+    'landedWithoutIhram': (14591, [1]),
+    # What ihram forbids and allows
+    'prohibitions': (14890, [1]),
+    'sewnClothes': (14925, [1, 2, 3]),
+    'sandals': (15053, [1]),
+    'perfume': (15066, [1]),
+    'soap': (15067, [1]),
+    'umbrella': (14921, [1]),
+    'belt': (15063, [1]),
+    'watch': (15064, [1]),
+    'washIhram': (14627, [1]),
+    'wetDream': (15152, [1]),
+    'oneFidyah': (15222, [1]),
+    # Women
+    'womenClothes': (14631, [1]),
+    'womenFace': (15162, [1, 2]),
+    'womenCondition': (14639, [1]),
+    'womenPills': (14632, [1]),
+    'womenDuas': (14646, [(1, None, 'الأدعية المكتوبة في مناسك الحج')]),
+    'womenHajjTawaf': (16349, [1, 2]),
+    'womenWada': (16646, [1]),
+    # Children
+    'childIhram': (14004, [1, (2, None, 'ويطوف به طواف الوداع عند الخروج'), 3]),
+    'childCarried': (15691, [1]),
+    'childRami': (14011, [(1, 'الرمي عن الصبيان وعن العاجزين', None)]),
+    # Visiting Madinah
+    'visitSunnah': (16672, [1, 2, 3, 4]),
+    'visitSalam': (16659, [1, 2, 3, 4]),
+    'visitForty': (16657, [4, 5]),
+    'visitWomen': (16680, [1]),
+    # Under the steps
+    'raml': (15688, [1]),
+    'shoulders': (15683, [1, 2]),
+    'tawafDoubt': (15728, [1, (3, 'أما إذا كان الشك طرأ بعد ذلك', None)]),
+    'touchingWalls': (15710, [1, 3]),
+    'rakahsPlace': (15859, [(1, None, 'وأن يصليهما في بقية المسجد الحرام')]),
+    'zamzam': (15860, [1, 2]),
+    'saiHow': (15861, [1]),
+    'saiForgotten': (15862, [1]),
+    'saiFromMarwah': (15864, [1]),
+    'trimWhole': (16340, [(1, 'والأحوط والأكمل تعميم', None), 2]),
+    'trimForgotten': (16713, [1]),
+    'trimPlace': (16341, [1]),
+    'umrahWada': (16731, [1, 2]),
+    'umrahForOthers': (16726, [1, 2]),
+    'umrahRamadan': (16698, [(1, None, 'كلها وقعت في ذي القعدة')]),
+    'tarwiyahPlace': (15871, [1]),
+    'minaNinth': (15869, [(1, None, 'مستحب وليس بواجب')]),
+    'shorten': (15884, [1]),
+    'arafahTime': (15897, [1, 2, 3]),
+    'arafahLeave': (15903, [2]),
+    'arafahDua': (15929, [1]),
+    'namirah': (15914, [1]),
+    'muzdalifahNight': (16054, [1, 2]),
+    'muzdalifahLeave': (16075, [1]),
+    'muzdalifahPass': (16093, [1]),
+    'pebbles': (16210, [1, 2]),
+    'aqabahNight': (16212, [1, 2, 3]),
+    'ramiForOthers': (16236, [1, 2]),
+    'dayOfNahr': (16368, [1, 2, 3]),
+    'noHady': (14758, [(1, 'فإن عجز صام عشرة أيام', None)]),
+    'tahallul': (16389, [1, 2, 3]),
+    'ifadahWada': (16352, [1]),
+    'oneSai': (16356, [1, 2]),
+    'ramiHow': (16100, [2, 3, 4]),
+    'ramiNight': (16416, [1]),
+    'ramiBeforeNoon': (16421, [(1, None, 'خذوا عني مناسككم')]),
+    'minaNights': (16395, [1]),
+    'sunsetTwelfth': (16617, [1]),
+    'wadaRuling': (16618, [1, 2]),
+    'wadaLeft': (16628, [1]),
+    'wadaDelay': (16651, [2, 3, 4]),
+}

@@ -2986,38 +2986,183 @@
     "arabicSourceNote": "Arabic source text",
     "umrah": {
       "steps": {
-        "ihram": { "title": "Ihram at the miqat" },
-        "tawaf": { "title": "Tawaf" },
-        "tawafRakahs": { "title": "Two rak'ahs after tawaf" },
-        "sai": { "title": "Sa'y between Safa and Marwah" },
-        "halq": { "title": "Shaving or shortening the hair" },
-        "after": { "title": "What next?" }
+        "prepare": {
+          "title": "Preparing for ihram"
+        },
+        "ihram": {
+          "title": "Ihram at the miqat"
+        },
+        "arrive": {
+          "title": "Entering al-Masjid al-Haram"
+        },
+        "tawaf": {
+          "title": "Tawaf"
+        },
+        "tawafRakahs": {
+          "title": "Two rak'ahs after tawaf"
+        },
+        "sai": {
+          "title": "Sa'y between Safa and Marwah"
+        },
+        "halq": {
+          "title": "Shaving or shortening the hair"
+        },
+        "after": {
+          "title": "What next?"
+        }
       }
     },
     "hajj": {
       "steps": {
-        "ihram": { "title": "Ihram on the day of Tarwiyah" },
-        "mina": { "title": "Night at Mina" },
-        "arafah": { "title": "Standing at Arafah" },
-        "muzdalifah": { "title": "Night at Muzdalifah" },
-        "aqabah": { "title": "Stoning Jamrat al-Aqabah" },
-        "hady": { "title": "The sacrifice" },
-        "halq": { "title": "Shaving or shortening the hair" },
-        "ifadah": { "title": "Tawaf al-Ifadah" },
-        "sai": { "title": "Sa'y" },
-        "tashreeq": { "title": "Days of Tashriq and stoning" },
-        "wada": { "title": "Farewell tawaf" }
+        "ihram": {
+          "title": "Ihram on the day of Tarwiyah"
+        },
+        "mina": {
+          "title": "Night at Mina"
+        },
+        "arafah": {
+          "title": "Standing at Arafah"
+        },
+        "muzdalifah": {
+          "title": "Night at Muzdalifah"
+        },
+        "aqabah": {
+          "title": "Stoning Jamrat al-Aqabah"
+        },
+        "hady": {
+          "title": "The sacrifice"
+        },
+        "halq": {
+          "title": "Shaving or shortening the hair"
+        },
+        "ifadah": {
+          "title": "Tawaf al-Ifadah"
+        },
+        "sai": {
+          "title": "Sa'y"
+        },
+        "tashreeq": {
+          "title": "Days of Tashriq and stoning"
+        },
+        "wada": {
+          "title": "Farewell tawaf"
+        }
       }
     },
     "siyam": {
       "steps": {
-        "hilal": { "title": "Sighting the crescent" },
-        "niyyah": { "title": "Intention" },
-        "suhur": { "title": "Suhur" },
-        "imsak": { "title": "Fasting and what breaks it" },
-        "insult": { "title": "If someone insults you" },
-        "iftar": { "title": "Breaking the fast" }
+        "hilal": {
+          "title": "Sighting the crescent"
+        },
+        "niyyah": {
+          "title": "Intention"
+        },
+        "suhur": {
+          "title": "Suhur"
+        },
+        "imsak": {
+          "title": "Fasting and what breaks it"
+        },
+        "insult": {
+          "title": "If someone insults you"
+        },
+        "iftar": {
+          "title": "Breaking the fast"
+        }
       }
+    },
+    "parts": {
+      "label": "Guide sections",
+      "steps": "Steps",
+      "rulings": "Rulings and questions"
+    },
+    "stepQuestions": "Questions about this step",
+    "topicsLabel": "Topics of rulings and questions",
+    "topics": {
+      "before": "Before you travel",
+      "miqat": "The miqats",
+      "ihram": "What ihram forbids",
+      "women": "For women",
+      "children": "Children",
+      "visit": "Visiting Madinah"
+    },
+    "questions": {
+      "hajjWhenAble": "When does Hajj become due?",
+      "umrahOnce": "Is Umrah obligatory?",
+      "mahram": "Does a woman need a mahram for Hajj?",
+      "tamattu": "Which kind of Hajj is best?",
+      "onBehalf": "Hajj or Umrah on behalf of someone else",
+      "passedMiqat": "Passing the miqat without ihram",
+      "byAir": "When do I enter ihram on a plane?",
+      "jeddah": "Is Jeddah a miqat?",
+      "insideMiqats": "Ihram for people who live inside the miqats",
+      "landedWithoutIhram": "Landing in Jeddah without ihram",
+      "prohibitions": "What ihram forbids",
+      "sewnClothes": "What counts as sewn clothing",
+      "sandals": "Sandals and socks in ihram",
+      "perfume": "Perfume on the ihram garments",
+      "soap": "Scented soap in ihram",
+      "umbrella": "Using an umbrella in ihram",
+      "belt": "Wearing a belt in ihram",
+      "watch": "Wearing a watch in ihram",
+      "washIhram": "Washing the ihram garments",
+      "wetDream": "A wet dream in ihram",
+      "oneFidyah": "Several violations of the same kind",
+      "womenClothes": "What a woman wears in ihram",
+      "womenFace": "Covering the face and hands in ihram",
+      "womenCondition": "Making a condition for fear of menstruation",
+      "womenPills": "Pills that delay menstruation",
+      "womenDuas": "Reading the Hajj duas while menstruating",
+      "womenHajjTawaf": "Menstruation before the tawaf of Hajj",
+      "womenWada": "The farewell tawaf while menstruating",
+      "childIhram": "How a child enters ihram",
+      "childCarried": "Tawaf and sa'y while carrying a child",
+      "childRami": "Stoning on behalf of children and those unable",
+      "visitSunnah": "Visiting the Prophet's Mosque",
+      "visitSalam": "How to greet the Prophet ﷺ",
+      "visitForty": "How long to stay in Madinah",
+      "visitWomen": "Women visiting the Prophet's grave",
+      "raml": "Walking briskly in tawaf",
+      "shoulders": "Covering the shoulders in ihram",
+      "tawafDoubt": "Unsure whether you finished seven rounds",
+      "touchingWalls": "Touching the Maqam or the walls of the Kaaba",
+      "rakahsPlace": "Where to pray the two rak'ahs of tawaf",
+      "zamzam": "Drinking Zamzam water",
+      "saiHow": "How to perform sa'y",
+      "saiForgotten": "Forgetting some rounds of sa'y",
+      "saiFromMarwah": "Starting sa'y from Marwah",
+      "trimWhole": "Shortening the hair of the whole head",
+      "trimForgotten": "Forgetting to shave or shorten in Umrah",
+      "trimPlace": "Where to shave or shorten",
+      "umrahWada": "Does Umrah need a farewell tawaf?",
+      "umrahForOthers": "Repeating Umrah on behalf of others",
+      "umrahRamadan": "The best time for Umrah",
+      "tarwiyahPlace": "Where to enter ihram on the day of Tarwiyah",
+      "minaNinth": "Missing the night at Mina before Arafah",
+      "shorten": "Shortening and combining prayers in Hajj",
+      "arafahTime": "Standing outside Arafah, and its time",
+      "arafahLeave": "Leaving Arafah before sunset",
+      "arafahDua": "When dua at Arafah begins",
+      "namirah": "Is Namirah part of Arafah?",
+      "muzdalifahNight": "Spending the night at Muzdalifah",
+      "muzdalifahLeave": "Leaving Muzdalifah in the second half of the night",
+      "muzdalifahPass": "Passing through Muzdalifah without staying",
+      "pebbles": "Where to collect the pebbles, and their size",
+      "aqabahNight": "Stoning al-Aqabah after midnight",
+      "ramiForOthers": "Appointing someone to stone for you",
+      "dayOfNahr": "The order of the day of sacrifice",
+      "noHady": "Unable to afford the sacrifice",
+      "tahallul": "The first and second release from ihram",
+      "ifadahWada": "Joining the ifadah and farewell tawafs",
+      "oneSai": "Sa'y for ifrad and qiran",
+      "ramiHow": "How and when to stone the jamarat",
+      "ramiNight": "Stoning at night in the days of Tashriq",
+      "ramiBeforeNoon": "Stoning before midday",
+      "minaNights": "Spending the Tashriq nights outside Mina",
+      "sunsetTwelfth": "Still at Mina at sunset on the 12th",
+      "wadaRuling": "Is the farewell tawaf obligatory?",
+      "wadaLeft": "Leaving without the farewell tawaf",
+      "wadaDelay": "A short delay after the farewell tawaf"
     }
   },
   "prayerGuide": {

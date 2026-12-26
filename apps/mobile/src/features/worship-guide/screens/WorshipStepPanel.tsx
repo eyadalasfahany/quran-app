@@ -7,8 +7,8 @@ import { useTheme } from '@/core/theme';
 import { PrayerGuideNav } from '@/features/prayer-guide/components/PrayerGuideNav';
 import { PrayerGuideStepHeader } from '@/features/prayer-guide/components/PrayerGuideStepHeader';
 import { PrayerGuideStepStrip } from '@/features/prayer-guide/components/PrayerGuideStepStrip';
-import { PrayerGuideTopBar } from '@/features/prayer-guide/components/PrayerGuideTopBar';
 
+import { WorshipQuestionList } from '../components/WorshipQuestionList';
 import { WorshipSaySection } from '../components/WorshipSaySection';
 import { WorshipSourceQuote } from '../components/WorshipSourceQuote';
 import { worshipStepTitleKey } from '../data/keys';
@@ -20,9 +20,8 @@ import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /**
- * One guide (حج, عمرة, صيام; ADR 0126): the top bar with the guide's title, the step strip, then the step's heading,
- * its quoted passage and its words, and the bottom row. The same parts as the prayer guide, without the part switch.
- * The caller owns the index. Composition only.
+ * The steps of one guide (ADR 0126): the step strip, then the step's heading, its quoted passages, its words, and the
+ * fatwas under it (ADR 0157), and the bottom row. The top bar is the screen's. The caller owns the index. Composition only.
  */
 export function WorshipStepPanel({
   tab,
@@ -61,12 +60,6 @@ export function WorshipStepPanel({
 
   return (
     <>
-      <PrayerGuideTopBar
-        current={index + 1}
-        onClose={onClose}
-        title={t(`worshipGuide.titles.${tab}`)}
-        total={steps.length}
-      />
       <View style={{ marginTop: theme.space[2] }}>
         <PrayerGuideStepStrip
           index={index}
@@ -91,10 +84,18 @@ export function WorshipStepPanel({
       >
         <PrayerGuideStepHeader number={index + 1} title={title} />
         <View style={{ paddingHorizontal: theme.space[4] }}>
-          <WorshipSourceQuote arabic={quote.arabic} source={SOURCE_PAGES[quote.page]} />
+          <WorshipSourceQuote passages={quote.passages} source={SOURCE_PAGES[quote.page]} />
         </View>
         {step.texts === undefined ? null : (
           <WorshipSaySection texts={step.texts.map((id) => WORSHIP_TEXTS[id])} />
+        )}
+        {step.questions === undefined ? null : (
+          <WorshipQuestionList
+            key={`${tab}-${step.id}`}
+            label={t('worshipGuide.stepQuestions')}
+            questions={step.questions}
+            testID="worship-step-questions"
+          />
         )}
       </ScrollView>
       <View

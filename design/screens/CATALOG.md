@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **608** frames · **30** stacks
+Total: **609** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -504,7 +504,8 @@ Total: **608** frames · **30** stacks
 | `PrayerGuideFiqhArticle` | prayer-guide | compact | ar-light | awaiting-approval | أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة) |
 | `PrayerGuideFiqhLinked` | prayer-guide | compact | ar-light | awaiting-approval | أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة) |
 | `WorshipGuideHajj` | prayer-guide | compact | ar-light | source | كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
-| `WorshipGuideUmrah` | prayer-guide | compact | ar-light | source | كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
+| `WorshipGuideUmrah` | prayer-guide | compact | ar-light | awaiting-approval | كيفية العمرة · الخطوات: ركعتا الطواف · نص ابن باز كاملًا مع أسئلة عن الخطوة (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipGuideRulings` | prayer-guide | compact | ar-light | awaiting-approval | كيفية الحج والعمرة · «أحكام وأسئلة»: موضوع المواقيت وسؤال مفتوح · فتاوى ابن باز بحروفها (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
 | `WorshipGuideSiyam` | prayer-guide | compact | ar-light | source | كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
 | `AdminLogin` | admin | expanded | en | source | Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewList` | admin | expanded | en | source | Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026 |

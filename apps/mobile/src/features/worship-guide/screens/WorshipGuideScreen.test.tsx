@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
+import ar from '@/core/i18n/locales/ar.json';
 import { renderUi } from '../../../../jest/render-ui';
 
 import { WorshipGuideScreen } from './WorshipGuideScreen';
@@ -41,7 +42,7 @@ describe('WorshipGuideScreen', () => {
 
     expect(screen.getByTestId('screen-worship-guide-umrah')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'كيفية العمرة' })).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'الإحرام من الميقات' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: ar.worshipGuide.umrah.steps.prepare.title })).toBeOnTheScreen();
   });
 
   it('moves to the next step inside the guide', async () => {
@@ -49,6 +50,37 @@ describe('WorshipGuideScreen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'الخطوة التالية' }));
     expect(screen.getByText('الخطوة ٢')).toBeOnTheScreen();
+  });
+
+  it('shows the steps and rulings switch on a guide with topics', async () => {
+    await renderUi(<WorshipGuideScreen guide="hajj" />);
+
+    expect(screen.getByTestId('worship-guide-parts')).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'الخطوات', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'أحكام وأسئلة' })).toBeOnTheScreen();
+  });
+
+  it('has no switch on the fasting guide', async () => {
+    await renderUi(<WorshipGuideScreen guide="siyam" />);
+
+    expect(screen.queryByTestId('worship-guide-parts')).toBeNull();
+  });
+
+  it('opens the rulings part with its topics, and keeps the step when it returns', async () => {
+    await renderUi(<WorshipGuideScreen guide="hajj" />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'الخطوة التالية' }));
+    expect(screen.getByText('الخطوة ٢')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'أحكام وأسئلة' }));
+    expect(screen.getByTestId('worship-topic-strip')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: ar.worshipGuide.topics.before })).toBeOnTheScreen();
+    expect(screen.queryByTestId('worship-step-strip')).toBeNull();
+    expect(screen.queryByText('٢ من ١١')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'الخطوات' }));
+    expect(screen.getByText('الخطوة ٢')).toBeOnTheScreen();
+    expect(screen.getByText('٢ من ١١')).toBeOnTheScreen();
   });
 
   it('closes through goBackOr from the top bar', async () => {
