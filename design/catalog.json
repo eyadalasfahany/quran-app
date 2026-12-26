@@ -144,6 +144,7 @@
     "ReadingRubEnd",
     "RecitersByRiwayah",
     "Search",
+    "SearchAll",
     "SearchDuas",
     "SearchEmpty",
     "SearchGrouped",
@@ -548,6 +549,10 @@
     "PrayerGuideWhatNext",
     "PrayerGuideWudu",
     "PrayerGuideWuduFeet",
+    "WorshipBook",
+    "WorshipBookChapter",
+    "WorshipBookPages",
+    "WorshipGuideBooks",
     "WorshipGuideHajj",
     "WorshipGuideRulings",
     "WorshipGuideSiyam",
@@ -5225,6 +5230,42 @@
    },
    "frames": [
     "Search"
+   ]
+  },
+  {
+   "id": "SearchAll",
+   "stack": "reading",
+   "caption": "البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SearchAll",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "SearchAll",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SearchAll",
+     "untranslated": 7
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SearchAll",
+     "untranslated": 7
+    }
+   },
+   "frames": [
+    "SearchAll"
    ]
   },
   {
@@ -14121,6 +14162,150 @@
    },
    "frames": [
     "PrayerGuideWuduFeet"
+   ]
+  },
+  {
+   "id": "WorshipBook",
+   "stack": "prayer-guide",
+   "caption": "كتيب بنصه الكامل: الغلاف والمؤلف والمصدر، ورابط PDF، والمحتويات (ADR 0158، 26 Dec 2026) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WorshipBook",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WorshipBook",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WorshipBook",
+     "untranslated": 10
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WorshipBook",
+     "untranslated": 10
+    }
+   },
+   "frames": [
+    "WorshipBook"
+   ]
+  },
+  {
+   "id": "WorshipBookChapter",
+   "stack": "prayer-guide",
+   "caption": "فصل من كتيب: النص بحروفه، والآيات من نص المصحف في التطبيق، والحواشي في آخره (ADR 0158، 26 Dec 2026) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WorshipBookChapter",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WorshipBookChapter",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WorshipBookChapter",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WorshipBookChapter",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "WorshipBookChapter"
+   ]
+  },
+  {
+   "id": "WorshipBookPages",
+   "stack": "prayer-guide",
+   "caption": "كتيب منشور بصيغة PDF فقط: صفحاته كما هي، تكبير بإصبعين، والسحب بين الصفحات (ADR 0158، 26 Dec 2026) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WorshipBookPages",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WorshipBookPages",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WorshipBookPages",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WorshipBookPages",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "WorshipBookPages"
+   ]
+  },
+  {
+   "id": "WorshipGuideBooks",
+   "stack": "prayer-guide",
+   "caption": "كيفية الحج والعمرة · القسم الثالث «الكتيبات»: كتيبات رسالة الحرمين بأغلفتها (ADR 0158، 26 Dec 2026) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WorshipGuideBooks",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WorshipGuideBooks",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideBooks",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideBooks",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "WorshipGuideBooks"
    ]
   },
   {

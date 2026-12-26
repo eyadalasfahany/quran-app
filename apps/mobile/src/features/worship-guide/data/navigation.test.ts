@@ -1,4 +1,4 @@
-import { nextAction, nextIndex, previousIndex } from './navigation';
+import { worshipBookRoute, nextAction, nextIndex, previousIndex } from './navigation';
 import { WORSHIP_STEPS } from './steps';
 
 describe('worship guide navigation', () => {
@@ -24,5 +24,12 @@ describe('worship guide navigation', () => {
       expect(nextAction(tab, last - 1)).toBe('next');
       expect(nextAction(tab, last)).toBe('finish');
     }
+  });
+});
+
+describe('worshipBookRoute', () => {
+  it('opens a booklet, or one of its chapters by index', () => {
+    expect(worshipBookRoute('tahqiq')).toBe('/worship-guide/book/tahqiq');
+    expect(worshipBookRoute('tahqiq', 4)).toBe('/worship-guide/book/tahqiq/4');
   });
 });

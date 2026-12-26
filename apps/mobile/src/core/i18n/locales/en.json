@@ -3074,7 +3074,44 @@
     "parts": {
       "label": "Guide sections",
       "steps": "Steps",
-      "rulings": "Rulings and questions"
+      "rulings": "Rulings",
+      "books": "Booklets"
+    },
+    "books": {
+      "intro": "Booklets published by the Presidency of Religious Affairs at the Two Holy Mosques, shown as published.",
+      "titles": {
+        "umrahAdiya": "How to perform Umrah, with selected duas",
+        "hajjAdiya": "How to perform Hajj, with selected duas",
+        "khatwa": "Hajj step by step",
+        "sifatUmrah": "How to perform Umrah",
+        "tahqiq": "Verifying and clarifying Hajj, Umrah and the visit",
+        "manhaj": "The way for those seeking Umrah and Hajj",
+        "akhta": "Mistakes some pilgrims make"
+      },
+      "authors": {
+        "ibnBaz": "Sheikh Abdulaziz ibn Baz",
+        "ibnUthaymeen": "Sheikh Muhammad ibn Salih al-Uthaymeen",
+        "presidency": "Presidency of Religious Affairs",
+        "guidance": "Guidance and Counselling Department"
+      },
+      "kindText": "Full text in Arabic",
+      "kindPages": "Page pictures, in Arabic",
+      "copiedText": "The text is copied letter for letter from the book as published by Risalat al-Haramain.",
+      "copiedPages": "These are the book’s own pages, as published by Risalat al-Haramain.",
+      "versesNote": "Verses are shown from the app’s mushaf text.",
+      "openPdf": "Original book, PDF",
+      "openPage": "The book’s page on Risalat al-Haramain",
+      "contents": "Contents",
+      "opening": "Opening",
+      "notes": "Footnotes",
+      "read": "Read the book",
+      "position": "{{current}} of {{total}}",
+      "pageLabel": "Page {{current}} of {{total}}",
+      "previousChapter": "Previous chapter",
+      "nextChapter": "Next chapter",
+      "zoomHint": "Pinch to zoom",
+      "pageOffline": "The page shows when you are online.",
+      "retry": "Try again"
     },
     "stepQuestions": "Questions about this step",
     "topicsLabel": "Topics of rulings and questions",

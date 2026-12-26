@@ -28,6 +28,7 @@ export function V2PillButton({
   tone = 'brand',
   disabled = false,
   accessibilityLabel,
+  accessibilityRole = 'button',
 }: {
   label: string;
   onPress: () => void;
@@ -43,6 +44,8 @@ export function V2PillButton({
   disabled?: boolean;
   /** Read instead of the label, when the label alone does not say what it acts on. */
   accessibilityLabel?: string;
+  /** `link` for a pill that opens a web page or a file, not an action on this screen. */
+  accessibilityRole?: 'button' | 'link';
 }) {
   const theme = useTheme();
   const { colors } = theme;
@@ -96,7 +99,7 @@ export function V2PillButton({
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

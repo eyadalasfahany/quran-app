@@ -36,6 +36,8 @@ export type MushafPagerProps = {
   onScrollEndDrag?: () => void;
   onMomentumScrollEnd?: () => void;
   renderScrollComponent?: ComponentType<ScrollViewProps>;
+  /** Default true. A caller that zooms a page turns the paging off while it is zoomed. */
+  scrollEnabled?: boolean;
   testID?: string;
 };
 
@@ -50,7 +52,7 @@ const WINDOW_SIZE = 5;
  * backdrop never shows between or under the pages.
  */
 export const MushafPager = forwardRef<MushafPagerRef, MushafPagerProps>(function MushafPager(
-  { data, itemWidth, onScrollEndDrag, onMomentumScrollEnd, onViewableItemsChanged, renderScrollComponent, ...rest },
+  { data, itemWidth, onScrollEndDrag, onMomentumScrollEnd, onViewableItemsChanged, renderScrollComponent, scrollEnabled = true, ...rest },
   ref,
 ): ReactElement {
   const theme = useTheme();
@@ -131,6 +133,7 @@ export const MushafPager = forwardRef<MushafPagerRef, MushafPagerProps>(function
       }}
       pagingEnabled
       ref={listRef}
+      scrollEnabled={scrollEnabled}
       renderScrollComponent={renderScrollComponent === undefined ? undefined : (props) => {
         const Scroll = renderScrollComponent;
         return <Scroll {...props} />;

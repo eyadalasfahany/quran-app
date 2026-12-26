@@ -1,0 +1,81 @@
+[
+  {
+    "id": "umrahAdiya",
+    "title": "صفة العمرة مع أدعية مختارة",
+    "page": "https://risala.prh.gov.sa/ar/content/780",
+    "pdf": "https://risala.prh.gov.sa/storage/contents/780/ar_sifat_alomrah_harmain.pdf",
+    "author": "presidency",
+    "guides": [
+      "umrah"
+    ],
+    "pages": 37
+  },
+  {
+    "id": "hajjAdiya",
+    "title": "صفة الحج مع أدعية مختارة",
+    "page": "https://risala.prh.gov.sa/ar/content/779",
+    "pdf": "https://risala.prh.gov.sa/storage/contents/779/ar_sifat_alhajj_harmain.pdf",
+    "author": "presidency",
+    "guides": [
+      "hajj"
+    ],
+    "pages": 54
+  },
+  {
+    "id": "khatwa",
+    "title": "الحج خطوة بخطوة",
+    "page": "https://risala.prh.gov.sa/ar/content/65",
+    "pdf": "https://risala.prh.gov.sa/storage/contents/65/ar_alhajj_khatwoah.pdf",
+    "author": "guidance",
+    "guides": [
+      "hajj"
+    ],
+    "pages": 35
+  },
+  {
+    "id": "sifatUmrah",
+    "title": "صفة العمرة",
+    "page": "https://risala.prh.gov.sa/ar/contents/63",
+    "pdf": "https://risala.prh.gov.sa/storage/contents/63/ar-sifat_umrah-2.pdf",
+    "sha256": "2d8af875aee92552693f34f94bd5edd1419b6fb851a8a1268f4d0537cae49bc4",
+    "author": "ibnBaz",
+    "guides": [
+      "umrah"
+    ]
+  },
+  {
+    "id": "tahqiq",
+    "title": "التحقيق والإيضاح لكثير من مسائل الحج والعمرة والزيارة على ضوء الكتاب والسنة",
+    "page": "https://risala.prh.gov.sa/ar/contents/209",
+    "pdf": "https://risala.prh.gov.sa/storage/contents/209/ar-attahqiq_walidoh-3.1.pdf",
+    "sha256": "a281ba0437676716ebf99da3e8cc46d48635629018641bb40bdac6733ae33ebe",
+    "author": "ibnBaz",
+    "guides": [
+      "hajj",
+      "umrah"
+    ]
+  },
+  {
+    "id": "manhaj",
+    "title": "المنهج لمريد العمرة والحج",
+    "page": "https://risala.prh.gov.sa/ar/contents/265",
+    "pdf": "https://risala.prh.gov.sa/storage/contents/265/ar_manhajlimurid.pdf",
+    "sha256": "7e27a7d22e955de5119468a11c2953ef194df784597343b1742789c844b744a6",
+    "author": "ibnUthaymeen",
+    "guides": [
+      "hajj",
+      "umrah"
+    ]
+  },
+  {
+    "id": "akhta",
+    "title": "أخطاء يرتكبها بعض الحجاج",
+    "page": "https://risala.prh.gov.sa/ar/contents/227",
+    "pdf": "https://risala.prh.gov.sa/storage/contents/227/ar_akhta-hujjaj.pdf",
+    "sha256": "4b4bd88373737dae7fc3d154781c5d50cf5b1a167e157c8950f640cdd3de77e0",
+    "author": "ibnUthaymeen",
+    "guides": [
+      "hajj"
+    ]
+  }
+]

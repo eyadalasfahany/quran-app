@@ -12,6 +12,7 @@ Branch `feat/worship-guides` from `main` (0d787adf). Amends ADR 0101 (How to pra
 - [ ] Developer: ask the Ibn Baz Foundation for written confirmation (§2.2), or accept the site's footer as the record.
 - [x] 26 Dec 2026: fuller Hajj and Umrah guides, questions and «أحكام وأسئلة» (ADR 0157, §7).
 - [x] 26 Dec 2026: fuller guides (ADR 0157) pushed to `main` (`0a770b47`) and published by OTA to the 1.0.8 store builds: iOS (29) group `8a0de0c7`, Android (34) group `df35f5f2`.
+- [ ] 26 Dec 2026: «الكتيبات», the Presidency's booklets (ADR 0158, `worship-guides-step6-brief.md`): built; the 126 pages are on R2; every quoted verse is tested against the seed. Next: the OTA, then a look on a device (pinch, swipe direction in English).
 - [ ] Developer: read the 76 answers and approve the frames `WorshipGuideUmrah` and `WorshipGuideRulings`.
 - [ ] Developer: send the permission letter (`worship-guides-permission-letter.md`) to the Presidency.
 - [ ] Developer: drawings for tawaf, sa'y and the miqats (§4).

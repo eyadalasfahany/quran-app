@@ -104,4 +104,12 @@ describe('MushafPager', () => {
     list.props.onViewableItemsChanged({ changed: [], viewableItems: [{ index: 4, isViewable: true, item: 5, key: '5' }] });
     expect(onViewableItemsChanged).toHaveBeenCalledWith({ viewableItems: [{ index: 4, isViewable: true, item: 5 }] });
   });
+
+  it('turns the paging off when scrollEnabled is false, and on by default', async () => {
+    await renderUi(pager(undefined, { scrollEnabled: false }));
+    expect(mockFlat.props.scrollEnabled).toBe(false);
+
+    await renderUi(pager());
+    expect(mockFlat.props.scrollEnabled).toBe(true);
+  });
 });

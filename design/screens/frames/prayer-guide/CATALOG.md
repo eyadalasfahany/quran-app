@@ -2,7 +2,7 @@
 
 
 
-19 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
+23 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -24,6 +24,10 @@
 | `WorshipGuideHajj` | compact | ar-light | source | كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
 | `WorshipGuideUmrah` | compact | ar-light | awaiting-approval | كيفية العمرة · الخطوات: ركعتا الطواف · نص ابن باز كاملًا مع أسئلة عن الخطوة (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
 | `WorshipGuideRulings` | compact | ar-light | awaiting-approval | كيفية الحج والعمرة · «أحكام وأسئلة»: موضوع المواقيت وسؤال مفتوح · فتاوى ابن باز بحروفها (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipGuideBooks` | compact | ar-light | awaiting-approval | كيفية الحج والعمرة · القسم الثالث «الكتيبات»: كتيبات رسالة الحرمين بأغلفتها (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipBook` | compact | ar-light | awaiting-approval | كتيب بنصه الكامل: الغلاف والمؤلف والمصدر، ورابط PDF، والمحتويات (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipBookChapter` | compact | ar-light | awaiting-approval | فصل من كتيب: النص بحروفه، والآيات من نص المصحف في التطبيق، والحواشي في آخره (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipBookPages` | compact | ar-light | awaiting-approval | كتيب منشور بصيغة PDF فقط: صفحاته كما هي، تكبير بإصبعين، والسحب بين الصفحات (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
 | `WorshipGuideSiyam` | compact | ar-light | source | كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
 
 ## Model rule

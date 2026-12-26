@@ -28,6 +28,14 @@ describe('V2PillButton', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('is a link when given the link role, and still calls onPress', async () => {
+    const onPress = jest.fn();
+    const view = await renderUi(<V2PillButton accessibilityRole="link" label="FIXTURE open file" onPress={onPress} />);
+
+    await fireEvent.press(view.getByRole('link', { name: 'FIXTURE open file' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
   it('as decorative, draws the same pill with no role and hides it from accessibility', async () => {
     const view = await renderUi(<V2PillButton decorative label="متابعة" onPress={() => undefined} testID="pill" />);
 

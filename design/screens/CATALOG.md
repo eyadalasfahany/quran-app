@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **609** frames · **30** stacks
+Total: **614** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -138,6 +138,7 @@ Total: **609** frames · **30** stacks
 | `SearchDuasDark` | reading | compact | dark | source | Search · Duas scope · Dark. Approved by the developer |
 | `SearchDuasEnglish` | reading | compact | en | source | Search · Duas scope · English (LTR). Approved by the developer |
 | `SearchNumber` | reading | compact | ar-light | source | البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
+| `SearchAll` | reading | compact | ar-light | awaiting-approval | البحث في كل التطبيق · «الكل» أولًا: نتائج كل قسم مجمّعة، و«عرض الكل» يفتح القسم (خطة global-search، 26 Dec 2026) (بانتظار الموافقة) |
 | `SearchGrouped` | reading | compact | ar-light | source | البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
 | `SearchEmpty` | reading | compact | ar-light | source | البحث · القرآن، بلا كلمة بحث |
 | `SearchHadithEmpty` | reading | compact | ar-light | source | البحث · الحديث، بلا كلمة بحث |
@@ -506,6 +507,10 @@ Total: **609** frames · **30** stacks
 | `WorshipGuideHajj` | prayer-guide | compact | ar-light | source | كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
 | `WorshipGuideUmrah` | prayer-guide | compact | ar-light | awaiting-approval | كيفية العمرة · الخطوات: ركعتا الطواف · نص ابن باز كاملًا مع أسئلة عن الخطوة (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
 | `WorshipGuideRulings` | prayer-guide | compact | ar-light | awaiting-approval | كيفية الحج والعمرة · «أحكام وأسئلة»: موضوع المواقيت وسؤال مفتوح · فتاوى ابن باز بحروفها (ADR 0157، بُني بطلب المطوّر 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipGuideBooks` | prayer-guide | compact | ar-light | awaiting-approval | كيفية الحج والعمرة · القسم الثالث «الكتيبات»: كتيبات رسالة الحرمين بأغلفتها (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipBook` | prayer-guide | compact | ar-light | awaiting-approval | كتيب بنصه الكامل: الغلاف والمؤلف والمصدر، ورابط PDF، والمحتويات (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipBookChapter` | prayer-guide | compact | ar-light | awaiting-approval | فصل من كتيب: النص بحروفه، والآيات من نص المصحف في التطبيق، والحواشي في آخره (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
+| `WorshipBookPages` | prayer-guide | compact | ar-light | awaiting-approval | كتيب منشور بصيغة PDF فقط: صفحاته كما هي، تكبير بإصبعين، والسحب بين الصفحات (ADR 0158، 26 Dec 2026) (بانتظار الموافقة) |
 | `WorshipGuideSiyam` | prayer-guide | compact | ar-light | source | كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
 | `AdminLogin` | admin | expanded | en | source | Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewList` | admin | expanded | en | source | Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026 |

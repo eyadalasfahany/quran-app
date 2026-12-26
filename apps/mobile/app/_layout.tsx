@@ -212,6 +212,8 @@ export default function RootLayout() {
         <Stack.Screen name="quiz/rooms/challenge" options={{ ...pushOptions, fullScreenGestureEnabled: false, gestureEnabled: false }} />
         <Stack.Screen name="prayer-guide/index" options={pushOptions} />
         <Stack.Screen name="worship-guide/[guide]" options={pushOptions} />
+        <Stack.Screen name="worship-guide/book/[book]/index" options={pushOptions} />
+        <Stack.Screen name="worship-guide/book/[book]/[chapter]" options={pushOptions} />
         <Stack.Screen name="reminders" options={pushOptions} />
         <Stack.Screen name="reminders/recommended" options={sheetScreenOptions} />
         <Stack.Screen name="hijri/adjust" options={sheetScreenOptions} />

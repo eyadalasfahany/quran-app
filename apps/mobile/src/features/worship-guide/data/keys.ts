@@ -11,3 +11,13 @@ export type WorshipStepTitleKey = { [T in GuideTab]: `worshipGuide.${T}.steps.${
 export function worshipStepTitleKey(tab: GuideTab, id: string): WorshipStepTitleKey {
   return `worshipGuide.${tab}.steps.${id}.title` as WorshipStepTitleKey;
 }
+
+type BookIdKey = keyof (typeof ar.worshipGuide.books.titles) & string;
+
+/** Every booklet title key, typed against the Arabic catalogue. */
+export type WorshipBookTitleKey = `worshipGuide.books.titles.${BookIdKey}`;
+
+/** The locale key of a booklet's title: `worshipGuide.books.titles.<id>` (ADR 0158). */
+export function worshipBookTitleKey(id: string): WorshipBookTitleKey {
+  return `worshipGuide.books.titles.${id}` as WorshipBookTitleKey;
+}

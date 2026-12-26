@@ -35,6 +35,44 @@ describe('PrayerGuideTopBar', () => {
     expect(screen.queryByRole('header', { name: 'كيفية الصلاة' })).toBeNull();
   });
 
+  it('shows a back button in place of close when leading is back, and calls onClose from it', async () => {
+    const onClose = jest.fn();
+    await renderUi(<PrayerGuideTopBar current={1} leading="back" onClose={onClose} total={3} />);
+
+    expect(screen.queryByRole('button', { name: 'إغلاق' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'رجوع' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('labels the back button in English', async () => {
+    await renderUi(<PrayerGuideTopBar leading="back" onClose={jest.fn()} progressLabel="FIXTURE 2 of 9" />, { locale: 'en' });
+
+    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
+  });
+
+  it('shows the progress label in place of the step count', async () => {
+    await renderUi(<PrayerGuideTopBar current={5} onClose={jest.fn()} progressLabel="FIXTURE 2 of 9" total={16} />);
+
+    expect(screen.getByText('FIXTURE 2 of 9')).toBeOnTheScreen();
+    expect(screen.queryByText('٥ من ١٦')).toBeNull();
+  });
+
+  it('shows the progress label without a step count', async () => {
+    await renderUi(<PrayerGuideTopBar onClose={jest.fn()} progressLabel="FIXTURE only label" />);
+
+    expect(screen.getByText('FIXTURE only label')).toBeOnTheScreen();
+  });
+
+  it('draws no progress line when there is no count and no label, or progress is hidden', async () => {
+    await renderUi(<PrayerGuideTopBar onClose={jest.fn()} />);
+    expect(screen.queryByTestId('prayer-guide-top-bar-progress')).toBeNull();
+  });
+
+  it('hides the progress line when showProgress is false, even with a label', async () => {
+    await renderUi(<PrayerGuideTopBar onClose={jest.fn()} progressLabel="FIXTURE hidden" showProgress={false} />);
+    expect(screen.queryByText('FIXTURE hidden')).toBeNull();
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/prayer-guide/components/PrayerGuideTopBar.tsx')).toEqual([]);
   });
