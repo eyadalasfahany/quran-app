@@ -12,7 +12,7 @@ import * as schema from './schema';
 import { importSeedIfNeeded, type SeedSource } from './seed';
 import migrations from './migrations/migrations.js';
 
-const CONTENT_DATABASE = 'content.db';
+export const CONTENT_DATABASE = 'content.db';
 const SEED_DATABASE = 'tanzil-seed.db';
 
 type OpenedContentDb = {

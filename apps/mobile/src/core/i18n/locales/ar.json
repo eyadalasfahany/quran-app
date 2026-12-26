@@ -947,6 +947,8 @@
     "ayahInSurahs_many": "{{label}} · في {{n}} سورة",
     "ayahInSurahs_other": "{{label}} · في {{n}} سورة",
     "scope": {
+      "all": "الكل",
+      "guides": "الحج والعمرة",
       "label": "نطاق البحث",
       "quran": "القرآن",
       "hadith": "الحديث",
@@ -960,7 +962,56 @@
     "azkarChaptersHeading": "الأبواب",
     "azkarEntriesHeading": "الأذكار",
     "azkarNoResultsTitle": "لا توجد نتائج مطابقة",
-    "azkarNoResultsSuggestion": "جرّب كلمة أخرى."
+    "azkarNoResultsSuggestion": "جرّب كلمة أخرى.",
+    "placeholderAll": "ابحث في كل التطبيق",
+    "placeholderGuides": "ابحث في خطوات الحج والعمرة وأسئلتها وكتيباتها",
+    "guidesIdleHint": "ابحث بكلمة من خطوات الحج والعمرة أو أسئلتها أو كتيباتها.",
+    "allIdleHint": "ابحث بكلمة من القرآن أو الحديث أو الحج والعمرة أو أي شاشة في التطبيق.",
+    "pages": {
+      "qibla": "القبلة اتجاه الكعبة بوصلة qibla direction kaaba compass",
+      "prayerTimes": "مواقيت الصلاة أوقات الصلاة الفجر الظهر العصر المغرب العشاء الأذان الإقامة prayer times salah fajr dhuhr asr maghrib isha adhan iqamah",
+      "azkar": "الأذكار أذكار الصباح المساء الأذكار اليومية azkar adhkar morning evening",
+      "duas": "الأدعية دعاء أدعية duas supplications prayers",
+      "tasbih": "المسبحة التسبيح الذكر العداد tasbih misbaha dhikr counter",
+      "hadith": "الحديث الأحاديث البخاري مسلم الكتب hadith bukhari muslim collections",
+      "names": "أسماء الله الحسنى الأسماء الحسنى الاسم names of allah asma ul husna",
+      "seerah": "السيرة النبوية الغزوات الهجرة الخط الزمني seerah prophet biography timeline map",
+      "prayerGuide": "كيفية الصلاة الوضوء الصلاة النوافل أحكام الصلاة how to pray wudu salah nafl",
+      "hajj": "الحج كيفية الحج مناسك الحج الإحرام عرفات منى مزدلفة hajj how to hajj rites ihram arafah",
+      "umrah": "العمرة كيفية العمرة الطواف السعي الإحرام umrah how to umrah tawaf sai ihram",
+      "fasting": "الصيام كيفية الصيام رمضان السحور الإفطار fasting siyam ramadan suhur iftar",
+      "zakat": "الزكاة حاسبة الزكاة النصاب حساب zakat calculator nisab",
+      "zakatFitr": "زكاة الفطر الفطرة zakat al-fitr fitr",
+      "khatma": "الختمة ورد الختمة الورد القراءة اليومية khatma wird quran reading",
+      "reminders": "التذكيرات تذكير منبه reminders alerts notifications",
+      "hijri": "التقويم الهجري التاريخ الهجري الشهر hijri calendar islamic date",
+      "moon": "رؤية الهلال الهلال القمر moon crescent hilal sighting",
+      "mosques": "المساجد القريبة مسجد الخريطة mosques nearby map",
+      "quiz": "اختبر معلوماتك مسابقة اختبار quiz test knowledge",
+      "rewards": "الأوسمة المواظبة الإنجازات rewards badges streak",
+      "muhasaba": "محاسبة اليوم المحاسبة المراجعة muhasaba self review",
+      "listen": "الاستماع التلاوة الصوت listen audio recitation",
+      "downloads": "الصوتيات المحفوظة التحميلات التنزيلات downloads saved audio",
+      "widgets": "الودجات الودجة الساعة الشاشة الرئيسية widgets clock home screen",
+      "settings": "الإعدادات الخيارات settings preferences",
+      "sources": "المصادر الشكر sources credits",
+      "suggestions": "اقترح فكرة اقتراح suggest idea feedback"
+    },
+    "all": {
+      "groups": {
+        "places": "السور والمواضع",
+        "pages": "في التطبيق",
+        "quran": "القرآن",
+        "hadith": "الحديث",
+        "guides": "الحج والعمرة",
+        "azkar": "الأذكار",
+        "duas": "الأدعية",
+        "names": "أسماء الله الحسنى",
+        "seerah": "السيرة النبوية"
+      },
+      "showAll": "عرض الكل",
+      "showAllLabel": "عرض الكل، {{section}}"
+    }
   },
   "ui": {
     "viewMode": {

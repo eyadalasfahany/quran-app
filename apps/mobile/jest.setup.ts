@@ -243,3 +243,12 @@ jest.mock('@react-native-community/datetimepicker', () => {
     default: (props: Record<string, unknown>) => createElement(View, props),
   };
 });
+
+// The background search connection (ADR 0159) opens a second native connection; in tests it reads the same database as
+// `openContentDb`, still asynchronously. Its own test uses the real module.
+jest.mock('@/core/db/content/search-connection', () => ({
+  readContentAsync: async (sql: string, params: readonly (string | number | null)[] = []) => {
+    const { openContentDb } = jest.requireMock<typeof import('@/core/db/content/open')>('@/core/db/content/open');
+    return openContentDb().executor.all(sql, params);
+  },
+}));

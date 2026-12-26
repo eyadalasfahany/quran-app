@@ -9,6 +9,7 @@ import { themes } from '@/core/theme';
 
 import { openReaderTestContent } from '../../../../jest/reader-test-db';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import { rememberSessionSearchScope } from '../searchScope';
 import { SearchScreen } from './SearchScreen';
 
 // Records the props the avoiding view is given: React Native strips `behavior` before the host view, so the tree can't show it.
@@ -55,6 +56,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
   mockExecutor = seeded;
+  // The Quran tests start on the Quran scope; «الكل» is the default (ADR 0159 §1).
+  rememberSessionSearchScope('quran');
   storage.remove(storageKeys.searchRecentQueries);
   jest.mocked(router.push).mockClear();
 });
@@ -194,7 +197,7 @@ describe('SearchScreen grouping chips', () => {
 
     await waitFor(() => expect(view.getByTestId('search-no-results')).toBeOnTheScreen());
     expect(view.getByTestId('search-filter-surah')).toBeOnTheScreen();
-    await fireEvent.press(view.getByRole('radio', { name: 'الكل' }));
+    await fireEvent.press(view.getByTestId('search-filter-all'));
     await waitFor(() => expect(view.getByTestId('search-place-rub')).toBeOnTheScreen());
   });
 
@@ -208,7 +211,7 @@ describe('SearchScreen grouping chips', () => {
     await fireEvent.changeText(view.getByTestId('search-field-input'), '٥');
 
     await waitFor(() =>
-      expect(view.getByRole('radio', { name: 'الكل' }).props.accessibilityState).toMatchObject({ checked: true }),
+      expect(view.getByTestId('search-filter-all').props.accessibilityState).toMatchObject({ checked: true }),
     );
   });
 

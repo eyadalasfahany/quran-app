@@ -67,13 +67,14 @@ describe('SearchScreen, the Azkar scope', () => {
     storage.remove(storageKeys.searchRecentQueries);
   });
 
-  it('shows no scope control without Azkar content, so search stays Quran only', async () => {
+  it('shows no Azkar chip without Azkar content, while «الكل» and the guides scope stay', async () => {
     const view = await renderUi(<SearchScreen />);
 
-    expect(view.queryByTestId('search-scope')).toBeNull();
+    expect(view.getByTestId('search-scope')).toBeOnTheScreen();
+    expect(view.queryByTestId('search-scope-azkar')).toBeNull();
   });
 
-  it('shows the scope control with Azkar content, with Quran selected first', async () => {
+  it('shows the scope control with Azkar content, with «الكل» first', async () => {
     jest.mocked(useAzkarAvailable).mockReturnValue(true);
     const view = await renderUi(<SearchScreen />);
 

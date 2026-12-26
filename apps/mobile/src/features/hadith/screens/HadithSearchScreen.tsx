@@ -105,7 +105,7 @@ export function HadithSearchScreen({ testID = 'screen-hadith-search' }: { testID
       </View>
     );
   } else if (result.hits.length === 0) {
-    body = <HadithStateView kind="noResults" />;
+    body = result.pending ? null : <HadithStateView kind="noResults" />;
   } else {
     body = (
       <HadithSearchResults

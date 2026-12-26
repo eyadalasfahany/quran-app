@@ -9,6 +9,7 @@ import { PrayerGuideStepHeader } from '@/features/prayer-guide/components/Prayer
 import { PrayerGuideStepStrip } from '@/features/prayer-guide/components/PrayerGuideStepStrip';
 
 import { WorshipQuestionList } from '../components/WorshipQuestionList';
+import type { QuestionId } from '../data/questionTexts';
 import { WorshipSaySection } from '../components/WorshipSaySection';
 import { WorshipSourceQuote } from '../components/WorshipSourceQuote';
 import { worshipStepTitleKey } from '../data/keys';
@@ -28,16 +29,21 @@ export function WorshipStepPanel({
   index,
   onIndexChange,
   onClose,
+  openQuestion = null,
 }: {
   tab: GuideTab;
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
+  /** A deep link's question, opened and scrolled to when it is on this step (ADR 0159 §4). */
+  openQuestion?: QuestionId | null;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useScreenInsets();
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const listTop = useRef(0);
+  const focusTop = useRef<number | null>(null);
 
   const steps = WORSHIP_STEPS[tab];
   const step = steps[index] as WorshipStep;
@@ -57,6 +63,14 @@ export function WorshipStepPanel({
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [tab, index]);
+
+  // Scrolls once the focused row and its list have both been laid out (a deep link, ADR 0159 §4).
+  function scrollToFocus() {
+    if (focusTop.current !== null) {
+      scrollRef.current?.scrollTo({ y: Math.max(0, listTop.current + focusTop.current - theme.space[8]), animated: false });
+      focusTop.current = null;
+    }
+  }
 
   return (
     <>
@@ -93,6 +107,15 @@ export function WorshipStepPanel({
           <WorshipQuestionList
             key={`${tab}-${step.id}`}
             label={t('worshipGuide.stepQuestions')}
+            onLayoutY={(y) => {
+              listTop.current = y;
+              scrollToFocus();
+            }}
+            onOpenQuestionY={(y) => {
+              focusTop.current = y;
+              scrollToFocus();
+            }}
+            openQuestion={openQuestion !== null && step.questions.includes(openQuestion) ? openQuestion : null}
             questions={step.questions}
             testID="worship-step-questions"
           />

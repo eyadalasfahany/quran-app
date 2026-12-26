@@ -10,7 +10,7 @@ export function matchSurahNames(chapters: ChapterRecord[], query: string): Chapt
 
   const lowerQuery = normalizedQuery.toLowerCase();
 
-  return chapters.filter((chapter) => {
+  const matches = chapters.filter((chapter) => {
     const arabic = stripArticle(normalizeForSearch(chapter.nameArabic));
     const simple = stripArticle(normalizeForSearch(chapter.nameSimple)).toLowerCase();
     const english = chapter.nameEn.trim().toLowerCase();
@@ -20,6 +20,9 @@ export function matchSurahNames(chapters: ChapterRecord[], query: string): Chapt
       english.startsWith(lowerQuery)
     );
   });
+  // The surah with exactly this name comes first: «الحج» is الحج before الحجر.
+  const isExact = (chapter: ChapterRecord) => stripArticle(normalizeForSearch(chapter.nameArabic)) === normalizedQuery;
+  return [...matches.filter(isExact), ...matches.filter((chapter) => !isExact(chapter))];
 }
 
 function stripArticle(value: string): string {

@@ -8,6 +8,7 @@ import { PrayerGuideStepHeader } from '@/features/prayer-guide/components/Prayer
 import { PrayerGuideStepStrip } from '@/features/prayer-guide/components/PrayerGuideStepStrip';
 
 import { WorshipQuestionList } from '../components/WorshipQuestionList';
+import type { QuestionId } from '../data/questionTexts';
 import type { GuideTab } from '../data/steps';
 import { WORSHIP_TOPICS, type WorshipTopicId } from '../data/topics';
 
@@ -18,12 +19,23 @@ const topicTitleKey = (id: WorshipTopicId) => `worshipGuide.topics.${id}` as con
  * The «أحكام وأسئلة» part of a guide (ADR 0157): topics that belong to no single step, one per page, each with its
  * questions. The topic strip, then the topic's heading and its questions. Composition only.
  */
-export function WorshipRulingsPanel({ tab }: { tab: GuideTab }) {
+export function WorshipRulingsPanel({
+  tab,
+  initialTopic = 0,
+  openQuestion = null,
+}: {
+  tab: GuideTab;
+  /** A deep link's topic (ADR 0159 §4). */
+  initialTopic?: number;
+  openQuestion?: QuestionId | null;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useScreenInsets();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialTopic);
+  const listTop = useRef(0);
+  const focusTop = useRef<number | null>(null);
 
   const topics = WORSHIP_TOPICS[tab];
   const topic = topics[index];
@@ -31,6 +43,14 @@ export function WorshipRulingsPanel({ tab }: { tab: GuideTab }) {
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [index]);
+
+  // Scrolls once the focused row and its list have both been laid out (a deep link, ADR 0159 §4).
+  function scrollToFocus() {
+    if (focusTop.current !== null) {
+      scrollRef.current?.scrollTo({ y: Math.max(0, listTop.current + focusTop.current - theme.space[8]), animated: false });
+      focusTop.current = null;
+    }
+  }
 
   if (topic === undefined) {
     return null;
@@ -62,7 +82,20 @@ export function WorshipRulingsPanel({ tab }: { tab: GuideTab }) {
         testID="worship-rulings-scroll"
       >
         <PrayerGuideStepHeader caption={null} number={index + 1} title={t(topicTitleKey(topic.id))} />
-        <WorshipQuestionList key={topic.id} questions={topic.questions} testID="worship-topic-questions" />
+        <WorshipQuestionList
+          key={topic.id}
+          onLayoutY={(y) => {
+            listTop.current = y;
+            scrollToFocus();
+          }}
+          onOpenQuestionY={(y) => {
+            focusTop.current = y;
+            scrollToFocus();
+          }}
+          openQuestion={openQuestion !== null && topic.questions.includes(openQuestion) ? openQuestion : null}
+          questions={topic.questions}
+          testID="worship-topic-questions"
+        />
       </ScrollView>
     </>
   );

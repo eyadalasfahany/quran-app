@@ -1,4 +1,5 @@
 import { normalizeHadithForSearch } from '@/core/text/normalizeHadithForSearch';
+import { wordForms } from '@/features/search/wordForms';
 
 import type { HadithTextRange } from '../types';
 
@@ -122,8 +123,8 @@ export function queryTokens(rawQuery: string): string[] {
 }
 
 /**
- * Highlight spans on the original text. A word is highlighted when it equals a token or starts with one (the rule of
- * `src/features/search/highlight.ts`). Touching or overlapping spans merge.
+ * Highlight spans on the original text. A word is highlighted when it starts with any word form of a token (ADR 0159 §3;
+ * the rule of `src/features/search/highlight.ts`). Touching or overlapping spans merge.
  */
 export function highlightRanges(original: string, tokens: readonly string[]): HadithTextRange[] {
   if (tokens.length === 0) {
@@ -131,12 +132,13 @@ export function highlightRanges(original: string, tokens: readonly string[]): Ha
   }
   const mapped = mapHadithText(original);
   const ranges: HadithTextRange[] = [];
+  const forms = [...new Set(tokens.flatMap((token) => wordForms(token)))];
 
   for (const match of mapped.normalized.matchAll(/[\p{L}\p{N}]+/gu)) {
     const word = match[0];
     const a = match.index;
     const b = a + word.length;
-    if (!tokens.some((token) => word === token || word.startsWith(token))) {
+    if (!forms.some((form) => word.startsWith(form))) {
       continue;
     }
     ranges.push({ start: unit(mapped.starts, a), end: unit(mapped.ends, b - 1) });

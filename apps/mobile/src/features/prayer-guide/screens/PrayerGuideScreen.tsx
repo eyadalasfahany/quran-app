@@ -38,15 +38,18 @@ import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
  * parts; its topics come from the installed pack. Composition only: the parts are in components/, the order in
  * data/navigation.
  */
-export function PrayerGuideScreen() {
+/** Opens the guide at a deep link's position (ADR 0159 §4); with none, at the start of wudu. */
+export function PrayerGuideScreen({ initial }: { initial?: GuidePosition } = {}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
   const insets = useScreenInsets();
-  const [position, setPosition] = useState<GuidePosition>({
-    part: 'wudu',
-    index: 0,
-  });
+  const [position, setPosition] = useState<GuidePosition>(
+    initial ?? {
+      part: 'wudu',
+      index: 0,
+    },
+  );
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const isFiqh = position.part === 'fiqh';

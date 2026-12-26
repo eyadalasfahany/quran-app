@@ -12,19 +12,38 @@ export function WorshipQuestionList({
   questions,
   label,
   testID = 'worship-questions',
+  openQuestion,
+  onOpenQuestionY,
+  onLayoutY,
 }: {
   questions: readonly QuestionId[];
   label?: string;
   testID?: string;
+  /** The question a deep link opens and scrolls to, when it is in this list. */
+  openQuestion?: QuestionId | null;
+  /** The focused row's top edge, inside this list. */
+  onOpenQuestionY?: (y: number) => void;
+  /** This list's top edge in its scroll view. */
+  onLayoutY?: (y: number) => void;
 }) {
   const theme = useTheme();
 
   return (
-    <View style={{ gap: 10, paddingHorizontal: theme.space[4] }} testID={testID}>
+    <View
+      onLayout={onLayoutY === undefined ? undefined : (event) => onLayoutY(event.nativeEvent.layout.y)}
+      style={{ gap: 10, paddingHorizontal: theme.space[4] }}
+      testID={testID}
+    >
       {label === undefined ? null : <PrayerGuideSectionLabel label={label} />}
       <V2ListGroup dividers="full" testID={`${testID}-group`}>
         {questions.map((id) => (
-          <WorshipQuestionRow id={id} key={id} testID={`${testID}-${id}`} />
+          <WorshipQuestionRow
+            id={id}
+            initiallyOpen={openQuestion === id}
+            key={id}
+            onLayoutY={openQuestion === id ? onOpenQuestionY : undefined}
+            testID={`${testID}-${id}`}
+          />
         ))}
       </V2ListGroup>
     </View>

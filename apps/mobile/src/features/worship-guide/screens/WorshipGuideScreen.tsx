@@ -10,6 +10,7 @@ import { Screen, SegmentedControl } from '@/shared/ui';
 
 import { booksOf } from '../data/bookLookup';
 import { WORSHIP_STEPS, type GuideTab } from '../data/steps';
+import type { QuestionId } from '../data/questionTexts';
 import { WORSHIP_TOPICS } from '../data/topics';
 import { WorshipBooksPanel } from './WorshipBooksPanel';
 import { WorshipRulingsPanel } from './WorshipRulingsPanel';
@@ -22,11 +23,19 @@ type WorshipPart = 'steps' | 'rulings' | 'books';
  * topics, and «الكتيبات» when it has booklets, then the part. The guide keeps its step while the screen is open, also across
  * a visit to the other parts. Composition only.
  */
-export function WorshipGuideScreen({ guide }: { guide: GuideTab }) {
+/** Where a deep link opens (ADR 0159 §4): a part, a step, a topic and a question to open and scroll to. */
+export type WorshipInitial = {
+  part?: WorshipPart;
+  step?: number;
+  topic?: number;
+  question?: QuestionId;
+};
+
+export function WorshipGuideScreen({ guide, initial = {} }: { guide: GuideTab; initial?: WorshipInitial }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const [index, setIndex] = useState(0);
-  const [part, setPart] = useState<WorshipPart>('steps');
+  const [index, setIndex] = useState(initial.step ?? 0);
+  const [part, setPart] = useState<WorshipPart>(initial.part ?? 'steps');
   const close = () => goBackOr(MENU_TAB);
 
   const hasTopics = WORSHIP_TOPICS[guide].length > 0;
@@ -66,10 +75,18 @@ export function WorshipGuideScreen({ guide }: { guide: GuideTab }) {
               />
             </View>
           ) : null}
-          {inRulings ? <WorshipRulingsPanel tab={guide} /> : null}
+          {inRulings ? (
+            <WorshipRulingsPanel initialTopic={initial.topic} openQuestion={initial.question ?? null} tab={guide} />
+          ) : null}
           {inBooks ? <WorshipBooksPanel tab={guide} /> : null}
           {inSteps ? (
-            <WorshipStepPanel index={index} onClose={close} onIndexChange={setIndex} tab={guide} />
+            <WorshipStepPanel
+              index={index}
+              onClose={close}
+              onIndexChange={setIndex}
+              openQuestion={initial.question ?? null}
+              tab={guide}
+            />
           ) : null}
         </View>
       </ContentColumn>

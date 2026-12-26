@@ -42,11 +42,11 @@ No score is compared between sections: their numbers mean different things.
 ## Steps
 
 - [ ] 1. Approve this plan and the frame `SearchAll`; draw its empty, no-result, English and wide-window states.
-- [ ] 2. `SearchProvider`: one small interface (`id`, `available`, `search(query, limit)` → `{ total, hits: { title, snippet, match, href } }`),
+- [x] (26 Dec 2026) 2. `SearchProvider`: one small interface (`id`, `available`, `search(query, limit)` → `{ total, hits: { title, snippet, match, href } }`),
   one per section, wrapping the searches that exist. Shared normalising and prefix handling, tested on real text.
-- [ ] 3. New providers: worship guides and booklets (opens the exact step, question or chapter), prayer guide, Seerah, app pages.
-- [ ] 4. «الكل» and its groups in `SearchScreen`, then the new chips. Existing scopes keep their screens and recent searches.
-- [ ] 5. Speed. Measured 26 Dec 2026 on 38,000 hadiths (desktop): a real word 1–7 ms, but one letter or «ال» up to 185 ms, too slow for a phone's main thread. So the hadith query runs on a background connection (expo-sqlite, already installed), one at a time,
+- [x] (26 Dec 2026) 3. New providers: worship guides and booklets (opens the exact step, question or chapter), prayer guide, Seerah, app pages.
+- [x] (26 Dec 2026) 4. «الكل» and its groups in `SearchScreen`, then the new chips. Existing scopes keep their screens and recent searches.
+- [x] (26 Dec 2026) 5. Speed. Measured 26 Dec 2026 on 38,000 hadiths (desktop): a real word 1–7 ms, but one letter or «ال» up to 185 ms, too slow for a phone's main thread. So the hadith query runs on a background connection (expo-sqlite, already installed), one at a time,
   and the booklets (about 34,000 words) are normalised once, in small slices, after the search opens.
 - [ ] 6. Review against the frames, then OTA. No package and no native change.
 

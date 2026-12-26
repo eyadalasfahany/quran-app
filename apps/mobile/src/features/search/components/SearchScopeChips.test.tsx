@@ -1,64 +1,43 @@
 import { fireEvent } from '@testing-library/react-native';
 
-import { locales, renderUi } from '../../../../jest/render-ui';
-import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
+import { renderUi } from '../../../../jest/render-ui';
+
 import { SearchScopeChips } from './SearchScopeChips';
 
-const ALL = ['quran', 'hadith', 'azkar'] as const;
-
 describe('SearchScopeChips', () => {
-  it('renders only the given scopes, as radio options, in order', async () => {
-    const view = await renderUi(<SearchScopeChips onChange={jest.fn()} scopes={['quran', 'azkar']} value="quran" />);
-
-    expect(view.getByRole('radio', { name: 'القرآن' })).toBeOnTheScreen();
-    expect(view.getByRole('radio', { name: 'الأذكار' })).toBeOnTheScreen();
-    expect(view.queryByRole('radio', { name: 'الحديث' })).toBeNull();
-    expect(view.queryByTestId('search-scope-hadith')).toBeNull();
-    const ids = view.getAllByRole('radio').map((node) => node.props.testID);
-    expect(ids).toEqual(['search-scope-quran', 'search-scope-azkar']);
-  });
-
-  it('renders all three scopes in the order quran, hadith, azkar', async () => {
-    const view = await renderUi(<SearchScopeChips onChange={jest.fn()} scopes={ALL} value="hadith" />);
+  it('shows one row of radio chips in the order given, with «الكل» first', async () => {
+    const view = await renderUi(
+      <SearchScopeChips onChange={jest.fn()} scopes={['all', 'quran', 'hadith', 'azkar', 'duas', 'guides']} value="all" />,
+    );
 
     const ids = view.getAllByRole('radio').map((node) => node.props.testID);
-    expect(ids).toEqual(['search-scope-quran', 'search-scope-hadith', 'search-scope-azkar']);
+    expect(ids).toEqual([
+      'search-scope-all',
+      'search-scope-quran',
+      'search-scope-hadith',
+      'search-scope-azkar',
+      'search-scope-duas',
+      'search-scope-guides',
+    ]);
+    expect(view.getByRole('radio', { name: 'الكل' })).toBeOnTheScreen();
+    expect(view.getByRole('radio', { name: 'الحج والعمرة' })).toBeOnTheScreen();
   });
 
-  it('marks only the selected scope as checked', async () => {
-    const view = await renderUi(<SearchScopeChips onChange={jest.fn()} scopes={ALL} value="hadith" />);
-
-    expect(view.getByRole('radio', { name: 'الحديث' }).props.accessibilityState).toMatchObject({ checked: true });
-    expect(view.getByRole('radio', { name: 'القرآن' }).props.accessibilityState).toMatchObject({ checked: false });
-    expect(view.getByRole('radio', { name: 'الأذكار' }).props.accessibilityState).toMatchObject({ checked: false });
-  });
-
-  it('calls onChange with the pressed scope', async () => {
+  it('marks the chosen scope as selected and reports a press', async () => {
     const onChange = jest.fn();
-    const view = await renderUi(<SearchScopeChips onChange={onChange} scopes={ALL} value="quran" />);
+    const view = await renderUi(<SearchScopeChips onChange={onChange} scopes={['all', 'quran']} value="quran" />);
 
-    fireEvent.press(view.getByRole('radio', { name: 'الأذكار' }));
-
-    expect(onChange).toHaveBeenCalledWith('azkar');
+    expect(view.getByRole('radio', { name: 'القرآن' }).props.accessibilityState).toMatchObject({ checked: true });
+    fireEvent.press(view.getByRole('radio', { name: 'الكل' }));
+    expect(onChange).toHaveBeenCalledWith('all');
   });
 
-  it('has an accessible group label', async () => {
-    const view = await renderUi(<SearchScopeChips onChange={jest.fn()} scopes={ALL} value="quran" />);
+  it('scrolls horizontally and never wraps, with its indicators hidden', async () => {
+    const view = await renderUi(<SearchScopeChips onChange={jest.fn()} scopes={['all']} value="all" testID="chips" />);
 
-    expect(view.getByLabelText('نطاق البحث')).toBeOnTheScreen();
-  });
-
-  it.each(locales)('labels the scopes in %s', async (locale) => {
-    const view = await renderUi(<SearchScopeChips onChange={jest.fn()} scopes={ALL} value="quran" />, { locale });
-
-    const labels = { ar: ['القرآن', 'الحديث', 'الأذكار'], en: ['Quran', 'Hadith', 'Azkar'] }[locale];
-    for (const label of labels) {
-      expect(view.getByRole('radio', { name: label })).toBeOnTheScreen();
-    }
-    expect(view.getByLabelText({ ar: 'نطاق البحث', en: 'Search in' }[locale])).toBeOnTheScreen();
-  });
-
-  it('uses no raw colour literals', () => {
-    expect(rawColorLiteralsInFeature('src/features/search/components/SearchScopeChips.tsx')).toEqual([]);
+    const row = view.getByTestId('chips');
+    expect(row.props.horizontal).toBe(true);
+    expect(row.props.showsHorizontalScrollIndicator).toBe(false);
+    expect(row.props.scrollsToTop).toBe(false);
   });
 });

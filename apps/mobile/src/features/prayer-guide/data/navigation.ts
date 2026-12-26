@@ -36,3 +36,25 @@ export function nextAction({ part, index }: GuidePosition, fiqhCount = 0): 'next
   }
   return part === 'wudu' ? 'toSalah' : 'finish';
 }
+
+const GUIDE_PARTS: readonly GuidePart[] = ['wudu', 'salah', 'nafl', 'fiqh'];
+
+/**
+ * The position a `/prayer-guide?part=<part>&step=<id>` link opens (ADR 0159 §6). A bad part is ignored (null: the guide
+ * opens at its start). A part with a bad or missing step opens at the part's first step. A step is only looked up in
+ * wudu, salah and nafl, the parts with steps.
+ */
+export function parsePrayerGuidePosition(part: string | string[] | undefined, step?: string | string[]): GuidePosition | null {
+  const partValue = Array.isArray(part) ? part[0] : part;
+  const guidePart = GUIDE_PARTS.find((candidate) => candidate === partValue);
+  if (guidePart === undefined) {
+    return null;
+  }
+  if (guidePart === 'fiqh') {
+    return { part: 'fiqh', index: 0 };
+  }
+
+  const stepValue = Array.isArray(step) ? step[0] : step;
+  const index = GUIDE_STEPS[guidePart].findIndex((item) => item.id === stepValue);
+  return { part: guidePart, index: index < 0 ? 0 : index };
+}

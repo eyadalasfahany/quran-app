@@ -2,11 +2,11 @@ import { readSessionSearchScope, rememberSessionSearchScope } from './searchScop
 
 describe('search scope for the session', () => {
   afterEach(() => {
-    rememberSessionSearchScope('quran');
+    rememberSessionSearchScope('all');
   });
 
-  it('starts on the Quran scope', () => {
-    expect(readSessionSearchScope()).toBe('quran');
+  it('starts on the all scope («الكل», ADR 0159)', () => {
+    expect(readSessionSearchScope()).toBe('all');
   });
 
   it('keeps the scope the reader picked, until it is changed', () => {
@@ -17,6 +17,12 @@ describe('search scope for the session', () => {
     rememberSessionSearchScope('quran');
 
     expect(readSessionSearchScope()).toBe('quran');
+  });
+
+  it('keeps the guides scope too', () => {
+    rememberSessionSearchScope('guides');
+
+    expect(readSessionSearchScope()).toBe('guides');
   });
 
   it('keeps the Hadith scope too', () => {

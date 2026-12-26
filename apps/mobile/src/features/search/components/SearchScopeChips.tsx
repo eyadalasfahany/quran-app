@@ -1,12 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { Chip } from '@/shared/ui';
+import { useStartAlignedScroll } from '@/shared/ui/useStartAlignedScroll';
 
 import type { SearchScope } from '../searchScope';
 
-/** The search scope chips (Quran, Hadith, Azkar), shown only for the scopes that have content. Radio options, like BookmarkKindTabs. */
+/**
+ * The search scope chips: one horizontal row that scrolls, never wraps (ADR 0159 §1). Only the scopes given are shown, in the
+ * order given («الكل» first). Radio options, like BookmarkKindTabs.
+ */
 export function SearchScopeChips({
   value,
   onChange,
@@ -20,11 +24,20 @@ export function SearchScopeChips({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const start = useStartAlignedScroll();
 
   return (
-    <View
+    <ScrollView
+      {...start}
       accessibilityLabel={t('search.scope.label')}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space[2] }}
+      accessibilityRole="radiogroup"
+      contentContainerStyle={{ flexDirection: 'row', gap: theme.space[2], paddingHorizontal: theme.space[4] }}
+      horizontal
+      keyboardShouldPersistTaps="handled"
+      scrollsToTop={false}
+      showsHorizontalScrollIndicator={false}
+      showsVerticalScrollIndicator={false}
+      style={{ flexGrow: 0, marginHorizontal: -theme.space[4] }}
       testID={testID}
     >
       {scopes.map((scope) => (
@@ -37,6 +50,6 @@ export function SearchScopeChips({
           testID={`${testID}-${scope}`}
         />
       ))}
-    </View>
+    </ScrollView>
   );
 }

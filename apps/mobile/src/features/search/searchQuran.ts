@@ -3,7 +3,7 @@ import { getChapter, listChapters, type ChapterRecord } from '@/features/reader/
 import { getVerseByKey, getVersesByIds, type VerseRecord } from '@/features/reader/data/verses';
 import { getWords } from '@/features/reader/data/words';
 
-import { buildFtsMatch } from './ftsQuery';
+import { buildFtsMatch, rankedHitsSql, rankedMatches } from './ftsQuery';
 import { matchedWordPositions } from './highlight';
 import { parseQuery, type ParsedQuery } from './parseQuery';
 import type { SearchFilter } from './searchFilter';
@@ -159,7 +159,8 @@ function searchText(
       ? matchSurahNames(listChapters(db), rawQuery).map((chapter): SurahSearchResult => ({ kind: 'surah', chapter }))
       : [];
   const fts = buildFtsMatch(tokens);
-  if (fts === null) {
+  const matches = rankedMatches(tokens);
+  if (fts === null || matches === null) {
     return { results: surahRows, hasMore: false, parsed };
   }
 
@@ -169,12 +170,12 @@ function searchText(
   }
 
   const hits = db.all<{ verseId: number }>(
-    `SELECT verse_id AS verseId
-     FROM search_quran
-     WHERE search_quran MATCH ?
-     ORDER BY bm25(search_quran), verse_id
+    `SELECT s.verse_id AS verseId
+     FROM (${rankedHitsSql('search_quran')}) AS hits
+     JOIN search_quran AS s ON s.rowid = hits.id
+     ORDER BY hits.tier, hits.score, s.verse_id
      LIMIT ? OFFSET ?`,
-    [fts, limit + 1, offset],
+    [...matches, limit + 1, offset],
   );
   const verses = hits.slice(0, limit).flatMap((hit) => {
     const verse = verseResult(db, hit.verseId, tokens);

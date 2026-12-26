@@ -82,4 +82,10 @@ describe('WorshipQuestionRow', () => {
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/worship-guide/components/WorshipQuestionRow.tsx')).toEqual([]);
   });
+
+  it('opens at once when a deep link asks for it', async () => {
+    await renderUi(<WorshipQuestionRow id="perfume" initiallyOpen />);
+
+    expect(screen.getByRole('button', { name: TITLE }).props.accessibilityState).toMatchObject({ expanded: true });
+  });
 });

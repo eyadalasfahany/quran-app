@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import type { Href } from 'expo-router';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,6 +39,8 @@ import { duasHref } from '@/features/duas/routes';
 import { getWords, type WordRecord } from '@/features/reader/data/words';
 import { AzkarSearchIdle } from '@/features/search/components/AzkarSearchIdle';
 import { AzkarSearchResults } from '@/features/search/components/AzkarSearchResults';
+import { SearchAllPanel } from '@/features/search/components/SearchAllPanel';
+import { SearchGuidesResults } from '@/features/search/components/SearchGuidesResults';
 import { RecentSearches } from '@/features/search/components/RecentSearches';
 import { SearchBar } from '@/features/search/components/SearchBar';
 import { PlaceResultsCard } from '@/features/search/components/PlaceResultsCard';
@@ -80,7 +83,8 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
   const duasAvailable = useDuasAvailable();
   // The last scope the reader picked stays for the rest of the session (search.scope).
   const [scope, setScope] = useState<SearchScope>(readSessionSearchScope);
-  const scopes: SearchScope[] = ['quran'];
+  // «الكل» first; the Hajj and Umrah scope is last (ADR 0159 §1). A scope that is gone falls back to Quran, as before.
+  const scopes: SearchScope[] = ['all', 'quran'];
   if (hadithAvailable) {
     scopes.push('hadith');
   }
@@ -90,6 +94,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
   if (duasAvailable) {
     scopes.push('duas');
   }
+  scopes.push('guides');
   const activeScope: SearchScope = scopes.includes(scope) ? scope : 'quran';
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
   const activeLimit = query.trim() === debouncedQuery.trim() ? resultLimit : SEARCH_PAGE_SIZE;
@@ -107,7 +112,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
   const quranReference = useQuranReferenceLabel(locale);
 
   const page = useMemo(() => {
-    if (!ready || debouncedQuery.trim().length === 0) {
+    if (!ready || activeScope !== 'quran' || debouncedQuery.trim().length === 0) {
       return { results: [] as SearchResult[], hasMore: false, parsed: { kind: 'empty' as const } };
     }
     let executor;
@@ -117,7 +122,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
       return { results: [] as SearchResult[], hasMore: false, parsed: { kind: 'empty' as const } };
     }
     return searchQuran(executor, debouncedQuery, { filter, limit: activeLimit });
-  }, [activeLimit, debouncedQuery, filter, ready]);
+  }, [activeLimit, activeScope, debouncedQuery, filter, ready]);
 
   // A verse or place query ignores the grouping (a place query names its own), so its rows always show the place.
   const showPlace = page.parsed.kind === 'verse' || page.parsed.kind === 'place' || filter === 'all';
@@ -186,6 +191,21 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
     rememberSessionSearchScope(next);
     setScope(next);
   }, []);
+
+  // A hit of «الكل» or of the guides opens its place; the words go to the shared recents first.
+  // The words are read through a ref: a keystroke must not change these callbacks and redraw the results.
+  const latestQuery = useRef(query);
+  useLayoutEffect(() => {
+    latestQuery.current = query;
+  });
+  const commitAllSearch = useCallback(() => commitSearch(latestQuery.current), [commitSearch]);
+  const openAllHit = useCallback(
+    (href: Href) => {
+      commitAllSearch();
+      router.push(href);
+    },
+    [commitAllSearch],
+  );
 
   const selectFilter = useCallback((next: SearchFilter) => {
     setFilter(next);
@@ -274,13 +294,17 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
     page.results.length === 0 &&
     page.parsed.kind !== 'empty';
   const placeholder =
-    activeScope === 'hadith'
-      ? t('search.placeholderHadith')
-      : activeScope === 'azkar'
-        ? t('search.placeholderAzkar')
-        : activeScope === 'duas'
-          ? t('duas.search.placeholder')
-          : t('search.placeholder');
+    activeScope === 'all'
+      ? t('search.placeholderAll')
+      : activeScope === 'guides'
+        ? t('search.placeholderGuides')
+        : activeScope === 'hadith'
+          ? t('search.placeholderHadith')
+          : activeScope === 'azkar'
+            ? t('search.placeholderAzkar')
+            : activeScope === 'duas'
+              ? t('duas.search.placeholder')
+              : t('search.placeholder');
   const showHadithIdle = activeScope === 'hadith' && (showRecent || !hadith.hasTokens);
   const showDuasNoResults =
     activeScope === 'duas' &&
@@ -336,7 +360,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
             </View>
           ) : null}
 
-          {!showRecent && activeScope === 'hadith' && hadith.hasTokens && hadith.hits.length === 0 ? (
+          {!showRecent && activeScope === 'hadith' && hadith.hasTokens && !hadith.pending && hadith.hits.length === 0 ? (
             <View style={{ paddingTop: theme.space[4] }}>
               <HadithStateView kind="noResults" />
             </View>
@@ -390,6 +414,35 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
                 queries={recent}
               />
             </View>
+          ) : null}
+
+          {showRecent && (activeScope === 'all' || activeScope === 'guides') ? (
+            <View style={{ gap: theme.space[4], paddingTop: theme.space[4] }}>
+              <RecentSearches
+                onRemove={(entry) => setRecent(removeRecentSearch(entry))}
+                onSelect={onSelectRecent}
+                queries={recent}
+                testID="search-all-recent"
+              />
+              <SearchIdleHint
+                testID="search-all-idle"
+                text={activeScope === 'all' ? t('search.allIdleHint') : t('search.guidesIdleHint')}
+              />
+            </View>
+          ) : null}
+
+          {!showRecent && activeScope === 'all' ? (
+            <SearchAllPanel
+              enabled
+              noResults={t('search.noResults')}
+              onOpen={openAllHit}
+              onShowAll={selectScope}
+              query={debouncedQuery}
+            />
+          ) : null}
+
+          {!showRecent && activeScope === 'guides' ? (
+            <SearchGuidesResults noResults={t('search.noResults')} onOpen={commitAllSearch} query={debouncedQuery} />
           ) : null}
 
           {showRecent && activeScope === 'quran' ? (

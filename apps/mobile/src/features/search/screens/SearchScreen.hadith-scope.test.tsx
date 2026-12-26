@@ -87,11 +87,11 @@ describe('SearchScreen, the Hadith scope', () => {
     storage.remove(storageKeys.hadith.searchRecent);
   });
 
-  it('shows no scope chips without hadith or azkar content, so search stays Quran only', async () => {
+  it('shows no Hadith chip without hadith content, while «الكل» and the guides scope stay', async () => {
     jest.mocked(useHadithAvailable).mockReturnValue(false);
     const view = await renderUi(<SearchScreen />);
 
-    expect(view.queryByTestId('search-scope')).toBeNull();
+    expect(view.getByTestId('search-scope')).toBeOnTheScreen();
     expect(view.queryByRole('radio', { name: 'الحديث' })).toBeNull();
   });
 
@@ -100,7 +100,13 @@ describe('SearchScreen, the Hadith scope', () => {
     const view = await renderUi(<SearchScreen />);
 
     const ids = view.getAllByRole('radio').map((node) => node.props.testID);
-    expect(ids).toEqual(['search-scope-quran', 'search-scope-hadith', 'search-scope-azkar']);
+    expect(ids).toEqual([
+      'search-scope-all',
+      'search-scope-quran',
+      'search-scope-hadith',
+      'search-scope-azkar',
+      'search-scope-guides',
+    ]);
   });
 
   it('shows the Hadith placeholder, with no hint line, once the Hadith scope is chosen, and no Azkar copy', async () => {
@@ -173,7 +179,7 @@ describe('SearchScreen, the Hadith scope', () => {
     const view = await renderUi(<SearchScreen />);
 
     expect(view.getByPlaceholderText('ابحث بآية أو سورة أو رقمها')).toBeOnTheScreen();
-    expect(view.queryByTestId('search-scope')).toBeNull();
+    expect(view.queryByRole('radio', { name: 'الحديث' })).toBeNull();
     expect(readSessionSearchScope()).toBe('hadith');
   });
 

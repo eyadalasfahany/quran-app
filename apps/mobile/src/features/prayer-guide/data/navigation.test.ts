@@ -1,5 +1,5 @@
 import { GUIDE_STEPS } from './steps';
-import { nextAction, nextPosition, previousPosition } from './navigation';
+import { nextAction, nextPosition, parsePrayerGuidePosition, previousPosition } from './navigation';
 
 const WUDU_LAST = GUIDE_STEPS.wudu.length - 1;
 const SALAH_LAST = GUIDE_STEPS.salah.length - 1;
@@ -58,5 +58,25 @@ describe('guide navigation', () => {
     expect(nextPosition({ part: 'nafl', index: 1 })).toBeNull();
     expect(nextAction({ part: 'nafl', index: 0 })).toBe('next');
     expect(nextAction({ part: 'nafl', index: 1 })).toBe('finish');
+  });
+});
+
+describe('parsePrayerGuidePosition (ADR 0159 §6)', () => {
+  it('opens the part at the step named in the link', () => {
+    const salah = GUIDE_STEPS.salah;
+    const second = salah[1]?.id ?? '';
+    expect(parsePrayerGuidePosition('salah', second)).toEqual({ part: 'salah', index: 1 });
+  });
+
+  it('opens the part at its first step when the step is missing or unknown', () => {
+    expect(parsePrayerGuidePosition('wudu')).toEqual({ part: 'wudu', index: 0 });
+    expect(parsePrayerGuidePosition('wudu', 'no-such-step')).toEqual({ part: 'wudu', index: 0 });
+  });
+
+  it('ignores a bad part, and reads the first value of an array', () => {
+    expect(parsePrayerGuidePosition('mosque')).toBeNull();
+    expect(parsePrayerGuidePosition(undefined)).toBeNull();
+    expect(parsePrayerGuidePosition(['nafl', 'salah'])).toEqual({ part: 'nafl', index: 0 });
+    expect(parsePrayerGuidePosition('fiqh', 'anything')).toEqual({ part: 'fiqh', index: 0 });
   });
 });

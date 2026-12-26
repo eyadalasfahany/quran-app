@@ -89,6 +89,12 @@ describe('highlightRanges', () => {
     expect(original.slice(range?.start, range?.end)).toBe('حديثًا');
   });
 
+  it('highlights a word that starts with an attached form of the token (ADR 0159 §3)', () => {
+    const text = 'سمعت النبي يخطب بعرفات والطواف';
+    const ranges = highlightRanges(text, ['عرفات', 'الطواف']);
+    expect(ranges.map((range) => text.slice(range.start, range.end))).toEqual(['بعرفات', 'والطواف']);
+  });
+
   it('highlights by prefix on word starts', () => {
     const ranges = highlightRanges(original, ['تجر']);
     expect(ranges.map((range) => original.slice(range.start, range.end))).toEqual(['تجريبي']);

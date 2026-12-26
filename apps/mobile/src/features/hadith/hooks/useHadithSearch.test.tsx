@@ -34,7 +34,7 @@ describe('useHadithSearch', () => {
 
   it('returns nothing and hasTokens false for an empty query', async () => {
     const { result } = await renderHook(() => useHadithSearch({ query: '', scope: null, limit: 50 }));
-    expect(result.current).toEqual({ hits: [], hasMore: false, total: 0, hasTokens: false });
+    expect(result.current).toEqual({ hits: [], hasMore: false, total: 0, hasTokens: false, pending: false });
   });
 
   it('finds hits with ranges on the original text', async () => {

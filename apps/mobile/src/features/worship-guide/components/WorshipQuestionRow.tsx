@@ -16,14 +16,26 @@ const CHEVRON_UP: IconName = { ios: 'chevron.up', android: 'keyboard_arrow_up' }
  * One question of a worship guide (ADR 0157): a row that opens to show the fatwa's passages and their source. Closed at
  * first; its open state is its own.
  */
-export function WorshipQuestionRow({ id, testID = `worship-question-${id}` }: { id: QuestionId; testID?: string }) {
+export function WorshipQuestionRow({
+  id,
+  testID = `worship-question-${id}`,
+  initiallyOpen = false,
+  onLayoutY,
+}: {
+  id: QuestionId;
+  testID?: string;
+  /** A deep link (ADR 0159 §4) opens this question at once. */
+  initiallyOpen?: boolean;
+  /** Reports the row's top edge in its list, so the screen can scroll to it. */
+  onLayoutY?: (y: number) => void;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const question = QUESTION_TEXTS[id];
 
   return (
-    <View testID={testID}>
+    <View onLayout={onLayoutY === undefined ? undefined : (event) => onLayoutY(event.nativeEvent.layout.y)} testID={testID}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
